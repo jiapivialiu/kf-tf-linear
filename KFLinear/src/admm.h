@@ -1,5 +1,5 @@
-#ifndef __KFLINEAR_H
-#define __KFLINEAR_H
+#ifndef __ADMM_H
+#define __ADMM_H
 
 void admm_gauss_kf(int M,
                    int n,
@@ -33,25 +33,35 @@ Rcpp::List admm_gauss_kf_test(int M,
                               Eigen::VectorXd const& y,
                               Eigen::VectorXd const& x,
                               Eigen::VectorXd const& w,
-                              Eigen::VectorXd& theta,
                               Eigen::VectorXd& z,
                               Eigen::VectorXd& u,
                               double rho,
                               double lam_z,
-                              double tol,
-                              int& iter);
+                              double tol);
 Rcpp::List admm_gauss_test(int M,
                            int n,
                            int korder,
                            Eigen::VectorXd const& y,
                            Eigen::VectorXd const& x,
                            Eigen::VectorXd const& w,
-                           Eigen::VectorXd& theta,
                            Eigen::VectorXd& z,
                            Eigen::VectorXd& u,
                            double rho,
                            double lam_z,
-                           double tol,
-                           int& iter);
+                           double tol);
+Eigen::VectorXd theta_unit_qr(int n,
+                              int korder,
+                              Eigen::VectorXd const& y,
+                              Eigen::VectorXd const& x,
+                              Eigen::VectorXd const& w,
+                              Eigen::VectorXd& c,
+                              double rho);
+Eigen::VectorXd theta_unit_kf(int n,
+                              int korder,
+                              Eigen::VectorXd const& y,
+                              Eigen::VectorXd const& x,
+                              Eigen::VectorXd const& w,
+                              Eigen::VectorXd& c,
+                              double rho);
 
 #endif

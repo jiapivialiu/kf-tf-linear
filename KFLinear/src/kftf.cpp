@@ -325,47 +325,49 @@ Eigen::VectorXd kftf_cpp_test(Eigen::VectorXd y,
                               Eigen::VectorXd x,
                               Eigen::VectorXd c,
                               double lambda) {
-  int n = y.size();
-  VectorXd theta(n);
+  VectorXd theta(y.size());
   kftfcpp(y, k, weights, x, c, lambda, theta);
 
   return theta;
 }
 
-void kftfcpp_weights_only(const Eigen::VectorXd& y,
-                          int k,
-                          const Eigen::VectorXd& weights,
-                          const Eigen::VectorXd& c,
-                          double lambda,
-                          Eigen::VectorXd& theta) {
-  Eigen::VectorXd wsqrt = weights.array().sqrt();
-  Eigen::VectorXd yw = y.array() * wsqrt.array();
+void kftf_expA(const Eigen::VectorXd& y,
+               int k,
+               const Eigen::VectorXd& weights,
+               const Eigen::VectorXd& x,
+               const Eigen::VectorXd& c,
+               double lambda,
+               Eigen::VectorXd& theta) {
+  VectorXd wsqrt = weights.array().sqrt();
+  VectorXd yw = y.array() * wsqrt.array();
   int n = y.size();
 
   // define transition matrix A
-  Eigen::MatrixXd A = Eigen::MatrixXd::Zero(k, k);
+  MatrixXd A = Eigen::MatrixXd::Zero(k, k);
+  NumericVector xd(x.data(), x.data() + x.size());
+  Eigen::SparseMatrix<double> Dseq =
+      dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(0, n - k - 1), true);
+  // get_Dtil(k, xd);
+  // equiv: dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(0, n - k - 1), true);
+  // equiv: dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(k, n - 1), false);
   for (int i = 0; i < k - 1; i++) {
     A(i + 1, i) = 1;
   }
   double s = -1;
-  for (int i = 0; i < k; i++) {
-    s *= -1;
-    A(0, i) = Rf_choose(k, i + 1) * s;
-  }
 
-  Eigen::RowVectorXd Z = Eigen::RowVectorXd::Zero(k);
-  Eigen::MatrixXd ZZ = Eigen::MatrixXd::Zero(k, k);
-  Eigen::VectorXd H = Eigen::VectorXd::Ones(n);
-  Eigen::VectorXd R = Eigen::VectorXd::Zero(k);
+  RowVectorXd Z = Eigen::RowVectorXd::Zero(k);
+  MatrixXd ZZ = Eigen::MatrixXd::Zero(k, k);
+  VectorXd H = Eigen::VectorXd::Ones(n);
+  VectorXd R = Eigen::VectorXd::Zero(k);
   R(0) = 1;
   double Q = 1 / lambda;
-  Eigen::MatrixXd RQR = R * R.transpose() * Q;
-  Eigen::VectorXd a1 = Eigen::VectorXd::Zero(k);
-  Eigen::MatrixXd at = Eigen::MatrixXd::Zero(k, n + 1);
-  Eigen::MatrixXd P1 = Eigen::MatrixXd::Zero(k, k);
-  Eigen::MatrixXd Pt = Eigen::MatrixXd::Zero(k * k, n + 1);
-  Eigen::MatrixXd P1inf = Eigen::MatrixXd::Identity(k, k);
-  Eigen::MatrixXd Pinf = Eigen::MatrixXd::Zero(k * k, n + 1);
+  MatrixXd RQR = R * R.transpose() * Q;
+  VectorXd a1 = Eigen::VectorXd::Zero(k);
+  MatrixXd at = Eigen::MatrixXd::Zero(k, n + 1);
+  MatrixXd P1 = Eigen::MatrixXd::Zero(k, k);
+  MatrixXd Pt = Eigen::MatrixXd::Zero(k * k, n + 1);
+  MatrixXd P1inf = Eigen::MatrixXd::Identity(k, k);
+  MatrixXd Pinf = Eigen::MatrixXd::Zero(k * k, n + 1);
   Pinf.col(0) = Eigen::Map<Eigen::VectorXd>(P1inf.data(), k * k);
 
   // forward
@@ -374,19 +376,23 @@ void kftfcpp_weights_only(const Eigen::VectorXd& y,
   double vt_b = 0.0;
   double Ft_b = 0.0;
   double Finf_b = 0.0;
-  Eigen::VectorXd vt = Eigen::VectorXd::Zero(n);
-  Eigen::VectorXd Ft = Eigen::VectorXd::Zero(n);
-  Eigen::VectorXd Finf = Eigen::VectorXd::Zero(n);
-  Eigen::MatrixXd Kt = Eigen::MatrixXd::Zero(k, n);
-  Eigen::MatrixXd Kinf = Eigen::MatrixXd::Zero(k, n);
-  Eigen::VectorXd Kt_b = Eigen::VectorXd::Zero(k);
-  Eigen::VectorXd Kinf_b = Eigen::VectorXd::Zero(k);
-  Eigen::VectorXd c_sub = Eigen::VectorXd::Zero(k);
+  VectorXd vt = Eigen::VectorXd::Zero(n);
+  VectorXd Ft = Eigen::VectorXd::Zero(n);
+  VectorXd Finf = Eigen::VectorXd::Zero(n);
+  MatrixXd Kt = Eigen::MatrixXd::Zero(k, n);
+  MatrixXd Kinf = Eigen::MatrixXd::Zero(k, n);
+  VectorXd Kt_b = Eigen::VectorXd::Zero(k);
+  VectorXd Kinf_b = Eigen::VectorXd::Zero(k);
+  VectorXd c_sub = Eigen::VectorXd::Zero(k);
 
-  while (rankp > 0 && d < n) {  // d = 0, 1, ..., k-1
+  s = Dseq.coeff(0, k);
+  for (int j = 0; j < k; j++) {
+    A(0, j) = -Dseq.coeff(0, k - j - 1) / s;
+  }
+  while (rankp > 0 && d < n) {
     Z(0) = wsqrt(d);
-    df1step(yw(d), c_sub, Z, H(d), A, RQR, a1, P1, P1inf, rankp, vt_b, Ft_b,
-            Finf_b, Kt_b, Kinf_b);
+    df1step(yw(d), c_sub, Z, H(d), A, RQR / pow(s, 2), a1, P1, P1inf, rankp,
+            vt_b, Ft_b, Finf_b, Kt_b, Kinf_b);
     at.col(d + 1) = a1;
     vt(d) = vt_b;
     Ft(d) = Ft_b;
@@ -401,8 +407,13 @@ void kftfcpp_weights_only(const Eigen::VectorXd& y,
   for (int i = d; i < n; i++) {
     Z(0) = wsqrt(i);  // Z_1 := w_i
     ZZ(0, 0) = weights(i);
-    // c_sub(0) = c(i - d);
-    f1step(yw(i), c_sub, Z, ZZ, H(i), A, RQR, a1, P1, vt_b, Ft_b, Kt_b);
+    s = Dseq.coeff(i - d, i - d + k);
+    for (int j = 0; j < k; j++) {
+      A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
+    }
+    c_sub(0) = c(i - d);
+    f1step(yw(i), c_sub, Z, ZZ, H(i), A, RQR / pow(s, 2), a1, P1, vt_b, Ft_b,
+           Kt_b);
     vt(i) = vt_b;
     Ft(i) = Ft_b;
     Kt.col(i) = Kt_b;
@@ -416,9 +427,15 @@ void kftfcpp_weights_only(const Eigen::VectorXd& y,
   Eigen::VectorXd rtmp = Eigen::VectorXd::Zero(k);
   Eigen::MatrixXd L0 = Eigen::MatrixXd::Zero(k, k);
   Eigen::MatrixXd L1 = Eigen::MatrixXd::Zero(k, k);
+  Eigen::MatrixXd Ptemp = Eigen::MatrixXd::Zero(k, k);
 
   for (int i = n - 1; i >= d; i--) {
     Z(0) = wsqrt(i);
+    s = Dseq.coeff(i - d, i - d + k);
+    for (int j = 0; j < k; j++) {
+      A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
+    }
+    // a{i|n} =  a_{i|i} - P_{i|i} * \hat{r}_i, i = d+1, ..., n. \hat{r}_n = 0
     P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);
     theta(i) = at.col(i + 1)(0) - P1.row(0) * r;
 
@@ -427,6 +444,10 @@ void kftfcpp_weights_only(const Eigen::VectorXd& y,
     r = A.transpose() * r1;  // \hat{r}_i-1 = A^T * \tilde{r}_i
   }
 
+  s = Dseq.coeff(0, k);
+  for (int j = 0; j < k; j++) {
+    A(0, j) = -Dseq.coeff(0, k - j - 1) / s;
+  }
   for (int i = d - 1; i >= 0; i--) {
     Z(0) = wsqrt(i);
     ZZ(0, 0) = weights(i);
@@ -455,14 +476,14 @@ void kftfcpp_weights_only(const Eigen::VectorXd& y,
 }
 
 // [[Rcpp::export]]
-Eigen::VectorXd kftf_cpp_weights(Eigen::VectorXd y,
-                                 int k,
-                                 Eigen::VectorXd weights,
-                                 Eigen::VectorXd c,
-                                 double lambda) {
-  int n = y.size();
-  Eigen::VectorXd theta(n);
-  kftfcpp_weights_only(y, k, weights, c, lambda, theta);
+Eigen::VectorXd kftf_expA_test(Eigen::VectorXd y,
+                               int k,
+                               Eigen::VectorXd weights,
+                               Eigen::VectorXd x,
+                               Eigen::VectorXd c,
+                               double lambda) {
+  VectorXd theta(y.size());
+  kftf_expA(y, k, weights, x, c, lambda, theta);
 
   return theta;
 }

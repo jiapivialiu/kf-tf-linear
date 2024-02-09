@@ -4,8 +4,9 @@
 #include "utils.h"
 #include "dptf.h"
 #include "kftf.h"
-#include "KFLinear.h"
+#include "admm.h"
 
+// [[Rcpp::interfaces(r, cpp)]]
 // [[Rcpp::depends(RcppEigen)]]
 // [[Rcpp::depends(dspline)]]
 
@@ -56,7 +57,7 @@ void admm_gauss_kf(int M,
     Dth = doDv(theta, korder, x);
     tmp_m = Dth + u;
     z = dptf(tmp_m, lam_z);
-    // update dual variable - u:
+    //  update dual variable - u:
     Dth -= z;
     u += Dth;
 
@@ -76,6 +77,27 @@ void admm_gauss_kf(int M,
   }
 }
 
+// [[Rcpp::export]]
+Rcpp::List admm_gauss_kf_test(int M,
+                              int n,
+                              int korder,
+                              Eigen::VectorXd const& y,
+                              Eigen::VectorXd const& x,
+                              Eigen::VectorXd const& w,
+                              Eigen::VectorXd& z,
+                              Eigen::VectorXd& u,
+                              double rho,
+                              double lam_z,
+                              double tol) {
+  Eigen::VectorXd theta(n);
+  int iter = 0;
+  admm_gauss_kf(M, n, korder, y, x, w, theta, z, u, rho, lam_z, tol, iter);
+  Rcpp::List out = Rcpp::List::create(Named("primal_var") = evec_to_nvec(theta),
+                                      Named("auxiliary_var") = evec_to_nvec(z),
+                                      Named("dual_var") = evec_to_nvec(u));
+  return out;
+}
+
 void admm_gauss(int M,
                 int n,
                 int korder,
@@ -92,17 +114,18 @@ void admm_gauss(int M,
   double r_norm = 0.0;
   double s_norm = 0.0;
   VectorXd z_old(z);  // z.clone();
-
-  VectorXd tmp_n(n);
-  VectorXd tmp_m(z.size());
-  VectorXd Dth(z.size());
+  VectorXd W = theta.array().exp() * w.array();
 
   Eigen::SparseMatrix<double> Dk = get_Dtil(korder, x);
   Eigen::SparseMatrix<double> DD = Dk.transpose() * Dk;
-  Eigen::SparseMatrix<double> cDD = DD * n * rho;  // a copy that doesn't change
-  VectorXd W = theta.array().exp() * w.array();    // update the weights
-  cDD.diagonal() += W.asDiagonal();
-  qradmm.compute(cDD);
+  DD *= n * rho;
+  DD.diagonal().array() += W.array();
+  qradmm.compute(DD);
+
+  // temporary arrays
+  VectorXd tmp_n(n);
+  VectorXd tmp_m(z.size());
+  VectorXd Dth(z.size());
 
   for (iter = 0; iter < M; iter++) {
     if (iter % 1000 == 0)
@@ -115,7 +138,7 @@ void admm_gauss(int M,
     Dth = doDv(theta, korder, x);
     tmp_m = Dth + u;
     z = dptf(tmp_m, lam_z);
-    // update dual variable - u:
+    // update dual variable - u :
     u += Dth - z;
 
     // primal residuals:
@@ -135,20 +158,20 @@ void admm_gauss(int M,
 }
 
 // [[Rcpp::export]]
-Rcpp::List admm_gauss_kf_test(int M,
-                              int n,
-                              int korder,
-                              Eigen::VectorXd const& y,
-                              Eigen::VectorXd const& x,
-                              Eigen::VectorXd const& w,
-                              Eigen::VectorXd& theta,
-                              Eigen::VectorXd& z,
-                              Eigen::VectorXd& u,
-                              double rho,
-                              double lam_z,
-                              double tol,
-                              int& iter) {
-  admm_gauss_kf(M, n, korder, y, x, w, theta, z, u, rho, lam_z, tol, iter);
+Rcpp::List admm_gauss_test(int M,
+                           int n,
+                           int korder,
+                           Eigen::VectorXd const& y,
+                           Eigen::VectorXd const& x,
+                           Eigen::VectorXd const& w,
+                           Eigen::VectorXd& z,
+                           Eigen::VectorXd& u,
+                           double rho,
+                           double lam_z,
+                           double tol) {
+  Eigen::VectorXd theta(n);
+  int iter = 0;
+  admm_gauss(M, n, korder, y, x, w, theta, z, u, rho, lam_z, tol, iter);
   Rcpp::List out = Rcpp::List::create(Named("primal_var") = evec_to_nvec(theta),
                                       Named("auxiliary_var") = evec_to_nvec(z),
                                       Named("dual_var") = evec_to_nvec(u));
@@ -156,22 +179,37 @@ Rcpp::List admm_gauss_kf_test(int M,
 }
 
 // [[Rcpp::export]]
-Rcpp::List admm_gauss_test(int M,
-                           int n,
-                           int korder,
-                           Eigen::VectorXd const& y,
-                           Eigen::VectorXd const& x,
-                           Eigen::VectorXd const& w,
-                           Eigen::VectorXd& theta,
-                           Eigen::VectorXd& z,
-                           Eigen::VectorXd& u,
-                           double rho,
-                           double lam_z,
-                           double tol,
-                           int& iter) {
-  admm_gauss(M, n, korder, y, x, w, theta, z, u, rho, lam_z, tol, iter);
-  Rcpp::List out = Rcpp::List::create(Named("primal_var") = evec_to_nvec(theta),
-                                      Named("auxiliary_var") = evec_to_nvec(z),
-                                      Named("dual_var") = evec_to_nvec(u));
-  return out;
+Eigen::VectorXd theta_unit_qr(int n,
+                              int korder,
+                              Eigen::VectorXd const& y,
+                              Eigen::VectorXd const& x,
+                              Eigen::VectorXd const& w,
+                              Eigen::VectorXd& c,
+                              double rho) {
+  Eigen::SparseMatrix<double> Dk = get_Dtil(korder, x);
+  Eigen::SparseMatrix<double> DD = Dk.transpose() * Dk;
+  Eigen::SparseMatrix<double> cDD = DD * n * rho;
+  Eigen::VectorXd theta(n);
+  cDD.diagonal().array() += w.array();
+  qradmm.compute(cDD);
+
+  theta = doDtv(c, korder, x) * n * rho;
+  theta.array() += w.array() * y.array();
+
+  theta = qradmm.solve(theta);
+
+  return theta;
+}
+
+// [[Rcpp::export]]
+Eigen::VectorXd theta_unit_kf(int n,
+                              int korder,
+                              Eigen::VectorXd const& y,
+                              Eigen::VectorXd const& x,
+                              Eigen::VectorXd const& w,
+                              Eigen::VectorXd& c,
+                              double rho) {
+  Eigen::VectorXd theta(n);
+  kftfcpp(y, korder, w, x, c, n * rho, theta);
+  return theta;
 }

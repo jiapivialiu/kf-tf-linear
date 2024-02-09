@@ -5,7 +5,11 @@ Authors@R: person("Jiaping", "Liu", , "jiaping.liu@stat.ubc.ca", role = c("aut",
 Description: This is a package for testing kalman filter for solving theta step in ADMM for trend filtering.
 License: MIT + file LICENSE
 Depends: 
-    R (>= 3.6.2)
+    R (>= 3.6.2),
+    Rcpp,
+    RcppEigen
+Imports:
+    Matrix
 Suggests:
     testthat (>= 3.0.0)
 LinkingTo:

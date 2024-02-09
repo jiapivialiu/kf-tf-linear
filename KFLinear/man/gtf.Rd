@@ -11,8 +11,8 @@ gtf(
   x = 1:n,
   lambda,
   rho,
-  theta_step = 1,
-  maxiter = 10000000L
+  theta_step = c("qr", "kf"),
+  maxiter = 10000L
 )
 }
 \arguments{
@@ -33,19 +33,21 @@ decomposition, 2. Kalman filter}
 
 \item{maxiter}{maximal iterates in ADMM}
 }
+\value{
+model
+}
 \description{
 Gaussian trend filtering
 }
 \examples{
-set.seed(1027)
 n <- 100
-x <- cumsum(runif(n, 0, 2))
-w <- rep(1, n)
 k <- 4
-c <- double(n-k)
 lambda <- 20; rho <- 20
+set.seed(1027)
+x <- 1:n # cumsum(runif(n, 0, 2))
+w <- sample(1e2L, size = n, replace = TRUE)
 theta <- sin(x * pi * 2)
 y <- theta + rnorm(n, 0, .1)
-out <- gtf(y, k, w, x, lambda, rho, 1)
-out2 <- gtf(y, k, w, x, lambda, rho, 2)
+out <- gtf(y, k, w, x, lambda, rho, "qr", maxiter = 1e2L)
+out2 <- gtf(y, k, w, x, lambda, rho, "kf", maxiter = 1e2L)
 }

@@ -54,7 +54,7 @@ void kftfcpp(const Eigen::VectorXd& y,
 Eigen::VectorXd kftf_cpp_test(Eigen::VectorXd y,
                               int k,
                               Eigen::VectorXd weights,
-                              Eigen::VectorXd c,
                               Eigen::VectorXd x,
+                              Eigen::VectorXd c,
                               double lambda);
 #endif
