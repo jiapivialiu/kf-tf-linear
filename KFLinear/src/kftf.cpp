@@ -303,15 +303,15 @@ void kftfcpp(const Eigen::VectorXd& y,
       L0 = Kinf.col(i) * Z / Finf(i);
       L1 = Kinf.col(i) * Z * Ft(i) / pow(Finf(i), 2);
       L1 -= Kt.col(i) * Z / Finf(i);
-      rtmp = Z.transpose() * vt(i) / Finf(i) + r1 - L0.transpose() * r1 +
+      rtmp = -Z.transpose() * vt(i) / Finf(i) + r1 - L0.transpose() * r1 +
              L1.transpose() * r;
-      r1 = rtmp;
+      r1 = A.transpose() * rtmp;
       rtmp = r - L0.transpose() * r;
       r = A.transpose() * rtmp;
     } else {
       L1 = Kt.col(i) * Z / Ft(i);
-      rtmp = Z.transpose() * vt(i) / Ft(i) + r - L1.transpose() * r;
-      r = rtmp;
+      rtmp = -Z.transpose() * vt(i) / Ft(i) + r - L1.transpose() * r;
+      r = A.transpose() * rtmp;
       rtmp = r1 - L1.transpose() * r1;
       r1 = A.transpose() * rtmp;
     }
