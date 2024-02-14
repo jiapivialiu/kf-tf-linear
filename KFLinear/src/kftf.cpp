@@ -248,13 +248,13 @@ void kftfcpp(const Eigen::VectorXd& y,
   }
 
   for (int i = d; i < n; i++) {
-    Z(0) = wsqrt(i);  // Z_1 := w_i
+    Z(0) = wsqrt(i);
     ZZ(0, 0) = weights(i);
     s = Dseq.coeff(i - d, i - d + k);
     for (int j = 0; j < k; j++) {
       A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
     }
-    c_sub(0) = c(i - d);
+    c_sub(0) = c(i - d) / s;
     f1step(yw(i), c_sub, Z, ZZ, H(i), A, RQR / pow(s, 2), a1, P1, vt_b, Ft_b,
            Kt_b);
     vt(i) = vt_b;
@@ -327,163 +327,6 @@ Eigen::VectorXd kftf_cpp_test(Eigen::VectorXd y,
                               double lambda) {
   VectorXd theta(y.size());
   kftfcpp(y, k, weights, x, c, lambda, theta);
-
-  return theta;
-}
-
-void kftf_expA(const Eigen::VectorXd& y,
-               int k,
-               const Eigen::VectorXd& weights,
-               const Eigen::VectorXd& x,
-               const Eigen::VectorXd& c,
-               double lambda,
-               Eigen::VectorXd& theta) {
-  VectorXd wsqrt = weights.array().sqrt();
-  VectorXd yw = y.array() * wsqrt.array();
-  int n = y.size();
-
-  // define transition matrix A
-  MatrixXd A = Eigen::MatrixXd::Zero(k, k);
-  NumericVector xd(x.data(), x.data() + x.size());
-  Eigen::SparseMatrix<double> Dseq =
-      dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(0, n - k - 1), true);
-  // get_Dtil(k, xd);
-  // equiv: dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(0, n - k - 1), true);
-  // equiv: dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(k, n - 1), false);
-  for (int i = 0; i < k - 1; i++) {
-    A(i + 1, i) = 1;
-  }
-  double s = -1;
-
-  RowVectorXd Z = Eigen::RowVectorXd::Zero(k);
-  MatrixXd ZZ = Eigen::MatrixXd::Zero(k, k);
-  VectorXd H = Eigen::VectorXd::Ones(n);
-  VectorXd R = Eigen::VectorXd::Zero(k);
-  R(0) = 1;
-  double Q = 1 / lambda;
-  MatrixXd RQR = R * R.transpose() * Q;
-  VectorXd a1 = Eigen::VectorXd::Zero(k);
-  MatrixXd at = Eigen::MatrixXd::Zero(k, n + 1);
-  MatrixXd P1 = Eigen::MatrixXd::Zero(k, k);
-  MatrixXd Pt = Eigen::MatrixXd::Zero(k * k, n + 1);
-  MatrixXd P1inf = Eigen::MatrixXd::Identity(k, k);
-  MatrixXd Pinf = Eigen::MatrixXd::Zero(k * k, n + 1);
-  Pinf.col(0) = Eigen::Map<Eigen::VectorXd>(P1inf.data(), k * k);
-
-  // forward
-  int d = 0;
-  int rankp = k;
-  double vt_b = 0.0;
-  double Ft_b = 0.0;
-  double Finf_b = 0.0;
-  VectorXd vt = Eigen::VectorXd::Zero(n);
-  VectorXd Ft = Eigen::VectorXd::Zero(n);
-  VectorXd Finf = Eigen::VectorXd::Zero(n);
-  MatrixXd Kt = Eigen::MatrixXd::Zero(k, n);
-  MatrixXd Kinf = Eigen::MatrixXd::Zero(k, n);
-  VectorXd Kt_b = Eigen::VectorXd::Zero(k);
-  VectorXd Kinf_b = Eigen::VectorXd::Zero(k);
-  VectorXd c_sub = Eigen::VectorXd::Zero(k);
-
-  s = Dseq.coeff(0, k);
-  for (int j = 0; j < k; j++) {
-    A(0, j) = -Dseq.coeff(0, k - j - 1) / s;
-  }
-  while (rankp > 0 && d < n) {
-    Z(0) = wsqrt(d);
-    df1step(yw(d), c_sub, Z, H(d), A, RQR / pow(s, 2), a1, P1, P1inf, rankp,
-            vt_b, Ft_b, Finf_b, Kt_b, Kinf_b);
-    at.col(d + 1) = a1;
-    vt(d) = vt_b;
-    Ft(d) = Ft_b;
-    Finf(d) = Finf_b;
-    Kt.col(d) = Kt_b;
-    Kinf.col(d) = Kinf_b;
-    Pt.col(d + 1) = Eigen::Map<Eigen::VectorXd>(P1.data(), k * k);
-    Pinf.col(d + 1) = Eigen::Map<Eigen::VectorXd>(P1inf.data(), k * k);
-    d++;
-  }
-
-  for (int i = d; i < n; i++) {
-    Z(0) = wsqrt(i);  // Z_1 := w_i
-    ZZ(0, 0) = weights(i);
-    s = Dseq.coeff(i - d, i - d + k);
-    for (int j = 0; j < k; j++) {
-      A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
-    }
-    c_sub(0) = c(i - d);
-    f1step(yw(i), c_sub, Z, ZZ, H(i), A, RQR / pow(s, 2), a1, P1, vt_b, Ft_b,
-           Kt_b);
-    vt(i) = vt_b;
-    Ft(i) = Ft_b;
-    Kt.col(i) = Kt_b;
-    at.col(i + 1) = a1;
-    Pt.col(i + 1) = Eigen::Map<Eigen::VectorXd>(P1.data(), k * k);
-  }
-
-  // backward
-  Eigen::VectorXd r = Eigen::VectorXd::Zero(k);
-  Eigen::VectorXd r1 = Eigen::VectorXd::Zero(k);
-  Eigen::VectorXd rtmp = Eigen::VectorXd::Zero(k);
-  Eigen::MatrixXd L0 = Eigen::MatrixXd::Zero(k, k);
-  Eigen::MatrixXd L1 = Eigen::MatrixXd::Zero(k, k);
-  Eigen::MatrixXd Ptemp = Eigen::MatrixXd::Zero(k, k);
-
-  for (int i = n - 1; i >= d; i--) {
-    Z(0) = wsqrt(i);
-    s = Dseq.coeff(i - d, i - d + k);
-    for (int j = 0; j < k; j++) {
-      A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
-    }
-    // a{i|n} =  a_{i|i} - P_{i|i} * \hat{r}_i, i = d+1, ..., n. \hat{r}_n = 0
-    P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);
-    theta(i) = at.col(i + 1)(0) - P1.row(0) * r;
-
-    L0 = Kt.col(i) * Z / Ft(i);
-    r1 = -Z.transpose() * vt(i) / Ft(i) + r - L0.transpose() * r;  //\tilde{r}_i
-    r = A.transpose() * r1;  // \hat{r}_i-1 = A^T * \tilde{r}_i
-  }
-
-  s = Dseq.coeff(0, k);
-  for (int j = 0; j < k; j++) {
-    A(0, j) = -Dseq.coeff(0, k - j - 1) / s;
-  }
-  for (int i = d - 1; i >= 0; i--) {
-    Z(0) = wsqrt(i);
-    ZZ(0, 0) = weights(i);
-    P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);
-    P1inf = Eigen::Map<Eigen::MatrixXd>(Pinf.col(i + 1).data(), k, k);
-    a1 = at.col(i + 1);
-    theta(i) = a1(0) - P1.row(0) * r - P1inf.row(0) * r1;
-
-    if (Finf(i) > 0) {
-      L0 = Kinf.col(i) * Z / Finf(i);
-      L1 = Kinf.col(i) * Z * Ft(i) / pow(Finf(i), 2);
-      L1 -= Kt.col(i) * Z / Finf(i);
-      rtmp = Z.transpose() * vt(i) / Finf(i) + r1 - L0.transpose() * r1 +
-             L1.transpose() * r;
-      r1 = rtmp;
-      rtmp = r - L0.transpose() * r;
-      r = A.transpose() * rtmp;
-    } else {
-      L1 = Kt.col(i) * Z / Ft(i);
-      rtmp = Z.transpose() * vt(i) / Ft(i) + r - L1.transpose() * r;
-      r = rtmp;
-      rtmp = r1 - L1.transpose() * r1;
-      r1 = A.transpose() * rtmp;
-    }
-  }
-}
-
-// [[Rcpp::export]]
-Eigen::VectorXd kftf_expA_test(Eigen::VectorXd y,
-                               int k,
-                               Eigen::VectorXd weights,
-                               Eigen::VectorXd x,
-                               Eigen::VectorXd c,
-                               double lambda) {
-  VectorXd theta(y.size());
-  kftf_expA(y, k, weights, x, c, lambda, theta);
 
   return theta;
 }

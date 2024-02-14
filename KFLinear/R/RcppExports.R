@@ -33,6 +33,10 @@ kftf_cpp_test <- function(y, k, weights, x, c, lambda) {
     .Call(`_KFLinear_kftf_cpp_test`, y, k, weights, x, c, lambda)
 }
 
+kftf_expA_test <- function(y, k, weights, x, c, lambda) {
+    .Call(`_KFLinear_kftf_expA_test`, y, k, weights, x, c, lambda)
+}
+
 get_Dtil <- function(k, xd) {
     .Call(`_KFLinear_get_Dtil`, k, xd)
 }
