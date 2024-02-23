@@ -65,6 +65,10 @@ line_search <- function(s, lambda, alpha, gamma, y, x, w, n, ord, theta, theta_o
     .Call(`_KFLinear_line_search`, s, lambda, alpha, gamma, y, x, w, n, ord, theta, theta_old, M)
 }
 
+b_mat <- function(k, xd, row_idx) {
+    .Call(`_KFLinear_b_mat`, k, xd, row_idx)
+}
+
 # Register entry points for exported C++ functions
 methods::setLoadAction(function(ns) {
     .Call(`_KFLinear_RcppExport_registerCCallable`)

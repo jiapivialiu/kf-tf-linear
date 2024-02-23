@@ -187,12 +187,8 @@ void kftfcpp(const Eigen::VectorXd& y,
 
   // define transition matrix A
   MatrixXd A = Eigen::MatrixXd::Zero(k, k);
-  NumericVector xd(x.data(), x.data() + x.size());
-  Eigen::SparseMatrix<double> Dseq =
-      dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(0, n - k - 1), true);
-  // get_Dtil(k, xd);
-  // equiv: dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(0, n - k - 1), true);
-  // equiv: dspline::rcpp_b_mat(k, xd, false, Rcpp::seq(k, n - 1), false);
+  Eigen::MatrixXd Dseq =
+      b_mat(k, x, Eigen::VectorXi::LinSpaced(n - k, 0, n - k - 1));
   for (int i = 0; i < k - 1; i++) {
     A(i + 1, i) = 1;
   }
@@ -250,9 +246,9 @@ void kftfcpp(const Eigen::VectorXd& y,
   for (int i = d; i < n; i++) {
     Z(0) = wsqrt(i);
     ZZ(0, 0) = weights(i);
-    s = Dseq.coeff(i - d, i - d + k);
+    s = Dseq.coeff(i - d, k);
     for (int j = 0; j < k; j++) {
-      A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
+      A(0, j) = -Dseq.coeff(i - d, k - j - 1) / s;
     }
     c_sub(0) = c(i - d) / s;
     f1step(yw(i), c_sub, Z, ZZ, H(i), A, RQR / pow(s, 2), a1, P1, vt_b, Ft_b,
@@ -274,9 +270,9 @@ void kftfcpp(const Eigen::VectorXd& y,
 
   for (int i = n - 1; i >= d; i--) {
     Z(0) = wsqrt(i);
-    s = Dseq.coeff(i - d, i - d + k);
+    s = Dseq.coeff(i - d, k);
     for (int j = 0; j < k; j++) {
-      A(0, j) = -Dseq.coeff(i - d, i - d + k - j - 1) / s;
+      A(0, j) = -Dseq.coeff(i - d, k - j - 1) / s;
     }
     // a{i|n} =  a_{i|i} - P_{i|i} * \hat{r}_i, i = d+1, ..., n. \hat{r}_n = 0
     P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);

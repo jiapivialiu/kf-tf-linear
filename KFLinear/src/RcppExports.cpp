@@ -358,6 +358,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// b_mat
+Eigen::MatrixXd b_mat(int k, Eigen::VectorXd xd, Eigen::VectorXi row_idx);
+RcppExport SEXP _KFLinear_b_mat(SEXP kSEXP, SEXP xdSEXP, SEXP row_idxSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Eigen::VectorXd >::type xd(xdSEXP);
+    Rcpp::traits::input_parameter< Eigen::VectorXi >::type row_idx(row_idxSEXP);
+    rcpp_result_gen = Rcpp::wrap(b_mat(k, xd, row_idx));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 // validate (ensure exported C++ functions exist before calling them)
 static int _KFLinear_RcppExport_validate(const char* sig) { 
@@ -398,6 +411,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_KFLinear_pois_obj", (DL_FUNC) &_KFLinear_pois_obj, 6},
     {"_KFLinear_gaussianized_data", (DL_FUNC) &_KFLinear_gaussianized_data, 3},
     {"_KFLinear_line_search", (DL_FUNC) &_KFLinear_line_search, 12},
+    {"_KFLinear_b_mat", (DL_FUNC) &_KFLinear_b_mat, 3},
     {"_KFLinear_RcppExport_registerCCallable", (DL_FUNC) &_KFLinear_RcppExport_registerCCallable, 0},
     {NULL, NULL, 0}
 };

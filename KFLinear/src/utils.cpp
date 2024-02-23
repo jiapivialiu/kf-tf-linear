@@ -14,7 +14,7 @@ NumericVector evec_to_nvec(VectorXd evec) {
 }
 
 VectorXd nvec_to_evec(NumericVector nvec) {
-  VectorXd evec = as<Eigen::Map<VectorXd> >(nvec);
+  VectorXd evec = as<Eigen::Map<VectorXd>>(nvec);
   return evec;
 }
 
@@ -139,4 +139,56 @@ double line_search(double s,
       s *= gamma;
   }
   return s;
+}
+
+/*
+ * dspline function
+ */
+int fact(int k) {
+  int a = 1;
+  for (int i = 1; i <= k; i++)
+    a *= i;
+  return a;
+}
+
+/*
+ * dspline function, but with Eigen objects
+ */
+double dij(int k, Eigen::VectorXd xd, int i, int j) {
+  if (i <= j && j <= i + k) {
+    double w = fact(k);
+    for (int l = i; l < i + k + 1; l++) {
+      if (l != j) {
+        w /= xd(j) - xd(l);
+      }
+    }
+    return w;
+  } else
+    return 0;
+}
+
+/*
+ * modified dspline function to not form sparse matrix, but keep the triplets
+ */
+// [[Rcpp::export]]
+Eigen::MatrixXd b_mat(int k, Eigen::VectorXd xd, Eigen::VectorXi row_idx) {
+  // Compute number of nonzero elements for D. We do so by computing nonzeros
+  // per row (discrete derivative vector). Start by guessing k+1 nonzeros per
+  // row, then if needed, adjust for rows that give lower order derivatives
+  int n_row = row_idx.size();
+
+  // Now construct D in sparse triplet format
+  Eigen::MatrixXd b_list(n_row, k + 1);
+  int j_start, j_end;
+  double x;
+  for (int i = 0; i < n_row; i++) {
+    j_start = row_idx(i) > 0 ? row_idx(i) : 0;
+    j_end = row_idx(i) + k;
+    for (int j = j_start; j <= j_end; j++) {
+      x = dij(k, xd, row_idx(i), j);
+      // Trend filtering weighting (only applies to k >= 0)
+      b_list(i, j - row_idx(i)) = x;
+    }
+  }
+  return b_list;
 }
