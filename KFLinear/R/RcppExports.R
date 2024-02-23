@@ -29,6 +29,10 @@ df1step_test <- function(y, Z, H, A, RQR, a, P, Pinf, rankp) {
     .Call(`_KFLinear_df1step_test`, y, Z, H, A, RQR, a, P, Pinf, rankp)
 }
 
+checkA <- function(n, k, x, lambda) {
+    .Call(`_KFLinear_checkA`, n, k, x, lambda)
+}
+
 kftf_cpp_test <- function(y, k, weights, x, c, lambda) {
     .Call(`_KFLinear_kftf_cpp_test`, y, k, weights, x, c, lambda)
 }

@@ -13,6 +13,7 @@ using Eigen::Map;
 using Eigen::MatrixXd;
 using Eigen::RowVectorXd;
 using Eigen::VectorXd;
+using Eigen::VectorXi;
 using Rcpp::_;
 using Rcpp::IntegerVector;
 using Rcpp::List;
@@ -26,14 +27,15 @@ void f1step(double y,
             const Eigen::MatrixXd& ZZ,
             double H,
             const Eigen::MatrixXd& A,
-            const Eigen::MatrixXd& RQR,
+            double RQR,
             Eigen::VectorXd& a,
             Eigen::MatrixXd& P,
             double& vt,
             double& Ft,
             Eigen::VectorXd& Kt) {
   VectorXd a_temp = A * a + c;
-  MatrixXd Ptemp = A * P * A.transpose() + RQR;
+  MatrixXd Ptemp = A * P * A.transpose();
+  Ptemp(0, 0) += RQR;
 
   vt = y - Z * a_temp;
   Ft = Z * Ptemp * Z.transpose() + H;
@@ -68,7 +70,7 @@ Rcpp::List f1step_test(double y,
                        Eigen::RowVectorXd Z,
                        double H,
                        Eigen::MatrixXd A,
-                       Eigen::MatrixXd RQR,
+                       double RQR,
                        Eigen::VectorXd a,
                        Eigen::MatrixXd P) {
   MatrixXd ZZ = Z.transpose() * Z;
@@ -84,11 +86,10 @@ Rcpp::List f1step_test(double y,
 }
 
 void df1step(double y,
-             const Eigen::VectorXd& c,
              const Eigen::RowVectorXd& Z,
              double H,
              const Eigen::MatrixXd& A,
-             const Eigen::MatrixXd& RQR,
+             double RQR,
              Eigen::VectorXd& a,
              Eigen::MatrixXd& P,
              Eigen::MatrixXd& Pinf,
@@ -98,13 +99,14 @@ void df1step(double y,
              double& Finf,
              Eigen::VectorXd& Kt,
              Eigen::VectorXd& Kinf) {
-  double tol = 1.490116e-08;  // sqrt(.Machine$double.eps);
+  double tol = Eigen::NumTraits<double>::epsilon();
+  tol = std::sqrt(tol);
   int k = a.size();
   MatrixXd Ptemp(k, k);
-  MatrixXd Ptemp2(k, k);
 
-  a = A * a + c;
-  P = A * P * A.transpose() + RQR;
+  a = A * a;
+  P = A * P * A.transpose();
+  P(0, 0) += RQR;
   Pinf = A * Pinf * A.transpose();
 
   vt = y - Z * a;
@@ -155,7 +157,7 @@ Rcpp::List df1step_test(double y,
                         Eigen::RowVectorXd Z,
                         double H,
                         Eigen::MatrixXd A,
-                        Eigen::MatrixXd RQR,
+                        double RQR,
                         Eigen::VectorXd a,
                         Eigen::MatrixXd P,
                         Eigen::MatrixXd Pinf,
@@ -165,8 +167,7 @@ Rcpp::List df1step_test(double y,
   double Finf;
   VectorXd Kt(a);
   VectorXd Kinf(a);
-  VectorXd c(a.size());
-  df1step(y, c, Z, H, A, RQR, a, P, Pinf, rankp, vt, Ft, Finf, Kt, Kinf);
+  df1step(y, Z, H, A, RQR, a, P, Pinf, rankp, vt, Ft, Finf, Kt, Kinf);
 
   Rcpp::List out = Rcpp::List::create(Named("vt") = vt, _["Ft"] = Ft,
                                       _["Finf"] = Finf, _["a"] = a, _["P"] = P,
@@ -186,28 +187,22 @@ void kftfcpp(const Eigen::VectorXd& y,
   int n = y.size();
 
   // define transition matrix A
-  MatrixXd A = Eigen::MatrixXd::Zero(k, k);
-  Eigen::MatrixXd Dseq =
-      b_mat(k, x, Eigen::VectorXi::LinSpaced(n - k, 0, n - k - 1));
-  for (int i = 0; i < k - 1; i++) {
-    A(i + 1, i) = 1;
-  }
+  MatrixXd A = MatrixXd::Zero(k, k);
+  A.block(1, 0, k - 1, k - 1).diagonal().array() = VectorXd::Ones(k - 1);
+  MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
   double s = -1;
 
-  RowVectorXd Z = Eigen::RowVectorXd::Zero(k);
-  MatrixXd ZZ = Eigen::MatrixXd::Zero(k, k);
-  VectorXd H = Eigen::VectorXd::Ones(n);
-  VectorXd R = Eigen::VectorXd::Zero(k);
-  R(0) = 1;
-  double Q = 1 / lambda;
-  MatrixXd RQR = R * R.transpose() * Q;
-  VectorXd a1 = Eigen::VectorXd::Zero(k);
-  MatrixXd at = Eigen::MatrixXd::Zero(k, n + 1);
-  MatrixXd P1 = Eigen::MatrixXd::Zero(k, k);
-  MatrixXd Pt = Eigen::MatrixXd::Zero(k * k, n + 1);
-  MatrixXd P1inf = Eigen::MatrixXd::Identity(k, k);
-  MatrixXd Pinf = Eigen::MatrixXd::Zero(k * k, n + 1);
-  Pinf.col(0) = Eigen::Map<Eigen::VectorXd>(P1inf.data(), k * k);
+  RowVectorXd Z = RowVectorXd::Zero(k);
+  MatrixXd ZZ = MatrixXd::Zero(k, k);
+  VectorXd RQR = VectorXd::Zero(n - k);
+
+  VectorXd a1 = VectorXd::Zero(k);
+  MatrixXd at = MatrixXd::Zero(k, n + 1);
+  MatrixXd P1 = MatrixXd::Zero(k, k);
+  MatrixXd Pt = MatrixXd::Zero(k * k, n + 1);
+  MatrixXd P1inf = MatrixXd::Identity(k, k);
+  MatrixXd Pinf = MatrixXd::Zero(k * k, n + 1);
+  Pinf.col(0) = Map<Eigen::VectorXd>(P1inf.data(), k * k);
 
   // forward
   int d = 0;
@@ -215,49 +210,57 @@ void kftfcpp(const Eigen::VectorXd& y,
   double vt_b = 0.0;
   double Ft_b = 0.0;
   double Finf_b = 0.0;
-  VectorXd vt = Eigen::VectorXd::Zero(n);
-  VectorXd Ft = Eigen::VectorXd::Zero(n);
-  VectorXd Finf = Eigen::VectorXd::Zero(n);
-  MatrixXd Kt = Eigen::MatrixXd::Zero(k, n);
-  MatrixXd Kinf = Eigen::MatrixXd::Zero(k, n);
-  VectorXd Kt_b = Eigen::VectorXd::Zero(k);
-  VectorXd Kinf_b = Eigen::VectorXd::Zero(k);
-  VectorXd c_sub = Eigen::VectorXd::Zero(k);
+  VectorXd vt = VectorXd::Zero(n);
+  VectorXd Ft = VectorXd::Zero(n);
+  VectorXd Finf = VectorXd::Zero(n);
+  MatrixXd Kt = MatrixXd::Zero(k, n);
+  MatrixXd Kinf = MatrixXd::Zero(k, n);
+  VectorXd Kt_b = VectorXd::Zero(k);
+  VectorXd Kinf_b = VectorXd::Zero(k);
+  VectorXd c_sub = VectorXd::Zero(k);
 
-  s = Dseq.coeff(0, k);
-  for (int j = 0; j < k; j++) {
-    A(0, j) = -Dseq.coeff(0, k - j - 1) / s;
+  VectorXd s_seq = VectorXd::Ones(n - k);
+  s_seq.array() = Dseq.block(0, k, n - k, 1).array();
+  RQR.array() = s_seq.array().square().inverse();
+  RQR.array() *= 1 / lambda;
+  Dseq.conservativeResize(n - k, k);
+  Eigen::RowVectorXd firstRow;
+  for (int i = 0; i < n - k; i++) {
+    firstRow = -Dseq.row(i).array() / s_seq(i);
+    std::reverse(firstRow.data(), firstRow.data() + k);
+    Dseq.row(i) = firstRow;
   }
+
+  A.row(0) = Dseq.row(0);
   while (rankp > 0 && d < n) {
     Z(0) = wsqrt(d);
-    df1step(yw(d), c_sub, Z, H(d), A, RQR / pow(s, 2), a1, P1, P1inf, rankp,
-            vt_b, Ft_b, Finf_b, Kt_b, Kinf_b);
+    df1step(yw(d), Z, 1, A, RQR(0), a1, P1, P1inf, rankp, vt_b, Ft_b, Finf_b,
+            Kt_b, Kinf_b);
     at.col(d + 1) = a1;
     vt(d) = vt_b;
     Ft(d) = Ft_b;
     Finf(d) = Finf_b;
     Kt.col(d) = Kt_b;
     Kinf.col(d) = Kinf_b;
-    Pt.col(d + 1) = Eigen::Map<Eigen::VectorXd>(P1.data(), k * k);
-    Pinf.col(d + 1) = Eigen::Map<Eigen::VectorXd>(P1inf.data(), k * k);
+    Pt.col(d + 1) = Map<Eigen::VectorXd>(P1.data(), k * k);
+    Pinf.col(d + 1) = Map<Eigen::VectorXd>(P1inf.data(), k * k);
     d++;
   }
 
   for (int i = d; i < n; i++) {
     Z(0) = wsqrt(i);
     ZZ(0, 0) = weights(i);
-    s = Dseq.coeff(i - d, k);
-    for (int j = 0; j < k; j++) {
-      A(0, j) = -Dseq.coeff(i - d, k - j - 1) / s;
-    }
-    c_sub(0) = c(i - d) / s;
-    f1step(yw(i), c_sub, Z, ZZ, H(i), A, RQR / pow(s, 2), a1, P1, vt_b, Ft_b,
-           Kt_b);
+
+    c_sub(0) = c(i - d) / s_seq(i - d);
+    f1step(yw(i), c_sub, Z, ZZ, 1, A, RQR(i - d), a1, P1, vt_b, Ft_b, Kt_b);
     vt(i) = vt_b;
     Ft(i) = Ft_b;
     Kt.col(i) = Kt_b;
     at.col(i + 1) = a1;
     Pt.col(i + 1) = Eigen::Map<Eigen::VectorXd>(P1.data(), k * k);
+
+    if (i < n - 1)
+      A.row(0) = Dseq.row(i - d + 1);
   }
 
   // backward
@@ -270,10 +273,7 @@ void kftfcpp(const Eigen::VectorXd& y,
 
   for (int i = n - 1; i >= d; i--) {
     Z(0) = wsqrt(i);
-    s = Dseq.coeff(i - d, k);
-    for (int j = 0; j < k; j++) {
-      A(0, j) = -Dseq.coeff(i - d, k - j - 1) / s;
-    }
+
     // a{i|n} =  a_{i|i} - P_{i|i} * \hat{r}_i, i = d+1, ..., n. \hat{r}_n = 0
     P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);
     theta(i) = at.col(i + 1)(0) - P1.row(0) * r;
@@ -281,12 +281,11 @@ void kftfcpp(const Eigen::VectorXd& y,
     L0 = Kt.col(i) * Z / Ft(i);
     r1 = -Z.transpose() * vt(i) / Ft(i) + r - L0.transpose() * r;  //\tilde{r}_i
     r = A.transpose() * r1;  // \hat{r}_i-1 = A^T * \tilde{r}_i
+
+    if (i > d)
+      A.row(0) = Dseq.row(i - d - 1);
   }
 
-  s = Dseq.coeff(0, k);
-  for (int j = 0; j < k; j++) {
-    A(0, j) = -Dseq.coeff(0, k - j - 1) / s;
-  }
   for (int i = d - 1; i >= 0; i--) {
     Z(0) = wsqrt(i);
     ZZ(0, 0) = weights(i);
