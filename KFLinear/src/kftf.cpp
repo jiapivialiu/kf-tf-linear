@@ -22,7 +22,7 @@ using Rcpp::NumericVector;
 
 // Always prefix the types in function signatures
 void f1step(double y,
-            const Eigen::VectorXd& c,
+            double c,
             double Z,
             double H,
             const Eigen::MatrixXd& A,
@@ -32,7 +32,8 @@ void f1step(double y,
             double& vt,
             double& Ft,
             Eigen::VectorXd& Kt) {
-  VectorXd a_temp = A * a + c;
+  VectorXd a_temp = A * a;
+  a_temp(0) += c;
   MatrixXd Ptemp = A * P * A.transpose();
   Ptemp(0, 0) += RQR;
 
@@ -75,7 +76,7 @@ Rcpp::List f1step_test(double y,
   double vt;
   double Ft;
   VectorXd Kt(a);
-  VectorXd c(a.size());
+  double c;
   f1step(y, c, Z, H, A, RQR, a, P, vt, Ft, Kt);
 
   List list = List::create(Named("a") = a, _["P"] = P, _["vt"] = vt,
@@ -190,7 +191,6 @@ void kftfcpp(const Eigen::VectorXd& y,
   MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
   double s = -1;
 
-  // RowVectorXd Z = RowVectorXd::Zero(k);
   VectorXd RQR = VectorXd::Zero(n - k);
 
   VectorXd a1 = VectorXd::Zero(k);
@@ -214,23 +214,22 @@ void kftfcpp(const Eigen::VectorXd& y,
   MatrixXd Kinf = MatrixXd::Zero(k, n);
   VectorXd Kt_b = VectorXd::Zero(k);
   VectorXd Kinf_b = VectorXd::Zero(k);
-  VectorXd c_sub = VectorXd::Zero(k);
 
+  // re-construct Dseq in which each row saves values for A.row(0) per iterate
   VectorXd s_seq = VectorXd::Ones(n - k);
   s_seq.array() = Dseq.block(0, k, n - k, 1).array();
-  RQR.array() = s_seq.array().square().inverse();
-  RQR.array() *= 1 / lambda;
   Dseq.conservativeResize(n - k, k);
-  Eigen::RowVectorXd firstRow;
+  Eigen::RowVectorXd firstRow(k);
   for (int i = 0; i < n - k; i++) {
     firstRow = -Dseq.row(i).array() / s_seq(i);
     std::reverse(firstRow.data(), firstRow.data() + k);
     Dseq.row(i) = firstRow;
   }
+  RQR.array() = s_seq.array().square().inverse();
+  RQR.array() *= 1 / lambda;
 
   A.row(0) = Dseq.row(0);
   while (rankp > 0 && d < n) {
-    // Z(0) = wsqrt(d);
     df1step(yw(d), wsqrt(d), 1, A, RQR(0), a1, P1, P1inf, rankp, vt_b, Ft_b,
             Finf_b, Kt_b, Kinf_b);
     at.col(d + 1) = a1;
@@ -245,8 +244,8 @@ void kftfcpp(const Eigen::VectorXd& y,
   }
 
   for (int i = d; i < n; i++) {
-    c_sub(0) = c(i - d) / s_seq(i - d);
-    f1step(yw(i), c_sub, wsqrt(i), 1, A, RQR(i - d), a1, P1, vt_b, Ft_b, Kt_b);
+    f1step(yw(i), c(i - d) / s_seq(i - d), wsqrt(i), 1, A, RQR(i - d), a1, P1,
+           vt_b, Ft_b, Kt_b);
     vt(i) = vt_b;
     Ft(i) = Ft_b;
     Kt.col(i) = Kt_b;
