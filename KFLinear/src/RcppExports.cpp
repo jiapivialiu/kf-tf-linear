@@ -195,13 +195,13 @@ BEGIN_RCPP
 END_RCPP
 }
 // f1step_test
-Rcpp::List f1step_test(double y, Eigen::RowVectorXd Z, double H, Eigen::MatrixXd A, double RQR, Eigen::VectorXd a, Eigen::MatrixXd P);
+Rcpp::List f1step_test(double y, double Z, double H, Eigen::MatrixXd A, double RQR, Eigen::VectorXd a, Eigen::MatrixXd P);
 RcppExport SEXP _KFLinear_f1step_test(SEXP ySEXP, SEXP ZSEXP, SEXP HSEXP, SEXP ASEXP, SEXP RQRSEXP, SEXP aSEXP, SEXP PSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
-    Rcpp::traits::input_parameter< Eigen::RowVectorXd >::type Z(ZSEXP);
+    Rcpp::traits::input_parameter< double >::type Z(ZSEXP);
     Rcpp::traits::input_parameter< double >::type H(HSEXP);
     Rcpp::traits::input_parameter< Eigen::MatrixXd >::type A(ASEXP);
     Rcpp::traits::input_parameter< double >::type RQR(RQRSEXP);
@@ -212,13 +212,13 @@ BEGIN_RCPP
 END_RCPP
 }
 // df1step_test
-Rcpp::List df1step_test(double y, Eigen::RowVectorXd Z, double H, Eigen::MatrixXd A, double RQR, Eigen::VectorXd a, Eigen::MatrixXd P, Eigen::MatrixXd Pinf, int rankp);
+Rcpp::List df1step_test(double y, double Z, double H, Eigen::MatrixXd A, double RQR, Eigen::VectorXd a, Eigen::MatrixXd P, Eigen::MatrixXd Pinf, int rankp);
 RcppExport SEXP _KFLinear_df1step_test(SEXP ySEXP, SEXP ZSEXP, SEXP HSEXP, SEXP ASEXP, SEXP RQRSEXP, SEXP aSEXP, SEXP PSEXP, SEXP PinfSEXP, SEXP rankpSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
-    Rcpp::traits::input_parameter< Eigen::RowVectorXd >::type Z(ZSEXP);
+    Rcpp::traits::input_parameter< double >::type Z(ZSEXP);
     Rcpp::traits::input_parameter< double >::type H(HSEXP);
     Rcpp::traits::input_parameter< Eigen::MatrixXd >::type A(ASEXP);
     Rcpp::traits::input_parameter< double >::type RQR(RQRSEXP);
@@ -227,20 +227,6 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Eigen::MatrixXd >::type Pinf(PinfSEXP);
     Rcpp::traits::input_parameter< int >::type rankp(rankpSEXP);
     rcpp_result_gen = Rcpp::wrap(df1step_test(y, Z, H, A, RQR, a, P, Pinf, rankp));
-    return rcpp_result_gen;
-END_RCPP
-}
-// checkA
-Eigen::MatrixXd checkA(int n, int k, Eigen::VectorXd x, double lambda);
-RcppExport SEXP _KFLinear_checkA(SEXP nSEXP, SEXP kSEXP, SEXP xSEXP, SEXP lambdaSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< int >::type n(nSEXP);
-    Rcpp::traits::input_parameter< int >::type k(kSEXP);
-    Rcpp::traits::input_parameter< Eigen::VectorXd >::type x(xSEXP);
-    Rcpp::traits::input_parameter< double >::type lambda(lambdaSEXP);
-    rcpp_result_gen = Rcpp::wrap(checkA(n, k, x, lambda));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -416,7 +402,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_KFLinear_dptf", (DL_FUNC) &_KFLinear_dptf, 2},
     {"_KFLinear_f1step_test", (DL_FUNC) &_KFLinear_f1step_test, 7},
     {"_KFLinear_df1step_test", (DL_FUNC) &_KFLinear_df1step_test, 9},
-    {"_KFLinear_checkA", (DL_FUNC) &_KFLinear_checkA, 4},
     {"_KFLinear_kftf_cpp_test", (DL_FUNC) &_KFLinear_kftf_cpp_test, 6},
     {"_KFLinear_get_Dtil", (DL_FUNC) &_KFLinear_get_Dtil, 2},
     {"_KFLinear_get_D", (DL_FUNC) &_KFLinear_get_D, 2},

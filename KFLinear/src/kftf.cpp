@@ -23,8 +23,7 @@ using Rcpp::NumericVector;
 // Always prefix the types in function signatures
 void f1step(double y,
             const Eigen::VectorXd& c,
-            const Eigen::RowVectorXd& Z,
-            const Eigen::MatrixXd& ZZ,
+            double Z,
             double H,
             const Eigen::MatrixXd& A,
             double RQR,
@@ -37,11 +36,11 @@ void f1step(double y,
   MatrixXd Ptemp = A * P * A.transpose();
   Ptemp(0, 0) += RQR;
 
-  vt = y - Z * a_temp;
-  Ft = Z * Ptemp * Z.transpose() + H;
-  Kt = Ptemp * Z.transpose();
+  vt = y - Z * a_temp(0);
+  Ft = pow(Z, 2) * Ptemp(0, 0) + H;
+  Kt = Ptemp.col(0) * Z;
   a = a_temp + Kt * vt / Ft;
-  P = Ptemp - Kt * Z * Ptemp / Ft;
+  P = Ptemp - Kt * Z * Ptemp.row(0) / Ft;
 
   // symmetrize
   Ptemp = P;
@@ -67,18 +66,17 @@ void f1step(double y,
 
 // [[Rcpp::export]]
 Rcpp::List f1step_test(double y,
-                       Eigen::RowVectorXd Z,
+                       double Z,
                        double H,
                        Eigen::MatrixXd A,
                        double RQR,
                        Eigen::VectorXd a,
                        Eigen::MatrixXd P) {
-  MatrixXd ZZ = Z.transpose() * Z;
   double vt;
   double Ft;
   VectorXd Kt(a);
   VectorXd c(a.size());
-  f1step(y, c, Z, ZZ, H, A, RQR, a, P, vt, Ft, Kt);
+  f1step(y, c, Z, H, A, RQR, a, P, vt, Ft, Kt);
 
   List list = List::create(Named("a") = a, _["P"] = P, _["vt"] = vt,
                            _["Ft"] = Ft, _["Kt"] = Kt);
@@ -86,7 +84,7 @@ Rcpp::List f1step_test(double y,
 }
 
 void df1step(double y,
-             const Eigen::RowVectorXd& Z,
+             double Z,
              double H,
              const Eigen::MatrixXd& A,
              double RQR,
@@ -109,11 +107,11 @@ void df1step(double y,
   P(0, 0) += RQR;
   Pinf = A * Pinf * A.transpose();
 
-  vt = y - Z * a;
-  Kt = P * Z.transpose();
-  Ft = Z * Kt + H;
-  Kinf = Pinf * Z.transpose();
-  Finf = Z * Kinf;
+  vt = y - Z * a(0);
+  Kt = P.col(0) * Z;
+  Ft = Z * Kt(0) + H;
+  Kinf = Pinf.col(0) * Z;
+  Finf = Z * Kinf(0);
 
   if (Finf > tol) {  // should always happen
     a += vt * Kinf / Finf;
@@ -154,7 +152,7 @@ void df1step(double y,
 
 // [[Rcpp::export]]
 Rcpp::List df1step_test(double y,
-                        Eigen::RowVectorXd Z,
+                        double Z,
                         double H,
                         Eigen::MatrixXd A,
                         double RQR,
@@ -192,8 +190,7 @@ void kftfcpp(const Eigen::VectorXd& y,
   MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
   double s = -1;
 
-  RowVectorXd Z = RowVectorXd::Zero(k);
-  MatrixXd ZZ = MatrixXd::Zero(k, k);
+  // RowVectorXd Z = RowVectorXd::Zero(k);
   VectorXd RQR = VectorXd::Zero(n - k);
 
   VectorXd a1 = VectorXd::Zero(k);
@@ -233,9 +230,9 @@ void kftfcpp(const Eigen::VectorXd& y,
 
   A.row(0) = Dseq.row(0);
   while (rankp > 0 && d < n) {
-    Z(0) = wsqrt(d);
-    df1step(yw(d), Z, 1, A, RQR(0), a1, P1, P1inf, rankp, vt_b, Ft_b, Finf_b,
-            Kt_b, Kinf_b);
+    // Z(0) = wsqrt(d);
+    df1step(yw(d), wsqrt(d), 1, A, RQR(0), a1, P1, P1inf, rankp, vt_b, Ft_b,
+            Finf_b, Kt_b, Kinf_b);
     at.col(d + 1) = a1;
     vt(d) = vt_b;
     Ft(d) = Ft_b;
@@ -248,64 +245,59 @@ void kftfcpp(const Eigen::VectorXd& y,
   }
 
   for (int i = d; i < n; i++) {
-    Z(0) = wsqrt(i);
-    ZZ(0, 0) = weights(i);
-
     c_sub(0) = c(i - d) / s_seq(i - d);
-    f1step(yw(i), c_sub, Z, ZZ, 1, A, RQR(i - d), a1, P1, vt_b, Ft_b, Kt_b);
+    f1step(yw(i), c_sub, wsqrt(i), 1, A, RQR(i - d), a1, P1, vt_b, Ft_b, Kt_b);
     vt(i) = vt_b;
     Ft(i) = Ft_b;
     Kt.col(i) = Kt_b;
     at.col(i + 1) = a1;
-    Pt.col(i + 1) = Eigen::Map<Eigen::VectorXd>(P1.data(), k * k);
-
+    Pt.col(i + 1) = Map<VectorXd>(P1.data(), k * k);
+    // update A for next iterate:
     if (i < n - 1)
       A.row(0) = Dseq.row(i - d + 1);
   }
 
   // backward
-  Eigen::VectorXd r = Eigen::VectorXd::Zero(k);
-  Eigen::VectorXd r1 = Eigen::VectorXd::Zero(k);
-  Eigen::VectorXd rtmp = Eigen::VectorXd::Zero(k);
-  Eigen::MatrixXd L0 = Eigen::MatrixXd::Zero(k, k);
-  Eigen::MatrixXd L1 = Eigen::MatrixXd::Zero(k, k);
-  Eigen::MatrixXd Ptemp = Eigen::MatrixXd::Zero(k, k);
+  VectorXd r = VectorXd::Zero(k);
+  VectorXd r1 = VectorXd::Zero(k);
+  VectorXd rtmp = VectorXd::Zero(k);
+  MatrixXd L0 = MatrixXd::Zero(k, k);
+  MatrixXd L1 = MatrixXd::Zero(k, k);
+  MatrixXd Ptemp = MatrixXd::Zero(k, k);
 
   for (int i = n - 1; i >= d; i--) {
-    Z(0) = wsqrt(i);
-
-    // a{i|n} =  a_{i|i} - P_{i|i} * \hat{r}_i, i = d+1, ..., n. \hat{r}_n = 0
-    P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);
+    P1 = Map<MatrixXd>(Pt.col(i + 1).data(), k, k);
     theta(i) = at.col(i + 1)(0) - P1.row(0) * r;
 
-    L0 = Kt.col(i) * Z / Ft(i);
-    r1 = -Z.transpose() * vt(i) / Ft(i) + r - L0.transpose() * r;  //\tilde{r}_i
-    r = A.transpose() * r1;  // \hat{r}_i-1 = A^T * \tilde{r}_i
-
+    L0.col(0).array() = Kt.col(i).array() * wsqrt(i) / Ft(i);
+    r1 = r - L0.transpose() * r;
+    r1(0) -= wsqrt(i) * vt(i) / Ft(i);
+    r = A.transpose() * r1;
+    /* update A for next iterate */
     if (i > d)
       A.row(0) = Dseq.row(i - d - 1);
   }
 
   for (int i = d - 1; i >= 0; i--) {
-    Z(0) = wsqrt(i);
-    ZZ(0, 0) = weights(i);
-    P1 = Eigen::Map<Eigen::MatrixXd>(Pt.col(i + 1).data(), k, k);
-    P1inf = Eigen::Map<Eigen::MatrixXd>(Pinf.col(i + 1).data(), k, k);
+    P1 = Map<MatrixXd>(Pt.col(i + 1).data(), k, k);
+    P1inf = Map<MatrixXd>(Pinf.col(i + 1).data(), k, k);
     a1 = at.col(i + 1);
     theta(i) = a1(0) - P1.row(0) * r - P1inf.row(0) * r1;
 
     if (Finf(i) > 0) {
-      L0 = Kinf.col(i) * Z / Finf(i);
-      L1 = Kinf.col(i) * Z * Ft(i) / pow(Finf(i), 2);
-      L1 -= Kt.col(i) * Z / Finf(i);
-      rtmp = -Z.transpose() * vt(i) / Finf(i) + r1 - L0.transpose() * r1 +
-             L1.transpose() * r;
+      L0.col(0).array() = Kinf.col(i).array() * wsqrt(i) / Finf(i);
+      L1.col(0).array() =
+          Kinf.col(i).array() * wsqrt(i) * Ft(i) / pow(Finf(i), 2);
+      L1.col(0).array() -= Kt.col(i).array() * wsqrt(i) / Finf(i);
+      rtmp = r1 - L0.transpose() * r1 + L1.transpose() * r;
+      rtmp(0) -= wsqrt(i) * vt(i) / Finf(i);
       r1 = A.transpose() * rtmp;
       rtmp = r - L0.transpose() * r;
       r = A.transpose() * rtmp;
     } else {
-      L1 = Kt.col(i) * Z / Ft(i);
-      rtmp = -Z.transpose() * vt(i) / Ft(i) + r - L1.transpose() * r;
+      L1.col(0).array() = Kt.col(i).array() * wsqrt(i) / Ft(i);
+      rtmp = r - L1.transpose() * r;
+      rtmp(0) -= wsqrt(i) * vt(i) / Ft(i);
       r = A.transpose() * rtmp;
       rtmp = r1 - L1.transpose() * r1;
       r1 = A.transpose() * rtmp;
