@@ -33,4 +33,5 @@ double line_search(double s,
 int fact(int k);
 double dij(int k, Eigen::VectorXd xd, int i, int j);
 Eigen::MatrixXd b_mat(int k, Eigen::VectorXd xd, Eigen::VectorXi row_idx);
+Eigen::MatrixXd computePtemp(Eigen::MatrixXd A, Eigen::MatrixXd P);
 #endif

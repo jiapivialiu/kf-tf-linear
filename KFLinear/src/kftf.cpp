@@ -34,7 +34,7 @@ void f1step(double y,
             Eigen::VectorXd& Kt) {
   VectorXd a_temp = A * a;
   a_temp(0) += c;
-  MatrixXd Ptemp = A * P * A.transpose();
+  MatrixXd Ptemp = computePtemp(A, P);  // A * P * A.transpose();
   Ptemp(0, 0) += RQR;
 
   vt = y - Z * a_temp(0);
@@ -104,9 +104,9 @@ void df1step(double y,
   MatrixXd Ptemp(k, k);
 
   a = A * a;
-  P = A * P * A.transpose();
+  P = computePtemp(A, P);  // A * P * A.transpose();
   P(0, 0) += RQR;
-  Pinf = A * Pinf * A.transpose();
+  Pinf = computePtemp(A, Pinf);  // A * Pinf * A.transpose();
 
   vt = y - Z * a(0);
   Kt = P.col(0) * Z;
@@ -187,7 +187,7 @@ void kftfcpp(const Eigen::VectorXd& y,
 
   // define transition matrix A
   MatrixXd A = MatrixXd::Zero(k, k);
-  A.block(1, 0, k - 1, k - 1).diagonal().array() = VectorXd::Ones(k - 1);
+  A.block(1, 0, k - 1, k - 1).diagonal() = VectorXd::Ones(k - 1);
   MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
   double s = -1;
 
@@ -217,16 +217,17 @@ void kftfcpp(const Eigen::VectorXd& y,
 
   // re-construct Dseq in which each row saves values for A.row(0) per iterate
   VectorXd s_seq = VectorXd::Ones(n - k);
-  s_seq.array() = Dseq.block(0, k, n - k, 1).array();
+  s_seq = Dseq.block(0, k, n - k, 1);
   Dseq.conservativeResize(n - k, k);
-  Eigen::RowVectorXd firstRow(k);
+  Eigen::MatrixXd firstRow(1, k);
   for (int i = 0; i < n - k; i++) {
-    firstRow = -Dseq.row(i).array() / s_seq(i);
+    firstRow = -Dseq.row(i) / s_seq(i);
     std::reverse(firstRow.data(), firstRow.data() + k);
     Dseq.row(i) = firstRow;
   }
-  RQR.array() = s_seq.array().square().inverse();
-  RQR.array() *= 1 / lambda;
+
+  RQR = s_seq.array().square().inverse();
+  RQR *= 1 / lambda;
 
   A.row(0) = Dseq.row(0);
   while (rankp > 0 && d < n) {
@@ -268,11 +269,11 @@ void kftfcpp(const Eigen::VectorXd& y,
     P1 = Map<MatrixXd>(Pt.col(i + 1).data(), k, k);
     theta(i) = at.col(i + 1)(0) - P1.row(0) * r;
 
-    L0.col(0).array() = Kt.col(i).array() * wsqrt(i) / Ft(i);
+    L0.col(0) = Kt.col(i) * wsqrt(i) / Ft(i);
     r1 = r - L0.transpose() * r;
     r1(0) -= wsqrt(i) * vt(i) / Ft(i);
     r = A.transpose() * r1;
-    /* update A for next iterate */
+    // update A for next iterate:
     if (i > d)
       A.row(0) = Dseq.row(i - d - 1);
   }
@@ -284,17 +285,18 @@ void kftfcpp(const Eigen::VectorXd& y,
     theta(i) = a1(0) - P1.row(0) * r - P1inf.row(0) * r1;
 
     if (Finf(i) > 0) {
-      L0.col(0).array() = Kinf.col(i).array() * wsqrt(i) / Finf(i);
-      L1.col(0).array() =
-          Kinf.col(i).array() * wsqrt(i) * Ft(i) / pow(Finf(i), 2);
-      L1.col(0).array() -= Kt.col(i).array() * wsqrt(i) / Finf(i);
+      // simple version w/o mat multiplication:
+      // (original ver: Kinf.col(i) * Z / Finf(i), where Z(0) = wsqrt(i))
+      L0.col(0) = Kinf.col(i) * wsqrt(i) / Finf(i);
+      L1.col(0) = Kinf.col(i) * wsqrt(i) * Ft(i) / pow(Finf(i), 2);
+      L1.col(0) -= Kt.col(i) * wsqrt(i) / Finf(i);
       rtmp = r1 - L0.transpose() * r1 + L1.transpose() * r;
       rtmp(0) -= wsqrt(i) * vt(i) / Finf(i);
       r1 = A.transpose() * rtmp;
       rtmp = r - L0.transpose() * r;
       r = A.transpose() * rtmp;
     } else {
-      L1.col(0).array() = Kt.col(i).array() * wsqrt(i) / Ft(i);
+      L1.col(0) = Kt.col(i) * wsqrt(i) / Ft(i);
       rtmp = r - L1.transpose() * r;
       rtmp(0) -= wsqrt(i) * vt(i) / Ft(i);
       r = A.transpose() * rtmp;
