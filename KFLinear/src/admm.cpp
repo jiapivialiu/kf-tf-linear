@@ -52,22 +52,22 @@ void admm_gauss_kf(int M,
     if (iter % 1000 == 0)
       Rcpp::checkUserInterrupt();
     // solve for primal variable - theta:
-    kftfcpp(y, korder, W, x, z - u, n * rho, theta);
-    //  solve for alternating variable - z:
+    kftf(y, korder, W, x, z - u, n * rho, theta);
+    // solve for alternating variable - z:
     Dth = doDv(theta, korder, x);
     tmp_m = Dth + u;
     z = dptf(tmp_m, lam_z);
-    //  update dual variable - u:
+    // update dual variable - u:
     Dth -= z;
     u += Dth;
 
     // primal residuals:
     r_norm = Dth.array().square().mean();
-    r_norm = sqrt(r_norm);  // sqrt(mean(pow(Dth, 2)));
+    r_norm = sqrt(r_norm);
     // dual residuals:
     tmp_n = doDtv(z - z_old, korder, x);
     s_norm = rho * tmp_n.array().square().mean();
-    s_norm = sqrt(s_norm);  // sqrt(mean(pow(tmp_n, 2)));
+    s_norm = sqrt(s_norm);
     // stopping criteria check:
     if (r_norm < tol && s_norm < tol)
       break;
@@ -210,6 +210,6 @@ Eigen::VectorXd theta_unit_kf(int n,
                               Eigen::VectorXd& c,
                               double rho) {
   Eigen::VectorXd theta(n);
-  kftfcpp(y, korder, w, x, c, n * rho, theta);
+  kftf(y, korder, w, x, c, n * rho, theta);
   return theta;
 }

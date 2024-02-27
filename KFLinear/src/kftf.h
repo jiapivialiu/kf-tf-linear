@@ -42,17 +42,17 @@ Rcpp::List df1step_test(double y,
                         Eigen::MatrixXd P,
                         Eigen::MatrixXd Pinf,
                         int rankp);
-void kftfcpp(const Eigen::VectorXd& y,
-             int k,
-             const Eigen::VectorXd& weights,
-             const Eigen::VectorXd& x,
-             const Eigen::VectorXd& c,
-             double lambda,
-             Eigen::VectorXd& theta);
-Eigen::VectorXd kftf_cpp_test(Eigen::VectorXd y,
-                              int k,
-                              Eigen::VectorXd weights,
-                              Eigen::VectorXd x,
-                              Eigen::VectorXd c,
-                              double lambda);
+void kftf(const Eigen::VectorXd& y,
+          int k,
+          const Eigen::VectorXd& weights,
+          const Eigen::VectorXd& x,
+          const Eigen::VectorXd& c,
+          double lambda,
+          Eigen::VectorXd& theta);
+Eigen::VectorXd kftf_test(Eigen::VectorXd y,
+                          int k,
+                          Eigen::VectorXd weights,
+                          Eigen::VectorXd x,
+                          Eigen::VectorXd c,
+                          double lambda);
 #endif

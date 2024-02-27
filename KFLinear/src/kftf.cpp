@@ -174,13 +174,13 @@ Rcpp::List df1step_test(double y,
   return out;
 }
 
-void kftfcpp(const Eigen::VectorXd& y,
-             int k,
-             const Eigen::VectorXd& weights,
-             const Eigen::VectorXd& x,
-             const Eigen::VectorXd& c,
-             double lambda,
-             Eigen::VectorXd& theta) {
+void kftf(const Eigen::VectorXd& y,
+          int k,
+          const Eigen::VectorXd& weights,
+          const Eigen::VectorXd& x,
+          const Eigen::VectorXd& c,
+          double lambda,
+          Eigen::VectorXd& theta) {
   VectorXd wsqrt = weights.array().sqrt();
   VectorXd yw = y.array() * wsqrt.array();
   int n = y.size();
@@ -286,9 +286,8 @@ void kftfcpp(const Eigen::VectorXd& y,
 
     if (Finf(i) > 0) {
       // simple version w/o mat multiplication:
-      // (original ver: Kinf.col(i) * Z / Finf(i), where Z(0) = wsqrt(i))
       L0.col(0) = Kinf.col(i) * wsqrt(i) / Finf(i);
-      L1.col(0) = Kinf.col(i) * wsqrt(i) * Ft(i) / pow(Finf(i), 2);
+      L1.col(0) = L0.col(0) * Ft(i) / Finf(i);
       L1.col(0) -= Kt.col(i) * wsqrt(i) / Finf(i);
       rtmp = r1 - L0.transpose() * r1 + L1.transpose() * r;
       rtmp(0) -= wsqrt(i) * vt(i) / Finf(i);
@@ -307,14 +306,14 @@ void kftfcpp(const Eigen::VectorXd& y,
 }
 
 // [[Rcpp::export]]
-Eigen::VectorXd kftf_cpp_test(Eigen::VectorXd y,
-                              int k,
-                              Eigen::VectorXd weights,
-                              Eigen::VectorXd x,
-                              Eigen::VectorXd c,
-                              double lambda) {
+Eigen::VectorXd kftf_test(Eigen::VectorXd y,
+                          int k,
+                          Eigen::VectorXd weights,
+                          Eigen::VectorXd x,
+                          Eigen::VectorXd c,
+                          double lambda) {
   VectorXd theta(y.size());
-  kftfcpp(y, k, weights, x, c, lambda, theta);
+  kftf(y, k, weights, x, c, lambda, theta);
 
   return theta;
 }

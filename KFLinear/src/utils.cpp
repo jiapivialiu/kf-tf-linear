@@ -198,11 +198,11 @@ Eigen::MatrixXd computePtemp(Eigen::MatrixXd A, Eigen::MatrixXd P) {
   int k = P.rows();
   Eigen::MatrixXd temp = A.row(0) * P;
   Eigen::MatrixXd var = A.row(0) * temp.transpose();
+
   // in-place block replacement starting from the last component:
   P.block(1, 1, k - 1, k - 1).reverse() = P.block(0, 0, k - 1, k - 1).reverse();
-
   P(0, 0) = var(0, 0);
-  temp.conservativeResize(1, k - 1);
+  temp.conservativeResize(1, k - 1);  // drop the last component
   P.block(0, 1, 1, k - 1) = temp;
   P.block(1, 0, k - 1, 1) = temp.transpose();
   return P;

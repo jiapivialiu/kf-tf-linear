@@ -230,9 +230,9 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// kftf_cpp_test
-Eigen::VectorXd kftf_cpp_test(Eigen::VectorXd y, int k, Eigen::VectorXd weights, Eigen::VectorXd x, Eigen::VectorXd c, double lambda);
-RcppExport SEXP _KFLinear_kftf_cpp_test(SEXP ySEXP, SEXP kSEXP, SEXP weightsSEXP, SEXP xSEXP, SEXP cSEXP, SEXP lambdaSEXP) {
+// kftf_test
+Eigen::VectorXd kftf_test(Eigen::VectorXd y, int k, Eigen::VectorXd weights, Eigen::VectorXd x, Eigen::VectorXd c, double lambda);
+RcppExport SEXP _KFLinear_kftf_test(SEXP ySEXP, SEXP kSEXP, SEXP weightsSEXP, SEXP xSEXP, SEXP cSEXP, SEXP lambdaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -242,7 +242,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Eigen::VectorXd >::type x(xSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd >::type c(cSEXP);
     Rcpp::traits::input_parameter< double >::type lambda(lambdaSEXP);
-    rcpp_result_gen = Rcpp::wrap(kftf_cpp_test(y, k, weights, x, c, lambda));
+    rcpp_result_gen = Rcpp::wrap(kftf_test(y, k, weights, x, c, lambda));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -402,7 +402,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_KFLinear_dptf", (DL_FUNC) &_KFLinear_dptf, 2},
     {"_KFLinear_f1step_test", (DL_FUNC) &_KFLinear_f1step_test, 7},
     {"_KFLinear_df1step_test", (DL_FUNC) &_KFLinear_df1step_test, 9},
-    {"_KFLinear_kftf_cpp_test", (DL_FUNC) &_KFLinear_kftf_cpp_test, 6},
+    {"_KFLinear_kftf_test", (DL_FUNC) &_KFLinear_kftf_test, 6},
     {"_KFLinear_get_Dtil", (DL_FUNC) &_KFLinear_get_Dtil, 2},
     {"_KFLinear_get_D", (DL_FUNC) &_KFLinear_get_D, 2},
     {"_KFLinear_doDv", (DL_FUNC) &_KFLinear_doDv, 3},
