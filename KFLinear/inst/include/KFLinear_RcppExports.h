@@ -67,17 +67,17 @@ namespace KFLinear {
         return Rcpp::as<Rcpp::List >(rcpp_result_gen);
     }
 
-    inline Eigen::VectorXd theta_unit_qr(int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho) {
-        typedef SEXP(*Ptr_theta_unit_qr)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
+    inline Eigen::VectorXd theta_unit_qr(int M, int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho) {
+        typedef SEXP(*Ptr_theta_unit_qr)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
         static Ptr_theta_unit_qr p_theta_unit_qr = NULL;
         if (p_theta_unit_qr == NULL) {
-            validateSignature("Eigen::VectorXd(*theta_unit_qr)(int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
+            validateSignature("Eigen::VectorXd(*theta_unit_qr)(int,int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
             p_theta_unit_qr = (Ptr_theta_unit_qr)R_GetCCallable("KFLinear", "_KFLinear_theta_unit_qr");
         }
         RObject rcpp_result_gen;
         {
             RNGScope RCPP_rngScope_gen;
-            rcpp_result_gen = p_theta_unit_qr(Shield<SEXP>(Rcpp::wrap(n)), Shield<SEXP>(Rcpp::wrap(korder)), Shield<SEXP>(Rcpp::wrap(y)), Shield<SEXP>(Rcpp::wrap(x)), Shield<SEXP>(Rcpp::wrap(w)), Shield<SEXP>(Rcpp::wrap(c)), Shield<SEXP>(Rcpp::wrap(rho)));
+            rcpp_result_gen = p_theta_unit_qr(Shield<SEXP>(Rcpp::wrap(M)), Shield<SEXP>(Rcpp::wrap(n)), Shield<SEXP>(Rcpp::wrap(korder)), Shield<SEXP>(Rcpp::wrap(y)), Shield<SEXP>(Rcpp::wrap(x)), Shield<SEXP>(Rcpp::wrap(w)), Shield<SEXP>(Rcpp::wrap(c)), Shield<SEXP>(Rcpp::wrap(rho)));
         }
         if (rcpp_result_gen.inherits("interrupted-error"))
             throw Rcpp::internal::InterruptedException();
@@ -88,17 +88,17 @@ namespace KFLinear {
         return Rcpp::as<Eigen::VectorXd >(rcpp_result_gen);
     }
 
-    inline Eigen::VectorXd theta_unit_kf(int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho) {
-        typedef SEXP(*Ptr_theta_unit_kf)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
+    inline Eigen::VectorXd theta_unit_kf(int M, int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho) {
+        typedef SEXP(*Ptr_theta_unit_kf)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
         static Ptr_theta_unit_kf p_theta_unit_kf = NULL;
         if (p_theta_unit_kf == NULL) {
-            validateSignature("Eigen::VectorXd(*theta_unit_kf)(int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
+            validateSignature("Eigen::VectorXd(*theta_unit_kf)(int,int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
             p_theta_unit_kf = (Ptr_theta_unit_kf)R_GetCCallable("KFLinear", "_KFLinear_theta_unit_kf");
         }
         RObject rcpp_result_gen;
         {
             RNGScope RCPP_rngScope_gen;
-            rcpp_result_gen = p_theta_unit_kf(Shield<SEXP>(Rcpp::wrap(n)), Shield<SEXP>(Rcpp::wrap(korder)), Shield<SEXP>(Rcpp::wrap(y)), Shield<SEXP>(Rcpp::wrap(x)), Shield<SEXP>(Rcpp::wrap(w)), Shield<SEXP>(Rcpp::wrap(c)), Shield<SEXP>(Rcpp::wrap(rho)));
+            rcpp_result_gen = p_theta_unit_kf(Shield<SEXP>(Rcpp::wrap(M)), Shield<SEXP>(Rcpp::wrap(n)), Shield<SEXP>(Rcpp::wrap(korder)), Shield<SEXP>(Rcpp::wrap(y)), Shield<SEXP>(Rcpp::wrap(x)), Shield<SEXP>(Rcpp::wrap(w)), Shield<SEXP>(Rcpp::wrap(c)), Shield<SEXP>(Rcpp::wrap(rho)));
         }
         if (rcpp_result_gen.inherits("interrupted-error"))
             throw Rcpp::internal::InterruptedException();

@@ -53,7 +53,7 @@ RcppExport SEXP _KFLinear_admm_gauss_kf_test(SEXP MSEXP, SEXP nSEXP, SEXP korder
     if (rcpp_isError_gen) {
         SEXP rcpp_msgSEXP_gen = Rf_asChar(rcpp_result_gen);
         UNPROTECT(1);
-        Rf_error(CHAR(rcpp_msgSEXP_gen));
+        Rf_error("%s", CHAR(rcpp_msgSEXP_gen));
     }
     UNPROTECT(1);
     return rcpp_result_gen;
@@ -97,16 +97,17 @@ RcppExport SEXP _KFLinear_admm_gauss_test(SEXP MSEXP, SEXP nSEXP, SEXP korderSEX
     if (rcpp_isError_gen) {
         SEXP rcpp_msgSEXP_gen = Rf_asChar(rcpp_result_gen);
         UNPROTECT(1);
-        Rf_error(CHAR(rcpp_msgSEXP_gen));
+        Rf_error("%s", CHAR(rcpp_msgSEXP_gen));
     }
     UNPROTECT(1);
     return rcpp_result_gen;
 }
 // theta_unit_qr
-Eigen::VectorXd theta_unit_qr(int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho);
-static SEXP _KFLinear_theta_unit_qr_try(SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
+Eigen::VectorXd theta_unit_qr(int M, int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho);
+static SEXP _KFLinear_theta_unit_qr_try(SEXP MSEXP, SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type M(MSEXP);
     Rcpp::traits::input_parameter< int >::type n(nSEXP);
     Rcpp::traits::input_parameter< int >::type korder(korderSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd const& >::type y(ySEXP);
@@ -114,15 +115,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Eigen::VectorXd const& >::type w(wSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd& >::type c(cSEXP);
     Rcpp::traits::input_parameter< double >::type rho(rhoSEXP);
-    rcpp_result_gen = Rcpp::wrap(theta_unit_qr(n, korder, y, x, w, c, rho));
+    rcpp_result_gen = Rcpp::wrap(theta_unit_qr(M, n, korder, y, x, w, c, rho));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
 }
-RcppExport SEXP _KFLinear_theta_unit_qr(SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
+RcppExport SEXP _KFLinear_theta_unit_qr(SEXP MSEXP, SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
     SEXP rcpp_result_gen;
     {
         Rcpp::RNGScope rcpp_rngScope_gen;
-        rcpp_result_gen = PROTECT(_KFLinear_theta_unit_qr_try(nSEXP, korderSEXP, ySEXP, xSEXP, wSEXP, cSEXP, rhoSEXP));
+        rcpp_result_gen = PROTECT(_KFLinear_theta_unit_qr_try(MSEXP, nSEXP, korderSEXP, ySEXP, xSEXP, wSEXP, cSEXP, rhoSEXP));
     }
     Rboolean rcpp_isInterrupt_gen = Rf_inherits(rcpp_result_gen, "interrupted-error");
     if (rcpp_isInterrupt_gen) {
@@ -137,16 +138,17 @@ RcppExport SEXP _KFLinear_theta_unit_qr(SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP,
     if (rcpp_isError_gen) {
         SEXP rcpp_msgSEXP_gen = Rf_asChar(rcpp_result_gen);
         UNPROTECT(1);
-        Rf_error(CHAR(rcpp_msgSEXP_gen));
+        Rf_error("%s", CHAR(rcpp_msgSEXP_gen));
     }
     UNPROTECT(1);
     return rcpp_result_gen;
 }
 // theta_unit_kf
-Eigen::VectorXd theta_unit_kf(int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho);
-static SEXP _KFLinear_theta_unit_kf_try(SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
+Eigen::VectorXd theta_unit_kf(int M, int n, int korder, Eigen::VectorXd const& y, Eigen::VectorXd const& x, Eigen::VectorXd const& w, Eigen::VectorXd& c, double rho);
+static SEXP _KFLinear_theta_unit_kf_try(SEXP MSEXP, SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type M(MSEXP);
     Rcpp::traits::input_parameter< int >::type n(nSEXP);
     Rcpp::traits::input_parameter< int >::type korder(korderSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd const& >::type y(ySEXP);
@@ -154,15 +156,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Eigen::VectorXd const& >::type w(wSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd& >::type c(cSEXP);
     Rcpp::traits::input_parameter< double >::type rho(rhoSEXP);
-    rcpp_result_gen = Rcpp::wrap(theta_unit_kf(n, korder, y, x, w, c, rho));
+    rcpp_result_gen = Rcpp::wrap(theta_unit_kf(M, n, korder, y, x, w, c, rho));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
 }
-RcppExport SEXP _KFLinear_theta_unit_kf(SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
+RcppExport SEXP _KFLinear_theta_unit_kf(SEXP MSEXP, SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP, SEXP xSEXP, SEXP wSEXP, SEXP cSEXP, SEXP rhoSEXP) {
     SEXP rcpp_result_gen;
     {
         Rcpp::RNGScope rcpp_rngScope_gen;
-        rcpp_result_gen = PROTECT(_KFLinear_theta_unit_kf_try(nSEXP, korderSEXP, ySEXP, xSEXP, wSEXP, cSEXP, rhoSEXP));
+        rcpp_result_gen = PROTECT(_KFLinear_theta_unit_kf_try(MSEXP, nSEXP, korderSEXP, ySEXP, xSEXP, wSEXP, cSEXP, rhoSEXP));
     }
     Rboolean rcpp_isInterrupt_gen = Rf_inherits(rcpp_result_gen, "interrupted-error");
     if (rcpp_isInterrupt_gen) {
@@ -177,7 +179,7 @@ RcppExport SEXP _KFLinear_theta_unit_kf(SEXP nSEXP, SEXP korderSEXP, SEXP ySEXP,
     if (rcpp_isError_gen) {
         SEXP rcpp_msgSEXP_gen = Rf_asChar(rcpp_result_gen);
         UNPROTECT(1);
-        Rf_error(CHAR(rcpp_msgSEXP_gen));
+        Rf_error("%s", CHAR(rcpp_msgSEXP_gen));
     }
     UNPROTECT(1);
     return rcpp_result_gen;
@@ -243,6 +245,45 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Eigen::VectorXd >::type c(cSEXP);
     Rcpp::traits::input_parameter< double >::type lambda(lambdaSEXP);
     rcpp_result_gen = Rcpp::wrap(kftf_test(y, k, weights, x, c, lambda));
+    return rcpp_result_gen;
+END_RCPP
+}
+// D_smat
+Eigen::SparseMatrix<double> D_smat(int n, int k, Rcpp::NumericVector x);
+RcppExport SEXP _KFLinear_D_smat(SEXP nSEXP, SEXP kSEXP, SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(D_smat(n, k, x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// D_mat
+Eigen::MatrixXd D_mat(int n, int k, Rcpp::NumericVector x);
+RcppExport SEXP _KFLinear_D_mat(SEXP nSEXP, SEXP kSEXP, SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(D_mat(n, k, x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// D_mat2
+Eigen::MatrixXd D_mat2(int n, int k, Eigen::VectorXd x);
+RcppExport SEXP _KFLinear_D_mat2(SEXP nSEXP, SEXP kSEXP, SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Eigen::VectorXd >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(D_mat2(n, k, x));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -371,6 +412,29 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// smat_to_mat
+Eigen::MatrixXd smat_to_mat(const Eigen::SparseMatrix<double>& sparseMat);
+RcppExport SEXP _KFLinear_smat_to_mat(SEXP sparseMatSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::SparseMatrix<double>& >::type sparseMat(sparseMatSEXP);
+    rcpp_result_gen = Rcpp::wrap(smat_to_mat(sparseMat));
+    return rcpp_result_gen;
+END_RCPP
+}
+// smat_to_mat2
+Eigen::MatrixXd smat_to_mat2(const Eigen::SparseMatrix<double>& sparseMat, int k);
+RcppExport SEXP _KFLinear_smat_to_mat2(SEXP sparseMatSEXP, SEXP kSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::SparseMatrix<double>& >::type sparseMat(sparseMatSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    rcpp_result_gen = Rcpp::wrap(smat_to_mat2(sparseMat, k));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 // validate (ensure exported C++ functions exist before calling them)
 static int _KFLinear_RcppExport_validate(const char* sig) { 
@@ -378,8 +442,8 @@ static int _KFLinear_RcppExport_validate(const char* sig) {
     if (signatures.empty()) {
         signatures.insert("Rcpp::List(*admm_gauss_kf_test)(int,int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,Eigen::VectorXd&,double,double,double)");
         signatures.insert("Rcpp::List(*admm_gauss_test)(int,int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,Eigen::VectorXd&,double,double,double)");
-        signatures.insert("Eigen::VectorXd(*theta_unit_qr)(int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
-        signatures.insert("Eigen::VectorXd(*theta_unit_kf)(int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
+        signatures.insert("Eigen::VectorXd(*theta_unit_qr)(int,int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
+        signatures.insert("Eigen::VectorXd(*theta_unit_kf)(int,int,int,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd const&,Eigen::VectorXd&,double)");
     }
     return signatures.find(sig) != signatures.end();
 }
@@ -397,12 +461,15 @@ RcppExport SEXP _KFLinear_RcppExport_registerCCallable() {
 static const R_CallMethodDef CallEntries[] = {
     {"_KFLinear_admm_gauss_kf_test", (DL_FUNC) &_KFLinear_admm_gauss_kf_test, 11},
     {"_KFLinear_admm_gauss_test", (DL_FUNC) &_KFLinear_admm_gauss_test, 11},
-    {"_KFLinear_theta_unit_qr", (DL_FUNC) &_KFLinear_theta_unit_qr, 7},
-    {"_KFLinear_theta_unit_kf", (DL_FUNC) &_KFLinear_theta_unit_kf, 7},
+    {"_KFLinear_theta_unit_qr", (DL_FUNC) &_KFLinear_theta_unit_qr, 8},
+    {"_KFLinear_theta_unit_kf", (DL_FUNC) &_KFLinear_theta_unit_kf, 8},
     {"_KFLinear_dptf", (DL_FUNC) &_KFLinear_dptf, 2},
     {"_KFLinear_f1step_test", (DL_FUNC) &_KFLinear_f1step_test, 7},
     {"_KFLinear_df1step_test", (DL_FUNC) &_KFLinear_df1step_test, 9},
     {"_KFLinear_kftf_test", (DL_FUNC) &_KFLinear_kftf_test, 6},
+    {"_KFLinear_D_smat", (DL_FUNC) &_KFLinear_D_smat, 3},
+    {"_KFLinear_D_mat", (DL_FUNC) &_KFLinear_D_mat, 3},
+    {"_KFLinear_D_mat2", (DL_FUNC) &_KFLinear_D_mat2, 3},
     {"_KFLinear_get_Dtil", (DL_FUNC) &_KFLinear_get_Dtil, 2},
     {"_KFLinear_get_D", (DL_FUNC) &_KFLinear_get_D, 2},
     {"_KFLinear_doDv", (DL_FUNC) &_KFLinear_doDv, 3},
@@ -412,6 +479,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_KFLinear_gaussianized_data", (DL_FUNC) &_KFLinear_gaussianized_data, 3},
     {"_KFLinear_line_search", (DL_FUNC) &_KFLinear_line_search, 12},
     {"_KFLinear_b_mat", (DL_FUNC) &_KFLinear_b_mat, 3},
+    {"_KFLinear_smat_to_mat", (DL_FUNC) &_KFLinear_smat_to_mat, 1},
+    {"_KFLinear_smat_to_mat2", (DL_FUNC) &_KFLinear_smat_to_mat2, 2},
     {"_KFLinear_RcppExport_registerCCallable", (DL_FUNC) &_KFLinear_RcppExport_registerCCallable, 0},
     {NULL, NULL, 0}
 };

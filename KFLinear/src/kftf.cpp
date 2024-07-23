@@ -11,6 +11,7 @@
 
 using Eigen::Map;
 using Eigen::MatrixXd;
+using Eigen::SparseMatrix;
 using Eigen::RowVectorXd;
 using Eigen::VectorXd;
 using Eigen::VectorXi;
@@ -188,11 +189,16 @@ void kftf(const Eigen::VectorXd& y,
   // define transition matrix A
   MatrixXd A = MatrixXd::Zero(k, k);
   A.block(1, 0, k - 1, k - 1).diagonal() = VectorXd::Ones(k - 1);
-  MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
-  double s = -1;
+  //double s = -1;
 
+  // construct dense matrix Dseq 
+  // MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
+  // or, convert sparse matrix to dense matrix Dseq 
+  NumericVector xn(Rcpp::wrap(x));
+  Eigen::SparseMatrix Dseq_smat = dspline::rcpp_b_mat(k, xn, false, Rcpp::seq(k, n - 1), false);
+  MatrixXd Dseq = smat_to_mat2(Dseq_smat, k);
+  
   VectorXd RQR = VectorXd::Zero(n - k);
-
   VectorXd a1 = VectorXd::Zero(k);
   MatrixXd at = MatrixXd::Zero(k, n + 1);
   MatrixXd P1 = MatrixXd::Zero(k, k);
@@ -284,23 +290,25 @@ void kftf(const Eigen::VectorXd& y,
     a1 = at.col(i + 1);
     theta(i) = a1(0) - P1.row(0) * r - P1inf.row(0) * r1;
 
-    if (Finf(i) > 0) {
-      // simple version w/o mat multiplication:
-      L0.col(0) = Kinf.col(i) * wsqrt(i) / Finf(i);
-      L1.col(0) = L0.col(0) * Ft(i) / Finf(i);
-      L1.col(0) -= Kt.col(i) * wsqrt(i) / Finf(i);
-      rtmp = r1 - L0.transpose() * r1 + L1.transpose() * r;
-      rtmp(0) -= wsqrt(i) * vt(i) / Finf(i);
-      r1 = A.transpose() * rtmp;
-      rtmp = r - L0.transpose() * r;
-      r = A.transpose() * rtmp;
-    } else {
-      L1.col(0) = Kt.col(i) * wsqrt(i) / Ft(i);
-      rtmp = r - L1.transpose() * r;
-      rtmp(0) -= wsqrt(i) * vt(i) / Ft(i);
-      r = A.transpose() * rtmp;
-      rtmp = r1 - L1.transpose() * r1;
-      r1 = A.transpose() * rtmp;
+    if (i > 0) {
+      if (Finf(i) > 0) {
+        // simple version w/o mat multiplication:
+        L0.col(0) = Kinf.col(i) * wsqrt(i) / Finf(i);
+        L1.col(0) = L0.col(0) * Ft(i) / Finf(i);
+        L1.col(0) -= Kt.col(i) * wsqrt(i) / Finf(i);
+        rtmp = r1 - L0.transpose() * r1 + L1.transpose() * r;
+        rtmp(0) -= wsqrt(i) * vt(i) / Finf(i);
+        r1 = A.transpose() * rtmp;
+        rtmp = r - L0.transpose() * r;
+        r = A.transpose() * rtmp;
+      } else {
+        L1.col(0) = Kt.col(i) * wsqrt(i) / Ft(i);
+        rtmp = r - L1.transpose() * r;
+        rtmp(0) -= wsqrt(i) * vt(i) / Ft(i);
+        r = A.transpose() * rtmp;
+        rtmp = r1 - L1.transpose() * r1;
+        r1 = A.transpose() * rtmp;
+      }
     }
   }
 }
@@ -316,4 +324,22 @@ Eigen::VectorXd kftf_test(Eigen::VectorXd y,
   kftf(y, k, weights, x, c, lambda, theta);
 
   return theta;
+}
+
+// [[Rcpp::export]]
+Eigen::SparseMatrix<double> D_smat(int n, int k, Rcpp::NumericVector x) {
+  return dspline::rcpp_b_mat(k, x, false, Rcpp::seq(k, n - 1), false);
+}
+
+// [[Rcpp::export]]
+Eigen::MatrixXd D_mat(int n, int k, Rcpp::NumericVector x) {
+  Eigen::SparseMatrix<double> Dseq_smat = dspline::rcpp_b_mat(k, x, false, Rcpp::seq(k, n - 1), false);
+  MatrixXd Dseq = smat_to_mat2(Dseq_smat, k);
+  return Dseq;
+}
+
+// [[Rcpp::export]]
+Eigen::MatrixXd D_mat2(int n, int k, Eigen::VectorXd x) {
+  MatrixXd Dseq = b_mat(k, x, VectorXi::LinSpaced(n - k, 0, n - k - 1));
+  return Dseq;
 }

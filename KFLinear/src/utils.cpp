@@ -207,3 +207,47 @@ Eigen::MatrixXd computePtemp(Eigen::MatrixXd A, Eigen::MatrixXd P) {
   P.block(1, 0, k - 1, 1) = temp.transpose();
   return P;
 }
+
+// [[Rcpp::export]]
+Eigen::MatrixXd smat_to_mat(const Eigen::SparseMatrix<double>& sparseMat) {
+    std::vector<std::vector<double>> nonzeroBands;
+    
+    // Iterate over nonzero coefficients in each row of the sparse matrix
+    for (int k = 0; k < sparseMat.outerSize(); ++k) {
+        std::vector<double> rowNonzeros(0);
+        for (SparseMatrix<double>::InnerIterator it(sparseMat, k); it; ++it) {
+            rowNonzeros.push_back(it.value());
+        }
+        nonzeroBands.push_back(rowNonzeros);
+    }
+    
+    // Create the dense matrix with the appropriate size
+    MatrixXd denseMat(nonzeroBands.size(), nonzeroBands[0].size());
+    denseMat.setZero();  // Initialize to zero
+
+    //// Fill the dense matrix with the nonzero bands
+    //for (int i = 0; i < nonzeroBands.size(); ++i) {
+    //    for (int j = 0; j < nonzeroBands[i].size(); ++j) {
+    //        denseMat(i, j) = nonzeroBands[i][j];
+    //    }
+    //}
+    
+    return denseMat;
+}
+
+
+// [[Rcpp::export]]
+Eigen::MatrixXd smat_to_mat2(const Eigen::SparseMatrix<double>& sparseMat, int k) {
+    MatrixXd denseMat(sparseMat);
+    int n = denseMat.rows();
+    MatrixXd Dseq(n, k+1);
+    
+    
+    for (int i = 0; i < n; i++) {
+      for (int j = 0; j < k + 1; j++) {
+        Dseq(i, j) = denseMat(i, i+j);
+      }
+    }
+    
+    return Dseq;
+}

@@ -9,12 +9,12 @@ admm_gauss_test <- function(M, n, korder, y, x, w, z, u, rho, lam_z, tol) {
     .Call(`_KFLinear_admm_gauss_test`, M, n, korder, y, x, w, z, u, rho, lam_z, tol)
 }
 
-theta_unit_qr <- function(n, korder, y, x, w, c, rho) {
-    .Call(`_KFLinear_theta_unit_qr`, n, korder, y, x, w, c, rho)
+theta_unit_qr <- function(M, n, korder, y, x, w, c, rho) {
+    .Call(`_KFLinear_theta_unit_qr`, M, n, korder, y, x, w, c, rho)
 }
 
-theta_unit_kf <- function(n, korder, y, x, w, c, rho) {
-    .Call(`_KFLinear_theta_unit_kf`, n, korder, y, x, w, c, rho)
+theta_unit_kf <- function(M, n, korder, y, x, w, c, rho) {
+    .Call(`_KFLinear_theta_unit_kf`, M, n, korder, y, x, w, c, rho)
 }
 
 dptf <- function(y, lam) {
@@ -31,6 +31,18 @@ df1step_test <- function(y, Z, H, A, RQR, a, P, Pinf, rankp) {
 
 kftf_test <- function(y, k, weights, x, c, lambda) {
     .Call(`_KFLinear_kftf_test`, y, k, weights, x, c, lambda)
+}
+
+D_smat <- function(n, k, x) {
+    .Call(`_KFLinear_D_smat`, n, k, x)
+}
+
+D_mat <- function(n, k, x) {
+    .Call(`_KFLinear_D_mat`, n, k, x)
+}
+
+D_mat2 <- function(n, k, x) {
+    .Call(`_KFLinear_D_mat2`, n, k, x)
 }
 
 get_Dtil <- function(k, xd) {
@@ -67,6 +79,14 @@ line_search <- function(s, lambda, alpha, gamma, y, x, w, n, ord, theta, theta_o
 
 b_mat <- function(k, xd, row_idx) {
     .Call(`_KFLinear_b_mat`, k, xd, row_idx)
+}
+
+smat_to_mat <- function(sparseMat) {
+    .Call(`_KFLinear_smat_to_mat`, sparseMat)
+}
+
+smat_to_mat2 <- function(sparseMat, k) {
+    .Call(`_KFLinear_smat_to_mat2`, sparseMat, k)
 }
 
 # Register entry points for exported C++ functions

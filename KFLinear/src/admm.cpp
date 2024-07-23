@@ -179,7 +179,8 @@ Rcpp::List admm_gauss_test(int M,
 }
 
 // [[Rcpp::export]]
-Eigen::VectorXd theta_unit_qr(int n,
+Eigen::VectorXd theta_unit_qr(int M,
+                              int n,
                               int korder,
                               Eigen::VectorXd const& y,
                               Eigen::VectorXd const& x,
@@ -193,16 +194,18 @@ Eigen::VectorXd theta_unit_qr(int n,
   cDD.diagonal().array() += w.array();
   qradmm.compute(cDD);
 
-  theta = doDtv(c, korder, x) * n * rho;
-  theta.array() += w.array() * y.array();
-
-  theta = qradmm.solve(theta);
+  for (int i = 0; i < M; i++) {
+    theta = doDtv(c, korder, x) * n * rho;
+    theta.array() += w.array() * y.array();
+    theta = qradmm.solve(theta);
+  }
 
   return theta;
 }
 
 // [[Rcpp::export]]
-Eigen::VectorXd theta_unit_kf(int n,
+Eigen::VectorXd theta_unit_kf(int M,
+                              int n,
                               int korder,
                               Eigen::VectorXd const& y,
                               Eigen::VectorXd const& x,
@@ -210,6 +213,7 @@ Eigen::VectorXd theta_unit_kf(int n,
                               Eigen::VectorXd& c,
                               double rho) {
   Eigen::VectorXd theta(n);
-  kftf(y, korder, w, x, c, n * rho, theta);
+  for (int i = 0; i < M; i++)
+    kftf(y, korder, w, x, c, n * rho, theta);
   return theta;
 }
