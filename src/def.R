@@ -34,14 +34,23 @@ plot(x*n, that)
 lines(kf_theta, col='red')
 lines(qr_theta, col='blue')
 lines(that)
-
+rho <- 2
 library(microbenchmark)
 microbenchmark(
-  kf_theta <- KFLinear:::theta_unit_kf(n, k, y, x, w, c, rho),
-  qr_theta <- KFLinear:::theta_unit_qr(n, k, y, x, w, c, rho),
-  check='equivalent',
+  kf_theta <- KFLinear:::theta_unit_kf(1, n, k, y, x, w, c, 2),
+  qr_theta <- KFLinear:::theta_unit_qr(1, n, k, y, x, w, c, 2),
   times = 10L
 )
 ## long sequences & large `k`
 
 
+n <- 1e3L
+x <- cumsum(runif(n, 0, 2))
+x <- x / max(x)
+k <- 2
+Dk <- trendfilter:::get_dk_mat(k, x, TRUE)
+microbenchmark(
+  trendfilter:::smat_to_mat(Dk, k),
+  trendfilter:::smat_to_mat2(Dk, k),
+  times = 10L
+)
