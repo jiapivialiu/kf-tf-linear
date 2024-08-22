@@ -1,0 +1,213 @@
+\section{The proposed method}
+
+In this section, we will propose an approach to solve the exact solution of the $\theta$ step in \eqref{eq:theta-obj} using a state-space model. It can be solved using Kalman filter in linear time, which avoids cubic-time matrix inverse. The proposed approach can also provide more numerically accurate estimates (for more digits). 
+
+Before we define the state-space model, let's take a closer look at the transition between neighboring parameters in \eqref{eq:theta-obj}. For example, for $k = 2$, solving the second squared norm is equivalent to solving 
+\begin{equation}
+  \begin{pmatrix}
+    D_{1,1} & D_{1,2} & D_{1,3} &  &  & \\
+     & D_{2,2} & D_{2,3} & D_{2,4} & & \\
+     & & \vdots & \vdots & \vdots & \\
+     & & & D_{n-2,n-2} & D_{n-2,n-1} & D_{n-2,n}
+  \end{pmatrix} \begin{pmatrix}
+    \theta_1 \\
+    \theta_2 \\
+    \vdots \\
+    \theta_n
+  \end{pmatrix} = \begin{pmatrix}
+    c_2 \\
+    c_3 \\
+    \vdots \\
+    c_{n-1}
+  \end{pmatrix},
+\end{equation}
+where $D^{(k)}_{i,j}$ is the component in the $i$th row and $j$th column in matrix $D^{(k)}$. 
+Take the first row of $D^{(2)}$ as an example: $D^{(2)}_{1,1}\theta_1 + D^{(2)}_{1,2}\theta_2 + D^{(2)}_{1,3}\theta_3 = c_2$. Rearranging the terms gives $D^{(2)}_{1,3}\theta_3 = -D^{(2)}_{1,1}\theta_1 - D^{(2)}_{1,2}\theta_2 + c_2$. Define the state vector as $x_t := (\theta_t, \theta_{t-1})^{\top}$ with length $k=2$, and then we can rewrite the transition between parameters as the transition between state vectors 
+\begin{equation} \label{eq:state-eq}
+  (D^{(2)}_{1,3}, 0)\ x_3 = \begin{pmatrix}
+    - D^{(2)}_{1,2} & - D^{(2)}_{1,2} \\
+    1 & 0
+  \end{pmatrix} x_2 + \begin{pmatrix}
+    c_2 \\
+    0 
+  \end{pmatrix}.
+\end{equation}
+
+
+
+
+\subsection{Linear state-space model with scaled predicted states}
+% solves the BW filter
+
+
+
+\subsection{State-space model with scaled predicted states and mean adjustment}
+
+Let's now generalize the example in \eqref{eq:state-eq} to all orders $k\geq 2$. 
+Define the state vector as 
+$\bfx_t = \lr{\theta_t, \theta_{t-1}, \cdots, \theta_{t-k+1}}^{\top} \in \bbR^k, t = 0, 1, \cdots, n,$ with $\theta_j=0$ for $j<1$. 
+Define $\bfc_{t-1} := (c_{t-1}, 0, \cdots, 0)^{\top}$ as a vector of length $k$ with only the first component nonzero for $t=1,\cdots,n$, where $c_{t-1}=0$ for $t=1,\cdots,k$.
+
+Define the factor on the state vector $x_t$ for $t\geq k+1$ as 
+\begin{equation}
+  S_t := \begin{pmatrix} 
+    s_t & & & \\
+    & 1 & & \\ 
+    & & \cdots & \\ 
+    & & & 1 
+  \end{pmatrix}\in\bbR^{k\times k},
+\end{equation}
+a diagonal matrix with all diagonal terms to be $1$ except the first one $s_t := D^{(k)}_{t-k,t}$.  
+Define the transition matrix on $x_{t-1}$ for $t\geq k+1$ as 
+\begin{equation}
+  T_{t-1} := \begin{pmatrix}
+    -D^{(k)}_{t-k,t-1} & -D^{(k)}_{t-k,t-2} & \cdots & -D^{(k)}_{t-k,t-k} \\
+    1 &  & & 0 \\
+     & \ddots & & \vdots\\
+     & & 1 & 0
+  \end{pmatrix} \in \bbR^{k\times k},
+\end{equation}
+where the first row contains the components from the divided matrix for the transition from previous $k$ parameters to the latest $\theta_t$ and the rows below is the augmented matrix of identity matrix and a vector of $0$s, i.e., $(I_{k-1} | \boldsymbol{0})$ for the identical one-on-one relationship between previous $k$ parameters and themselves. 
+For $t=1,\cdots,k$, we take $S_t=S_{k+1}$ and $T_{t-1}=T_{k}$. 
+For evenly spaced signals $\bfy$, the nonzero band of $D^{(k)}$ is same for each row, i.e., $\big\{{k\choose j}\big\}$ for $j=0,...,k$ with alternating ($\pm 1$) signs, so the scale and transition matrices can be simplified as stationary $S$ and $T$ that only depend on order $k$. 
+
+We now rewrite the $\theta$-step objective in \eqref{eq:linear-state-space} as a state-space model with Gaussian noises. 
+The state-space model includes the following state transition equation with 
+mean adjustments and the observation equation respectively
+\begin{equation} \label{eq:original-state-space}
+  \begin{split}
+    S_{t} \bfx_{t} &= T_{t-1} \bfx_{t-1} + \bfc_{t-1} + \boldsymbol{\eta}_{t-1},\quad   \boldsymbol{\eta}_{t-1} \sim N(\boldsymbol{0}, Q) \\
+    \sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad 
+    \varepsilon_{t} \sim N(0, \sigma_{\varepsilon}^2),
+  \end{split}
+\end{equation}
+where $\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$ is of a vector of length $k$, $\boldsymbol{\eta}_{t-1}$ and $\boldsymbol{\varepsilon}_{t}$ are i.i.d. and mutually independent with $Q = \sigma^2_{\eta} I_k$, $t=1,\cdots,n$. 
+%Define $y_{w,t}\in\bbR$ is the squared root-weighted $t\th$ component of $\bfy$, i.e., the $t\th$ component of $W^{\fr{2}}\bfy$. 
+
+% an alternative scaled equations 
+Arranging the terms, we can rewrite the observation and transition equations as 
+\begin{equation} \label{eq:scaled-state-space}
+  \begin{split}
+    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \bfc_{s,t} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
+    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{w,t},\quad 
+    \varepsilon_{w,t} \sim N(0, \sigma_{\varepsilon, w_t}^2),
+  \end{split}
+\end{equation}
+where $\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$ with variance $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$, $\bfc_{s,t} := S_{t}^{-1}\bfc_{t-1}  = (c_{t-1}/s_{t}, 0,...,0)$, and 
+$\boldsymbol{\eta}_{s,t} := S_{t}^{-1} \boldsymbol{\eta}_{t-1}$ with variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = (\sigma^2_{\eta} / s_{t}^2, \sigma^2_{\eta}, ..., \sigma^2_{\eta})$, 
+and $T^s_{t} := S_{t}^{-1}T_{t-1}$, which is
+\begin{equation}
+  T_{s,t} = \begin{pmatrix}
+    -D^{(k)}_{t-k,t-1}/s_{t} & -D^{(k)}_{t-k,t-2}/s_{t} & \cdots & -D^{(k)}_{t-k,t-k}/s_{t} \\
+    1 & & & 0 \\
+     & \ddots & & \vdots \\
+     &  & 1 & 0 
+  \end{pmatrix}
+\end{equation}
+with $s_t := D^{(k)}_{t-k,t}$. We call $T_{s,t}$ the \textit{scaled} transition matrix from states $x_{t-1}$ to states $x_t$. 
+
+
+\begin{lemma}
+  Solving the $\theta$ step in \eqref{eq:theta-obj} in the ADMM iteration solving the trend filtering problem is equivalent to solving the linear state-space model with mean adjustment and scaled new states in \eqref{eq:original-state-space}, or with the alternative state equation in \eqref{eq:scaled-state-space}.
+  \begin{proof}
+    See Appendix A.1.
+  \end{proof}
+\end{lemma}
+
+
+\subsubsection{Comparison with the original linear state space model}
+% explain the difference and the advantage of using the latter one
+Compared to \eqref{eq:linear-state-space}, we switch the sequence the observation and state equations in \eqref{eq:original-state-space}. In \eqref{eq:linear-state-space}, there is a one-step forecasting in the state equation at time $t=n$, while in \eqref{eq:original-state-space}, there is no forecasting, but a state-update step before observation is involved. 
+With this said, the difference between the two expressions is beyond the surface. 
+
+% why it's necessary and useful
+It changes how the information is updated per iteration and accumulated to the next. 
+
+
+
+
+
+
+\subsection{The Kalman filter and smoothing algorithm}
+
+We don't assume there is a prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
+
+
+Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $x_{i\vert j} := x_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $x_{1\vert 0}$ as the initial states given no observations. Define the expectation and variance of $x_{i\vert j}$ as $a_{i\vert j}:= \bbE(x_{i\vert j})$, $P_{i\vert j} := V(x_{i\vert j})$ for each $i,j=1,\cdots,n$. 
+
+
+\subsubsection*{Diffuse initialization}
+
+Assume the prior knowledge on the states is zero mean, $a_{1\vert 0} = 0$ and $P_{1\vert 0} := \kappa P^{\infty}_1 + P^{\ast}_1$ consists of two parts, with $\kappa \to\infty$, $P^{\infty}_1 = I_k$, and $P^{\ast}_1 = \boldsymbol{0}$. So that $P_{1\vert 0}$ has infinity variances and covariances on and between all initial states. We perform the diffuse initialization to learn the variance-covariance matrix of the states for a few steps. 
+
+For here $P^{\infty}_1 = I_k$, where $k$ is the order of the divided difference matrix, $D^{(k)}$, so that we expect the diffuse initialization will take $k$ iterates to learn $P^{\ast}$ and diminish $P^{\infty}$ to zero.
+% explain why the diffuse initialization requires k steps
+
+
+
+
+
+\subsubsection*{Kalman filter forward propagation}
+
+For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(a_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances $Q$ and errors in state transition $H$, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
+
+
+\begin{lemma}
+  Given the distribution of $x_{t-1|t-1}$, using the state equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
+  \begin{equation}
+    \begin{split}
+      a_{t\vert t-1} &= T_{s,t} a_{t-1} + \bfc_{s,t}, \\
+      P_{t\vert t-1} &= T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}.
+    \end{split}
+  \end{equation}
+  These equations are called Kalman filter propagation equations. 
+  
+  With a new observation $y_t$, let $v_t := y_t - a_{t\vert t-1}$ be the prediction error. Using the observation equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
+  \begin{equation}
+    \begin{split}
+      a_{t\vert t} &= a_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
+      P_{t\vert t} &= \lr{I - \frac{1}{f_t}K_t \bfz^{\top}} P_{t\vert t-1}, 
+    \end{split}
+  \end{equation}
+  where $K_t = P_{t\vert t-1}\bfz$ is the Kalman gain, $f_t = \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ is a scalar. 
+
+  \begin{proof}
+    Use affine transformation property and posterior of multivariate Gaussian distributions. See details in Appendix A.2.
+  \end{proof}
+\end{lemma}
+
+
+
+\subsubsection*{Backward state smoothing}
+
+There are multiple approaches to solve the Kalman filter smoothing. We apply modified Bryson-Frazier (MBF) smoother, which does not require matrix inverse. 
+
+\begin{lemma}
+  Given distributions of filter states $x_{t\vert t}$ given observations up until time $t$ for $t=1,\cdots,n$, for $t=n,\cdots,k+1$, the smoothed states $\hat{x}_{t\vert n}$ given all observations are 
+  \begin{equation}
+    \begin{split}
+      \hat{x}_{t\vert n} &= a_{t\vert t} - P_{t\vert t} \hat{\lambda}_t, \\
+      \hat{\lambda}_t &= \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t+1}, \\
+      \tilde{\lambda}_t &= -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t
+    \end{split}
+  \end{equation}
+  with $\hat{\lambda}_n = 0$. 
+
+  Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:theta-obj} is given as the first component of $\hat{x}_t$, denoted as $\hat{x}_{t,1}$, i.e., 
+  \begin{equation}
+    \hat{\theta}_t = a_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t, 
+  \end{equation}
+  where $a_{t\vert t, 1}$ is the first component of $a_{t\vert t}$ and $P_{t\vert t, (1,.)}$ is the first row of $P_{t\vert t}$. 
+  
+  \begin{proof}
+    See Appendix A.3. 
+  \end{proof}
+\end{lemma}
+
+
+
+
+
+
+\subsubsection*{Initial state smoothing}
+

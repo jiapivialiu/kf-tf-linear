@@ -1,0 +1,95 @@
+\section{Background}
+
+We now review the methodologies that motivate our proposed algorithm. 
+
+\subsection{Trend filtering reviewed}
+
+The $k$-th degree trend filtering estimator for evenly-spaced, weighted univariate signals defines as:
+\begin{equation}
+  \label{eq:tf}
+  \widehat{\bftheta} = \Argmin{\bftheta\in\bbR^n} \fr{2} \norm{\bftheta - \bfy}_{W}^2  + \lambda 
+  \snorm{D^{(k+1)} \bftheta}_1,
+\end{equation}
+where $\bfy\in\bbR^n$ is the signal sequence, $\lambda$ is the tuning parameter, 
+$\norm{\bfa}_{W}^2 := \bfa^{\top} {W} \bfa$ is a weighted squared norm for a vector $\bfa$ 
+with a diagonal matrix $W$. The diagonal of $W$ includes weights on the signals, i.e., 
+$W := \diag(\bfw), \bfw\in\bbR^n$. 
+$D^{(k+1)}$ is the divided difference matrix of order $k+1$, defined recursively as 
+$D^{(k+1)} := D^{(1)} D^{(k)}$, where $D^{(1)}$ is a banded matrix with band $(-1,1)$. 
+For the lowest order $k=0$, $D^{(1)}$ is of dimension $(n-1)\times n$. 
+For higher orders $k>0$, the left multiplier of $D^{(k)}$ has order $(n-k-1)\times (n-k)$.
+% define D^(1), D^k and show in math
+
+
+
+We use ADMM proposed by \cite{boyd2011distributed} to solve the trend filtering objective in \eqref{eq:tf}.
+Let an auxiliary variable be $\bfz := D^{(k)}\bftheta$. ADMM solves the following scaled 
+augmented Lagrangian, which is equivalent to the original objective in \eqref{eq:tf} 
+with extra squared norms which are $0$ when the constraint (definition of $z$) holds:
+\begin{equation} \label{eq:lagrangian}
+  \mathcal{L}_{\lambda, \rho}(\bftheta, \bfz, \bfu) 
+  = \fr{2} \norm{\bftheta - \bfy}_{W}^2 + \lambda \norm{D^{(1)}\bfz}_1 
+  + \frac{\rho}{2} \norm{D^{(k)}\bftheta - \bfz + \bfu}^2 - \frac{\rho}{2} \norm{\bfu}^2, 
+\end{equation}
+where $\rho$, $\bfu$ are the scaled dual parameter and dual variable. 
+
+ADMM solves the following subproblems sequentially at iterate $t+1$ given $t$, 
+\begin{equation}
+  \begin{split}
+    \bftheta^{t+1} &:= \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
+    \frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfz^t + \bfu^t}_2^2, \\
+    \bfz^{t+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
+    \fr{2} \norm{D^{(k)} \bftheta^{t+1} - \bfz + \bfu^t}_2^2, \\
+    \bfu^{t+1} &\leftarrow \bfu^t + D^{(k)} \bftheta^{t+1} - \bfz^{t+1}.
+  \end{split}
+\end{equation}
+
+\subsection{The linear system in trend filtering reviewed}
+
+For notational simplicity, if we hide the iterate number $t$ and let $\bfc := \bfz - \bfu$, 
+the $\bftheta$ step can be rewritten as 
+\begin{equation} \label{eq:theta-obj}
+  \hat{\bftheta} := \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
+\frac{\rho}{2} \norm{D^{(k)} \bftheta - c}_2^2.
+\end{equation}
+The $\theta$ step has a closed-form solution: 
+\begin{equation}
+	\hat{\bftheta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} c},
+\end{equation}
+which is a linear system.
+We could solve the linear system using matrix inverse and multiplication directly, but for large-scale data this method solves the generalized inverse of a large banded matrix, which is numerically unstable. 
+% add limitation of matrix inverse
+% add empirical examples here? 
+
+
+% based on definition of D mat, show clearly the relationship between \theta_t+1 and \theta_t
+
+
+
+An alternative way to solve the matrix inverse is to use sparse QR decomposition, which utilizes the sparse structure of the gram matrix of the divided different matrix.
+
+
+
+\subsection{Linear Gaussian state-space model reviewed}
+
+
+We consider the univariate case where observation at time $t$ is a scalar and the time series is of length $n$, i.e., $y\in\bbR^n$.
+The linear Gaussian state-space problem can be defined as 
+\begin{equation} \label{eq:linear-state-space}
+  \begin{split}
+    y_t = Z_t x_t + \varepsilon_t, \quad \boldsymbol{\varepsilon}_{t} \sim N(\boldsymbol{0}, H_t), \\
+    x_{t+1} = T_t x_t + R_t \eta_t, \quad \boldsymbol{\eta}_{t} \sim N(\boldsymbol{0}, Q_t)
+  \end{split}
+\end{equation}
+where .
+When $n=1$, $x_{n+1} = T_n x_n + R_n \eta_n$ provides one further step forecasting. 
+We call the first equation in \eqref{eq:linear-state-space} as the \textit{observation equation} and the second one as \textit{state equation}.
+
+
+
+
+
+
+\subsection{The Kalman filter method for state-space model reviewed}
+
+
