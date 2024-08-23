@@ -133,7 +133,7 @@ It changes how the information is updated per iteration and accumulated to the n
 We don't assume there is a prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
 
 
-Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $x_{i\vert j} := x_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $x_{1\vert 0}$ as the initial states given no observations. Define the expectation and variance of $x_{i\vert j}$ as $a_{i\vert j}:= \bbE(x_{i\vert j})$, $P_{i\vert j} := V(x_{i\vert j})$ for each $i,j=1,\cdots,n$. 
+Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $x_{i\vert j} := x_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $x_{1\vert 0}$ as the initial states given no observations. Define the expectation and variance of $x_{i\vert j}$ as $\hat{x}_{i\vert j}:= \bbE(x_{i\vert j})$, $P_{i\vert j} := V(x_{i\vert j})$ for each $i,j=1,\cdots,n$. 
 
 
 \subsubsection*{Diffuse initialization}
@@ -149,23 +149,23 @@ For here $P^{\infty}_1 = I_k$, where $k$ is the order of the divided difference 
 
 \subsubsection*{Kalman filter forward propagation}
 
-For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(a_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances $Q$ and errors in state transition $H$, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
+For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances $Q$ and errors in state transition $H$, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
 
 
 \begin{lemma}
   Given the distribution of $x_{t-1|t-1}$, using the state equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
   \begin{equation}
     \begin{split}
-      a_{t\vert t-1} &= T_{s,t} a_{t-1} + \bfc_{s,t}, \\
+      \hat{x}_{t\vert t-1} &= T_{s,t} \hat{x}_{t-1} + \bfc_{s,t}, \\
       P_{t\vert t-1} &= T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}.
     \end{split}
   \end{equation}
   These equations are called Kalman filter propagation equations. 
   
-  With a new observation $y_t$, let $v_t := y_t - a_{t\vert t-1}$ be the prediction error. Using the observation equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
+  With a new observation $y_t$, let $v_t := y_t - \hat{x}_{t\vert t-1}$ be the prediction error. Using the observation equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
   \begin{equation}
     \begin{split}
-      a_{t\vert t} &= a_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
+      \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
       P_{t\vert t} &= \lr{I - \frac{1}{f_t}K_t \bfz^{\top}} P_{t\vert t-1}, 
     \end{split}
   \end{equation}
@@ -183,19 +183,19 @@ For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(a_{t-1\vert t-1}, P_{t-1\vert t-
 There are multiple approaches to solve the Kalman filter smoothing. We apply modified Bryson-Frazier (MBF) smoother, which does not require matrix inverse. 
 
 \begin{lemma}
-  Given distributions of filter states $x_{t\vert t}$ given observations up until time $t$ for $t=1,\cdots,n$, for $t=n,\cdots,k+1$, the smoothed states $\hat{x}_{t\vert n}$ given all observations are 
+  Given distributions of states $x_{t\vert t}$ given observations up until time $t$ for $t=1,\cdots,n$, for $t=n,\cdots,k+1$, the smoothed states $\hat{x}_{t\vert n}$ given all observations are 
   \begin{equation}
     \begin{split}
-      \hat{x}_{t\vert n} &= a_{t\vert t} - P_{t\vert t} \hat{\lambda}_t, \\
-      \hat{\lambda}_t &= \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t+1}, \\
-      \tilde{\lambda}_t &= -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t
+      \hat{x}_{t\vert n} &= \hat{x}_{t\vert t} - P_{t\vert t} \hat{\lambda}_t, \\
+      \tilde{\lambda}_t &= -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t, \\
+      \hat{\lambda}_{t-1} &= \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t} % double check if T_{s,t} or T_{s,t-1}
     \end{split}
   \end{equation}
   with $\hat{\lambda}_n = 0$. 
 
   Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:theta-obj} is given as the first component of $\hat{x}_t$, denoted as $\hat{x}_{t,1}$, i.e., 
   \begin{equation}
-    \hat{\theta}_t = a_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t, 
+    \hat{\theta}_t = \hat{x}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t, 
   \end{equation}
   where $a_{t\vert t, 1}$ is the first component of $a_{t\vert t}$ and $P_{t\vert t, (1,.)}$ is the first row of $P_{t\vert t}$. 
   
