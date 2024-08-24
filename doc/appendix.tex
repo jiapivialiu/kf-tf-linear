@@ -20,15 +20,6 @@
             P_{j\vert t} & C_{j, i\vert t} \\
             (C_{j,i\vert t})^{\top} & P_{i\vert t}
     \end{pmatrix} \in\bbR^{2k\times 2k}$. 
-    
-    Recall the Kalman gain $K_t = P_{t\vert t-1} \bfz$ and $f_t = \bfz^{\top}K_t + \sigma_{\varepsilon, w_t}^2$.Define the combined Kalman gain as $\bar{K}_{i,t} := \begin{pmatrix}
-        K_{t} \\ K^{\dagger}_{i,t}
-    \end{pmatrix}\in\bbR^{2k}$, where $K_{i,t}^{\dagger} := (C_{t,i\vert t-1})^{\top}\bfz$, 
-    and $\bar{\bfz} = \begin{pmatrix}
-        \bfz \\ 
-        \boldsymbol{0}
-    \end{pmatrix}\in\bbR^{2k}$.
-
     By Kalman filter propagation in Lemma 2, 
     \begin{equation}
         \begin{split}
@@ -44,12 +35,18 @@
     \end{equation}
     where $C_{t,i\vert t-1} = Cov(\hat{x}_{t\vert t-1}, \hat{x}_{i\vert t-1}) = Cov(T_{s,t}\hat{x}_{t-1\vert t-1}, \hat{x}_{i\vert t-1}) = T_{s,t} Cov(\hat{x}_{t-1\vert t-1}, \hat{x}_{i\vert t-1}) = T_{s,t} C_{t-1,i\vert t-1}$.
 
-
+    Recall the Kalman gain at time $t$ given $Y_{t-1}$ in forward propagation $K_t = P_{t\vert t-1} \bfz$ and $f_t = \bfz^{\top}K_t + \sigma_{\varepsilon, w_t}^2$. Define the combined Kalman gain as $\bar{K}_{i,t} := \begin{pmatrix}
+        K_{t} \\ K^{\dagger}_{i,t}
+    \end{pmatrix}\in\bbR^{2k}$, where $K_{i,t}^{\dagger} := (C_{t,i\vert t-1})^{\top}\bfz$ with $K_{i,t}^{\dagger}=K_{t}$ if $i=t$, 
+    and $\bar{\bfz} = \begin{pmatrix}
+        \bfz \\ 
+        \boldsymbol{0}
+    \end{pmatrix}\in\bbR^{2k}$.
     Denote $B_{t} := I_{k} - \frac{1}{f_t}K_{t}\bfz^{\top} = I_k - \frac{1}{f_t}P_{t\vert t-1}\bfz\bfz^{\top}$, so that $P_{t\vert t} = B_{t}P_{t\vert t-1}$, and then
     the prediction update at time $t$ is 
     \begin{equation}
         \begin{split} 
-            \bar{x}_{t,i\vert t} &= \bar{x}_{t,i\vert t-1} + \frac{1}{f_t} \bar{K}_{i,t} v_{t} \\
+            \bar{x}_{t,i\vert t} &= \bar{x}_{t,i\vert t-1} + \frac{v_t}{f_t} \bar{K}_{i,t} , \\
             \bar{P}_{t,i\vert t} &=  \begin{pmatrix}
                 P_{t\vert t} & C_{t,i\vert t} \\
                 (C_{t,i\vert t})^{\top} & P_{i\vert t}
@@ -69,22 +66,44 @@
     where the recursion of variance-covariance matrix between the filtered and smoothed states is given as 
     $C_{t,i\vert t} = B_t C_{t,i\vert t-1}$.
 
-    Therefore, the expected smoothed states are $\hat{x}_{i\vert t} = \hat{x}_{i\vert t-1} + K^{\dagger}_{i,t} v_t$. 
-    Taking $t = n$ gives
+    Therefore, the expected smoothed states are given as $\hat{x}_{i\vert t} = \hat{x}_{i\vert t-1} + \frac{v_t}{f_t} K^{\dagger}_{i,t}$. 
+    Taking $t = n$ gives, for $i=n-1,\cdots,k+1$, 
     \begin{equation}
         \begin{split}
-            \hat{x}_{i\vert n} &= \hat{x}_{i\vert n-1} + \frac{1}{f_n} K^{\dagger}_{i,n} v_n \\
-            &= \hat{x}_{i\vert n-2} + \frac{1}{f_{n-1}} K^{\dagger}_{i,n-1}v_{n-1} + \frac{1}{f_n} K^{\dagger}_{i,n} v_n \\
+            \hat{x}_{i\vert n} &= \hat{x}_{i\vert n-1} + \frac{v_n}{f_n} K^{\dagger}_{i,n} \\
+            &= \hat{x}_{i\vert n-2} + \frac{v_{n-1}}{f_{n-1}} K^{\dagger}_{i,n-1} + \frac{v_n}{f_n} K^{\dagger}_{i,n} \\
             & \vdots \\
-            &= \hat{x}_{i\vert i} + \sum_{j = i+1}^{n} \frac{1}{f_j} K^{\dagger}_{i,j} v_j.
+            &= \hat{x}_{i\vert i} + \sum_{j = i+1}^{n} \frac{v_j}{f_j} K^{\dagger}_{i,j}
         \end{split}
     \end{equation}
-    We then need to expand the Kalman gain to rewrite the recursion as a function of expected filtered states and its variance-covariance matrices given by the forward propagation. Since $K^{\dagger}_{i,j}$ depends on the covariance matrix between the filtered and smoothed states, we need to first find the recursion of it. For $j<t$, $C_{i,t\vert t} = B_t T_{s,t} C_{i,t-1\vert t-1} = B_t T_{s,t} B_{t-1} T_{s,t-1} \cdots B_{j} T_{s,j} C_{i,j\vert j}$. Let $u_{t,j}:=B_t T_{s,t} B_{t-1}T_{s,t-1}\cdots B_{j} T_{s,j}$, then $C_{i,t\vert t} = u_{t,j}C_{i,j\vert j}$. Take $i=j$, $C_{i,t\vert t} = u_{t,i}P_{i\vert i}$.
+    We then need to expand the Kalman gain for smoothed states to rewrite the recursion using the filtered states and the corresponding variance-covariance matrices computed during the forward propagation. 
+    
+    For $i=n-1$, $\hat{x}_{n-1\vert n} = \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} K_{n-1, n}^{\dagger} = \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} (C_{n,n-1\vert n-1})^{\top} \bfz = \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} (P_{n-1\vert n-1})^{\top} (T_{s,n})^{\top}\bfz$. Since $i=n-2$, there's a recursion of $K^{\dagger}_{i,j}$, which depends on the covariance matrix between the filtered and smoothed states, so let's find the recursion of the covariance first. 
+
+    For $j<t$, $C_{t,i\vert t} = B_t T_{s,t} C_{t-1,i\vert t-1} = B_t T_{s,t} (B_{t-1} T_{s,t-1} \cdots (B_{j+1} T_{s,j+1} C_{j,i\vert j}))$. Let $U_{t,j+1}:=B_t T_{s,t} B_{t-1}T_{s,t-1}\cdots B_{j+1} T_{s,j+1}$, then $C_{t,i\vert t} = U_{t,j+1}C_{j,i\vert j}$ and $U_{t,j} = U_{t,j+1} B_j T_{s,j}$ for $j+1\leq t$. If $j+1>t$, $U_{t,j+1}=I_k$. 
+    Take $i=j$, $C_{t,i\vert t} = U_{t,i+1}P_{i\vert i}$. For $i=n-1,\cdots,k+1$, given the last smoothed states $\hat{x}_{n\vert n}$, 
     \begin{equation}
         \begin{split}
-            \hat{x}_{i\vert n} = \hat{x}_{i\vert i} + \sum_{j = i+1}^{n} \frac{1}{f_j}  \lr{T_{s,j} u_{j,i} P_{i\vert i}}^{\top} \bfz v_j,
+            \hat{x}_{i\vert n} = \hat{x}_{i\vert i} + (P_{i\vert i})^{\top} \lr{\sum_{j = i+1}^{n} (U_{j-1,i+1})^{\top} (T_{s,j})^{\top} \frac{v_j}{f_j}}\bfz.
         \end{split}
     \end{equation}
-    where $\hat{x}_{n-1\vert n} = \hat{x}_{n-1\vert n-1} + \frac{1}{f_n} (T_{s,n}B_n T_{s,n}B_{n-1}T_{s,n-1}P_{n-1\vert n-1} )^{\top} \bfz v_n$.
+    For $i=n,\cdots,k+1$, the recursion is given as 
+    \begin{equation}
+        \begin{split}
+            \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} + P_{i\vert i} \hat{\lambda}_i, \\
+            \tilde{\lambda}_{i} &= B_{i}^{\top} \hat{\lambda}_{i} + \frac{v_i}{f_i}\bfz, \\
+            \hat{\lambda}_{i-1} &= (T_{s,i})^{\top} \tilde{\lambda}_i,
+        \end{split}
+    \end{equation}
+    with $\hat{\lambda}_n = 0$ and $B_i = I_k - \frac{1}{f_i}K_i\bfz^{\top}$.
+    Alternatively, the recursion can also be rewritten as 
+    \begin{equation}
+        \begin{split}
+            \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} - P_{i\vert i} \hat{\lambda}_i, \\
+            \tilde{\lambda}_{i} &= B_{i}^{\top} \hat{\lambda}_{i} - \frac{v_i}{f_i}\bfz, \\
+            \hat{\lambda}_{i-1} &= (T_{s,i})^{\top} \tilde{\lambda}_i. 
+        \end{split}
+    \end{equation}
 
+    
 \end{proof}
