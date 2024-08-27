@@ -81,7 +81,7 @@ mean adjustments and the observation equation respectively
     \varepsilon_{t} \sim N(0, \sigma_{\varepsilon}^2),
   \end{split}
 \end{equation}
-where $\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$ is of a vector of length $k$, $\boldsymbol{\eta}_{t-1}$ and $\boldsymbol{\varepsilon}_{t}$ are i.i.d. and mutually independent with $Q = \sigma^2_{\eta} I_k$, $t=1,\cdots,n$. 
+where $\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$ is of a vector of length $k$, $\boldsymbol{\eta}_{t-1}$ and $\boldsymbol{\varepsilon}_{t}$ are mutually and serially independent, $Q = \sigma^2_{\eta} I_k$, $t=1,\cdots,n$. 
 %Define $y_{w,t}\in\bbR$ is the squared root-weighted $t\th$ component of $\bfy$, i.e., the $t\th$ component of $W^{\fr{2}}\bfy$. 
 
 % an alternative scaled equations 
@@ -94,7 +94,7 @@ Arranging the terms, we can rewrite the observation and transition equations as
   \end{split}
 \end{equation}
 where $\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$ with variance $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$, $\bfc_{s,t} := S_{t}^{-1}\bfc_{t-1}  = (c_{t-1}/s_{t}, 0,...,0)$, and 
-$\boldsymbol{\eta}_{s,t} := S_{t}^{-1} \boldsymbol{\eta}_{t-1}$ with variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = (\sigma^2_{\eta} / s_{t}^2, \sigma^2_{\eta}, ..., \sigma^2_{\eta})$, 
+$\boldsymbol{\eta}_{s,t} := S_{t}^{-1} \boldsymbol{\eta}_{t-1}$ with variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = \diag(\sigma^2_{\eta} / s_{t}^2, \sigma^2_{\eta}, ..., \sigma^2_{\eta})$, 
 and $T^s_{t} := S_{t}^{-1}T_{t-1}$, which is
 \begin{equation}
   T_{s,t} = \begin{pmatrix}
@@ -144,25 +144,48 @@ For here $P^{\infty}_1 = I_k$, where $k$ is the order of the divided difference 
 % explain why the diffuse initialization requires k steps
 
 
+\begin{lemma}
+  In diffuse initialization, for $t=1,\cdots,k$, define the Kalman gain as $K_t = \kappa K_t^{\infty} + K_t^{\ast}$ and relevant parameters $f_t = \kappa f_t^{\infty} + f_t^{\ast}$ accordingly. For $t=1,\cdots,k$, the recursion of initial diffuse is 
+  \begin{equation}
+    \begin{split}
+      \hat{x}_{t\vert t-1} &= T_{s,k+1} \hat{x}_{t-1\vert t-1}, \\
+      P_{t\vert t-1}^{\ast} &= T_{s,k+1} P^{\ast}_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1}, \\
+      P_{t\vert t-1}^{\infty} &= T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}. 
+    \end{split}
+  \end{equation}
+  The prediction recursion is
+  \begin{equation}
+    \begin{split}
+      \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{v_1}{f^{\infty}_1} K_1^{\infty}, \\
+      P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - \frac{1}{f_1^{\infty}} K_1^{\infty} (K_1^{\infty})^{\top}, \\
+      P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - \frac{1}{f_1^{\infty}} K_1^{\infty} (K_1^{\ast})^{\top} - \frac{1}{f_1^{\infty}} K_1^{\ast} (K_1^{\infty})^{\top} + \frac{1}{(f_1^{\infty})^2} K_1^{\infty} (K_1^{\infty})^{\top},
+    \end{split}
+  \end{equation}
+  where $K^{\infty}_t = P^{\infty}_{t\vert t-1} \bfz, K^{\ast}_t = P_{t\vert t-1}^{\ast}\bfz$, $f_t^{\infty} = \bfz^{\top} K^{\infty}_t$ and $f_t^{\ast} = \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$.
+
+  \begin{proof}
+    See Appendix A.2. 
+  \end{proof}
+\end{lemma}
 
 
 
 \subsubsection*{Kalman filter forward propagation}
 
-For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances $Q$ and errors in state transition $H$, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
+For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
 
 
 \begin{lemma}
   Given the distribution of $x_{t-1|t-1}$, using the state equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
   \begin{equation}
     \begin{split}
-      \hat{x}_{t\vert t-1} &= T_{s,t} \hat{x}_{t-1} + \bfc_{s,t}, \\
+      \hat{x}_{t\vert t-1} &= T_{s,t} \hat{x}_{t-1\vert t-1} + \bfc_{s,t}, \\
       P_{t\vert t-1} &= T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}.
     \end{split}
   \end{equation}
   These equations are called Kalman filter propagation equations. 
   
-  With a new observation $y_t$, let $v_t := y_t - \hat{x}_{t\vert t-1}$ be the prediction error. Using the observation equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
+  With a new observation $y_t$, let $v_t := y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$ be the prediction error. Using the observation equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
   \begin{equation}
     \begin{split}
       \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
@@ -172,7 +195,7 @@ For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\v
   where $K_t = P_{t\vert t-1}\bfz$ is the Kalman gain, $f_t = \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ is a scalar. 
 
   \begin{proof}
-    Use affine transformation property and posterior of multivariate Gaussian distributions. See details in Appendix A.2.
+    Use affine transformation property and posterior of multivariate Gaussian distributions. See details in Appendix A.3.
   \end{proof}
 \end{lemma}
 
@@ -200,7 +223,7 @@ There are multiple approaches to solve the Kalman filter smoothing. We apply mod
   where $a_{t\vert t, 1}$ is the first component of $a_{t\vert t}$ and $P_{t\vert t, (1,.)}$ is the first row of $P_{t\vert t}$. 
   
   \begin{proof}
-    See Appendix A.3. 
+    See Appendix A.4. 
   \end{proof}
 \end{lemma}
 
@@ -210,4 +233,25 @@ There are multiple approaches to solve the Kalman filter smoothing. We apply mod
 
 
 \subsubsection*{Initial state smoothing}
+
+
+\begin{lemma} Since $\hat{\lambda}_i$ depends on the inverse of $f_i$, it can be written as $\hat{\lambda}_i := \hat{\lambda}_i^{(0)} + \frac{1}{\kappa}\hat{\lambda}_i^{(1)}$. The initial state smoothing is 
+  \begin{equation}
+    \begin{split}
+      \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} - P_{i\vert i}^{\ast}\hat{\lambda}_i^{(0)} - P^{\infty}_{i\vert i}\hat{\lambda}_i^{(1)}.
+    \end{split}
+  \end{equation}
+  with the recursion 
+  \begin{equation}
+      \begin{split}
+        \hat{\lambda}_i^{(0)} &= \lr{L_t^{(0)}}^{\top} \hat{\lambda}_{i+1}^{(0)}, \\
+        \hat{\lambda}_i^{(1)} &= \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} + (L_t^{(0)})^{\top}\hat{\lambda}_{i+1}^{(1)} + (L_t^{(1)})^{\top}\hat{\lambda}_{i+1}^{(0)},
+      \end{split}
+  \end{equation}
+  where $L_t^{(0)} := \lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}} T_{s,i}$ and $L_t^{(1)}:=\lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty} \bfz^{\top} - \frac{1}{f_i^{\infty}} K_i^{\ast}\bfz^{\top}}T_{s,i}$. 
+
+  \begin{proof}
+    See Appendix A.5.
+  \end{proof}
+\end{lemma}
 

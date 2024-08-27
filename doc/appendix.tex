@@ -5,15 +5,88 @@
 
 \subsection{Proof of Lemma 2}
 
+\begin{proof}
+    We assume the prior mean as $\hat{x}_{0\vert 0} = \boldsymbol{0}$ and assume uninformative variance, i.e., $P_{0\vert 0} = \kappa I_k$ with $\kappa\to\infty$. Let $P_{t\vert j} = \kappa P^{\infty}_{t\vert j} + P_{t\vert j}^{\ast}$ for each $t=1,\cdots,k, j=t, t-1$. 
+    We use a constant initial transition matrix $T_{s,t}=T_{s,k+1}$ with no mean adjustment, i.e., $\bfc_{s,t}=\boldsymbol{0}$, for each $t=1,\cdots,k$, so that the variance-covariance matrix on disturbance $\boldsymbol{\eta}_{s,t}$ is $Q_{s,t} = Q_{s,k+1}$. 
 
+    The state update is the same as the standard forward propagation
+    \begin{equation}
+        \hat{x}_{t\vert t-1} = T_{s,t} \hat{x}_{t-1\vert t-1}
+    \end{equation} 
+    with a prior mean $\boldsymbol{0}$, so that $\hat{x}_{1\vert 0}=0$. 
+    The variance-covariance matrix update is 
+    \begin{equation}
+        \begin{split}
+            P_{t\vert t-1} &= T_{s,k+1} P_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1} \\
+            &= T_{s,k+1} (\kappa P_{t-1\vert t-1}^{\infty} + P_{t-1\vert t-1}^{\ast}) (T_{s,k+1})^{\top} + Q_{s,k+1} \\
+            &= \kappa T_{s,k+1} P_{t-1\vert t-1}^{\infty}(T_{s,k+1})^{\top} + T_{s,k+1}P_{t-1\vert t-1}^{\ast}(T_{s,k+1})^{\top} + Q_{s,k+1}, \\
+            &= \kappa P_{t\vert t-1}^{\infty} + P_{t\vert t-1}^{\ast}, 
+        \end{split}
+    \end{equation}
+    so that
+    \begin{equation}
+        \begin{split}
+            P_{t\vert t-1}^{\infty} &= T_{s,k+1} P_{t-1\vert t-1}^{\infty}(T_{s,k+1})^{\top} \\
+            P_{t\vert t-1}^{\ast} &= T_{s,k+1}P_{t-1\vert t-1}^{\ast}(T_{s,k+1})^{\top} + Q_{s,k+1}.
+        \end{split}
+    \end{equation}
+    The prediction steps in initial diffuse depends on the inverse of $f_t$. We adopt the approximation:   
+$f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\infty})^{-1} f_t^{\ast} (f_t^{\infty})^{-1}$. 
+    The posterior mean is  
+    \begin{equation}
+        \begin{split}
+            \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + K_t v_t (f_t)^{-1} \\
+            &= \hat{x}_{t\vert t-1} + \lr{\kappa K_1^{\infty} + K_1^{\ast}} v_t \lr{\frac{1}{\kappa f^{\infty}_{t}} - \frac{f_t^{\ast}}{\kappa^2 (f_t^{\infty})^{2}} }, \\
+            &= \hat{x}_{t\vert t-1} + \lr{ K_1^{\infty}\frac{v_t}{f_t^{\infty}} + \frac{1}{\kappa} K_t^{\ast}\frac{v_t}{f_t^{\infty}}  - \frac{1}{\kappa} K_1^{\infty}\frac{v_t f_t^{\ast}}{(f_t^{\infty})^{2}} - \frac{1}{\kappa^2} K_1^{\ast} \frac{v_t f_t^{\ast}}{(f_t^{\infty})^{2}} } \\
+            &= \hat{x}_{t\vert t-1} + K_1^{\infty}\frac{v_t}{f_t^{\infty}} \text{ as } \kappa\to\infty,
+        \end{split}
+    \end{equation}
+    where 
+    \begin{equation}
+        \begin{split}
+            K_t &= P_{t\vert t-1} \bfz = (\kappa P_{t\vert t-1}^{\infty} + P^{\ast}_{t\vert t-1}) \bfz, \\
+            &= \kappa \lr{P_{t\vert t-1}^{\infty}\bfz} + \lr{P^{\ast}_{t\vert t-1}\bfz}, \\
+            &= \kappa K_t^{\infty} + K_t^{\ast}, \\
+            f_t &= \bfz K_t + \sigma_{\varepsilon, w_t}^2 = \bfz (\kappa K_t^{\infty} + K_t^{\ast}) + \sigma_{\varepsilon, w_t}^2, \\
+            &= \kappa \lr{\bfz K_t^{\infty}} + (\bfz K_t^{\ast} + \sigma_{\varepsilon, w_t}^2), \\
+            &= \kappa f_t^{\infty} + f_t^{\ast}
+        \end{split}
+    \end{equation}
+    and the posterior variance-covariance matrix is
+    \begin{equation}
+        \begin{split}
+            P_{t\vert t} =& (I_k - K_t \bfz (f_t)^{-1}) P_{t\vert t-1} \\
+            =& P_{t\vert t-1} - \lr{\kappa K_t^{\infty} + K_t^{\ast}} \bfz \lr{\frac{1}{\kappa f^{\infty}} - \frac{f_t^{\ast} }{\kappa^2 (f_t^{\infty})^2}} P_{t\vert t-1}, \\
+            =& \kappa P_{t\vert t-1}^{\infty} - \kappa K_t^{\infty}\bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} \\
+                & + P_{t\vert t-1}^{\ast} - K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\ast}\frac{1}{f_t^{\infty}} 
+                    - K_t^{\ast} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} + 
+                    K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{f_t^{\ast}}{(f_t^{\infty})^2} + O(\frac{1}{k}), 
+        \end{split}
+    \end{equation}
+    where $O(\frac{1}{k})$ includes terms approaching $0$ as $k\to\infty$, 
+    so that 
+    \begin{equation}
+        \begin{split}
+            P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - K_t^{\infty}\bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} \\
+            P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\ast}\frac{1}{f_t^{\infty}} 
+            - K_t^{\ast} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} + 
+            K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{f_t^{\ast}}{(f_t^{\infty})^2} \\
+            &= P_{t\vert t-1}^{\ast} - K^{\infty}_t (K_t^{\ast})^{\top} \frac{1}{f_t^{\infty}} - K^{\ast}_t (K_t^{\infty})^{\top} \frac{1}{f_t^{\infty}} + K^{\infty}_t (K_t^{\infty})^{\top} \frac{f_t^{\ast}}{(f_t^{\infty})^2}, 
+        \end{split}
+    \end{equation}
+    where $K_t^{\infty} = P_{t\vert t-1}^{\infty} \bfz$, $K_t^{\ast} = P_{t\vert t-1}^{\ast} \bfz$ and $P_{t\vert t-1}$ is symmetric.
 
-
-
+\end{proof}
 
 
 \subsection{Proof of Lemma 3}
 
+
+
+\subsection{Proof of Lemma 4}
+
 \begin{proof}
+    We largely follow the proof of modified Bryson-Frazier (MBF) smoother in \cite{gibbs2010square}. 
     Define a combined vector of filtered and smoothed estimates of states and the corresponding variance-covariance matrix as, for $i,j,t=n,\cdots,k+1$, 
     $\bar{x}_{j, i\vert t} := \begin{pmatrix} \hat{x}_{j\vert t} \\ \hat{x}_{i\vert t} \end{pmatrix} \in \bbR^{2k}$ and 
     $\bar{P}_{j, i\vert t} := \begin{pmatrix}
@@ -104,6 +177,59 @@
             \hat{\lambda}_{i-1} &= (T_{s,i})^{\top} \tilde{\lambda}_i. 
         \end{split}
     \end{equation}
-
     
 \end{proof}
+
+\subsection{Proof of Lemma 5}
+
+\begin{proof}
+    For $t=k,\cdots,1$, $P_{t\vert t}^{\infty}\neq \boldsymbol{0}_k$, so the backward recursion for smoothed mean is $\hat{x}_{i\vert n} = \hat{x}_{i\vert i} + \lr{\kappa P_{i\vert i}^{\infty} + P_{i\vert i}^{\ast}} \hat{\lambda}_i$, where $\hat{\lambda}_i = -(T_{s,i})^{\top} v_i \bfz (f_i)^{-1} + (B_i T_{s,i})^{\top}\hat{\lambda}_{i+1}$ depends on the inverse of $f_i$. Based on the approximation of $(f_i)^{-1} = \frac{1}{\kappa} (f_i^{\infty})^{-1} - \frac{1}{\kappa^2} f_i^{\ast} (f_i^{\infty})^{-2}$, 
+    \begin{equation}
+        \begin{split}
+            B_i =& I_k - (\kappa K_i^{\infty} + K_i^{\ast}) \bfz^{\top} (\frac{1}{\kappa} (f_i^{\infty})^{-1} - \frac{1}{\kappa^2} f_i^{\ast} (f_i^{\infty})^{-2}) \\
+            =& I_k - K^{\infty}_i \bfz^{\top}\frac{1}{f^{\infty}_i} - \frac{1}{\kappa}K^{\ast}_i \bfz^{\top} \frac{1}{f_i^{\infty}} + \frac{1}{\kappa} K^{\infty}_i \bfz^{\top} \frac{f_i^{\ast}}{(f_i^{\infty})^2} + \frac{1}{\kappa^2} K^{\ast}_i \bfz^{\top} \frac{f_i^{\ast}}{(f_i^{\infty})^2}, \\
+            \hat{\lambda}_i =& -(T_{s,i})^{\top} v_i \bfz \lr{ \frac{1}{\kappa} (f_i^{\infty})^{-1} - \frac{1}{\kappa^2} f_i^{\ast} (f_i^{\infty})^{-2}} + (B_i T_{s,i})^{\top}\hat{\lambda}_{i+1} \\
+            =& -\frac{1}{\kappa} (T_{s,i})^{\top} \bfz \frac{v_i}{f_i^{\infty}} + \frac{1}{\kappa^2}(T_{s,i})^{\top} \bfz \frac{v_i f_i^{\ast}}{(f_i^{\infty})^2} + (B_i T_{s,i})^{\top}\hat{\lambda}_{i+1} \\
+            =& (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i}\bfz (K^{\infty}_i)^{\top}} \hat{\lambda}_{i+1} \\
+            &+ \frac{1}{\kappa} \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} \bfz + \frac{1}{\kappa} (T_{s,i})^{\top} \lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} \bfz (K_i^{\infty})^{\top} - \frac{1}{f_i^{\infty}}\bfz (K_i^{\ast})^{\top}} \hat{\lambda}_{i+1} + O(\kappa^{-2}).
+            %&+ \frac{1}{\kappa^2}(T_{s,i})^{\top} \bfz \frac{v_i f_i^{\ast}}{(f_i^{\infty})^2} + \frac{1}{\kappa^2} (T_{s,i})^{\top} K_i^{\ast} \bfz^{\top} \frac{f_i^{\ast}}{(f_i^{\infty})^2}\hat{\lambda}_{i+1} . 
+            %=& (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}}^{\top} \hat{\lambda}_{i+1} \\
+            %&+ \frac{1}{\kappa} \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} \bfz + \frac{1}{\kappa} (T_{s,i})^{\top} \lr{I_k - \frac{1}{f_i^{\infty}} K_i^{\ast} \bfz^{\top} }^{\top} \hat{\lambda}_{i+1} + \frac{1}{\kappa} (T_{s,i})^{\top} \lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty}\bfz^{\top} -I_k}^{\top} \hat{\lambda}_{i+1} 
+        \end{split}
+    \end{equation}
+    Let $\hat{\lambda}_i := \hat{\lambda}_i^{(0)} + \frac{1}{\kappa}\hat{\lambda}_i^{(1)}$, so that 
+    \begin{equation}
+        \begin{split}
+            \hat{\lambda}_i =& (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i}\bfz (K^{\infty}_i)^{\top}} \lr{\hat{\lambda}_{i+1}^{(0)} + \frac{1}{\kappa}\hat{\lambda}_{i+1}^{(1)}} \\
+            &+ \frac{1}{\kappa} \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} \bfz + \frac{1}{\kappa} \lr{(T_{s,i})^{\top} \lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} \bfz (K_i^{\infty})^{\top} - \frac{1}{f_i^{\infty}}\bfz (K_i^{\ast})^{\top}} \lr{\hat{\lambda}_{i+1}^{(0)} + \frac{1}{\kappa}\hat{\lambda}_{i+1}^{(1)}} } \\
+            =& (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i}\bfz (K^{\infty}_i)^{\top}} \hat{\lambda}_{i+1}^{(0)} \\
+            &+ \frac{1}{\kappa} (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i}\bfz (K^{\infty}_i)^{\top}}\hat{\lambda}_{i+1}^{(1)} + \frac{1}{\kappa} \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} \bfz \\
+            &+ \frac{1}{\kappa} (T_{s,i})^{\top} \lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} \bfz (K_i^{\infty})^{\top} - \frac{1}{f_i^{\infty}}\bfz (K_i^{\ast})^{\top}}\hat{\lambda}_{i+1}^{(0)} + O(\kappa^{-2}).
+        \end{split}
+    \end{equation} 
+    Let $L_t^{(0)} := \lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}} T_{s,i}$ and $L_t^{(1)}:=\lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty} \bfz^{\top} - \frac{1}{f_i^{\infty}} K_i^{\ast}\bfz^{\top}}T_{s,i}$, and then
+    \begin{equation}
+        \begin{split}
+            \hat{\lambda}_i &= (L_t^{(0)})^{\top} \hat{\lambda}_{i+1}^{(0)} + \frac{1}{\kappa} \lr{\frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} + (L_t^{(0)})^{\top}\hat{\lambda}_{i+1}^{(1)} + (L_t^{(1)})^{\top}\hat{\lambda}_{i+1}^{(0)}}, \\
+            \hat{\lambda}_i^{(0)} &= \lr{L_t^{(0)}}^{\top} \hat{\lambda}_{i+1}^{(0)}, \\
+            \hat{\lambda}_i^{(1)} &= \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} + (L_t^{(0)})^{\top}\hat{\lambda}_{i+1}^{(1)} + (L_t^{(1)})^{\top}\hat{\lambda}_{i+1}^{(0)}. 
+        \end{split}
+    \end{equation}
+    Therefore, 
+    \begin{equation}
+        \begin{split}
+            \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} - P_{i\vert i} \hat{\lambda}_i, \\
+            &= \hat{x}_{i\vert i} - \lr{\kappa P_{i\vert i}^{\infty} + P_{i\vert i}^{\ast}} \lr{\hat{\lambda}_i^{(0)} + \frac{1}{\kappa}\hat{\lambda}_i^{(1)}} \\
+            &= \hat{x}_{i\vert i} - \kappa P^{\infty}_{i\vert i} \hat{\lambda}_i^{(0)} - P_{i\vert i}^{\ast}\hat{\lambda}_i^{(0)} - P^{\infty}_{i\vert i}\hat{\lambda}_i^{(1)} + O(\kappa^{-1}), 
+        \end{split}
+    \end{equation}
+    where $P^{\infty}_{i\vert i} \hat{\lambda}_i^{(0)}=0$ for all $i$. So as $\kappa\to\infty$, we have
+    \begin{equation}
+        \begin{split}
+            \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} - P_{i\vert i}^{\ast}\hat{\lambda}_i^{(0)} - P^{\infty}_{i\vert i}\hat{\lambda}_i^{(1)} \\
+            \hat{\lambda}_i^{(0)} &= (T_{s,i})^{\top}\lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}}^{\top} \hat{\lambda}_{i+1}^{(0)}, \\
+            \hat{\lambda}_i^{(1)} &= \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} + (T_{s,i})^{\top}\lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}}^{\top} \hat{\lambda}_{i+1}^{(1)} + (T_{s,i})^{\top}\lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty} \bfz^{\top} - \frac{1}{f_i^{\infty}} K_i^{\ast}\bfz^{\top}}^{\top}\hat{\lambda}_{i+1}^{(0)}.
+        \end{split}
+    \end{equation}
+\end{proof}
+
