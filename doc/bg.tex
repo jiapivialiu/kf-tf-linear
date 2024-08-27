@@ -1,6 +1,9 @@
 \section{Background}
 
-We now review the methodologies that motivate our proposed algorithm. 
+%We now review the methodologies that motivate our proposed algorithm.
+% discuss the relationship between state-space models and trend filtering problem? 
+
+
 
 \subsection{Trend filtering reviewed}
 
@@ -44,7 +47,7 @@ ADMM solves the following subproblems sequentially at iterate $t+1$ given $t$,
   \end{split}
 \end{equation}
 
-\subsection{The linear system in trend filtering reviewed}
+\subsection{The linear system in trend filtering}
 
 For notational simplicity, if we hide the iterate number $t$ and let $\bfc := \bfz - \bfu$, 
 the $\bftheta$ step can be rewritten as 
@@ -70,7 +73,7 @@ An alternative way to solve the matrix inverse is to use sparse QR decomposition
 
 
 
-\subsection{Linear Gaussian state-space model reviewed}
+\subsection{Linear Gaussian state-space models}
 
 
 We consider the univariate case where observation at time $t$ is a scalar and the time series is of length $n$, i.e., $y\in\bbR^n$.
@@ -87,9 +90,14 @@ We call the first equation in \eqref{eq:linear-state-space} as the \textit{obser
 
 
 
+%\subsection{The Kalman filter method for state-space model reviewed}
+% It's solved by kalman filter algorithm in linear time.
+
+\subsubsection{State-space models for smoothing splines}
+% review the relationship between state-space models and smoothing splines 
+
+\subsection{A motivating example}
 
 
-
-\subsection{The Kalman filter method for state-space model reviewed}
-
+\subsection{Overview of contributions}
 

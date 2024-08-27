@@ -1,4 +1,4 @@
-\section{The proposed method}
+\section{The equivalence of linear system in trend filtering and state-space model}
 
 In this section, we will propose an approach to solve the exact solution of the $\theta$ step in \eqref{eq:theta-obj} using a state-space model. It can be solved using Kalman filter in linear time, which avoids cubic-time matrix inverse. The proposed approach can also provide more numerically accurate estimates (for more digits). 
 
@@ -34,14 +34,7 @@ Take the first row of $D^{(2)}$ as an example: $D^{(2)}_{1,1}\theta_1 + D^{(2)}_
 \end{equation}
 
 
-
-
-\subsection{Linear state-space model with scaled predicted states}
-% solves the BW filter
-
-
-
-\subsection{State-space model with scaled predicted states and mean adjustment}
+\subsection{The proposed state-space model with scaled predicted states and mean adjustment}
 
 Let's now generalize the example in \eqref{eq:state-eq} to all orders $k\geq 2$. 
 Define the state vector as 
@@ -106,7 +99,6 @@ and $T^s_{t} := S_{t}^{-1}T_{t-1}$, which is
 \end{equation}
 with $s_t := D^{(k)}_{t-k,t}$. We call $T_{s,t}$ the \textit{scaled} transition matrix from states $x_{t-1}$ to states $x_t$. 
 
-
 \begin{lemma}
   Solving the $\theta$ step in \eqref{eq:theta-obj} in the ADMM iteration solving the trend filtering problem is equivalent to solving the linear state-space model with mean adjustment and scaled new states in \eqref{eq:original-state-space}, or with the alternative state equation in \eqref{eq:scaled-state-space}.
   \begin{proof}
@@ -114,21 +106,19 @@ with $s_t := D^{(k)}_{t-k,t}$. We call $T_{s,t}$ the \textit{scaled} transition 
   \end{proof}
 \end{lemma}
 
+\subsection{Comparison of the proposed state space model with the standard linear state space model}
 
-\subsubsection{Comparison with the original linear state space model}
 % explain the difference and the advantage of using the latter one
 Compared to \eqref{eq:linear-state-space}, we switch the sequence the observation and state equations in \eqref{eq:original-state-space}. In \eqref{eq:linear-state-space}, there is a one-step forecasting in the state equation at time $t=n$, while in \eqref{eq:original-state-space}, there is no forecasting, but a state-update step before observation is involved. 
 With this said, the difference between the two expressions is beyond the surface. 
 
 % why it's necessary and useful
 It changes how the information is updated per iteration and accumulated to the next. 
+% correct information per iterate
 
 
 
-
-
-
-\subsection{The Kalman filter and smoothing algorithm}
+\section{The Kalman filter algorithm for the proposed state-space model}
 
 We don't assume there is a prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
 
@@ -136,7 +126,7 @@ We don't assume there is a prior knowledge on the expectations and variance-cova
 Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $x_{i\vert j} := x_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $x_{1\vert 0}$ as the initial states given no observations. Define the expectation and variance of $x_{i\vert j}$ as $\hat{x}_{i\vert j}:= \bbE(x_{i\vert j})$, $P_{i\vert j} := V(x_{i\vert j})$ for each $i,j=1,\cdots,n$. 
 
 
-\subsubsection*{Diffuse initialization}
+\subsection{Diffuse initialization}
 
 Assume the prior knowledge on the states is zero mean, $a_{1\vert 0} = 0$ and $P_{1\vert 0} := \kappa P^{\infty}_1 + P^{\ast}_1$ consists of two parts, with $\kappa \to\infty$, $P^{\infty}_1 = I_k$, and $P^{\ast}_1 = \boldsymbol{0}$. So that $P_{1\vert 0}$ has infinity variances and covariances on and between all initial states. We perform the diffuse initialization to learn the variance-covariance matrix of the states for a few steps. 
 
@@ -170,7 +160,7 @@ For here $P^{\infty}_1 = I_k$, where $k$ is the order of the divided difference 
 
 
 
-\subsubsection*{Kalman filter forward propagation}
+\subsection{Kalman filter forward propagation}
 
 For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
 
@@ -201,7 +191,7 @@ For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\v
 
 
 
-\subsubsection*{Backward state smoothing}
+\subsection{Backward state smoothing}
 
 There are multiple approaches to solve the Kalman filter smoothing. We apply modified Bryson-Frazier (MBF) smoother, which does not require matrix inverse. 
 
@@ -232,7 +222,7 @@ There are multiple approaches to solve the Kalman filter smoothing. We apply mod
 
 
 
-\subsubsection*{Initial state smoothing}
+\subsection{Initial state smoothing}
 
 
 \begin{lemma} Since $\hat{\lambda}_i$ depends on the inverse of $f_i$, it can be written as $\hat{\lambda}_i := \hat{\lambda}_i^{(0)} + \frac{1}{\kappa}\hat{\lambda}_i^{(1)}$. The initial state smoothing is 
@@ -254,4 +244,30 @@ There are multiple approaches to solve the Kalman filter smoothing. We apply mod
     See Appendix A.5.
   \end{proof}
 \end{lemma}
+
+
+
+
+\section{More application in trend filtering-related problems}
+
+\subsection{Discrete-time Bohlmann-Whittaker filtering}
+% solves the BW filter
+
+
+Linear state-space model with scaled predicted states without mean adjustment can be directly applied to solve the discrete-time (weighted) Bohlmann-Whittaker (BW) filtering defined as
+\begin{equation}
+    \begin{split}
+        \hat{\theta} = \Argmin{\theta\in\bbR^n} \norm{y-\theta}_2^2 + \lambda \norm{\bbD^{(k+1)}_n \theta}_2^2, 
+    \end{split}
+\end{equation}
+where $\bbD^{(k+1)}_n\in \bbR^{(n-k-1)\times n}$ is the $(k+1)$st order divided difference matrix following \cite{tibshirani2022divided}. It differs from the trend filtering problem by the penalty term. Instead of $\ell_1$ norm, it uses the $\ell_2$ norm. 
+
+%\subsection{Discrete-time natural trend filtering}
+
+%\subsection{Additive models with trend filtering}
+
+%\subsection{Trend filtering on trees}
+
+
+
 
