@@ -118,6 +118,8 @@ It changes how the information is updated per iteration and accumulated to the n
 
 
 
+
+
 \section{The Kalman filter algorithm for the proposed state-space model}
 
 We don't assume there is a prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
@@ -166,7 +168,7 @@ For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\v
 
 
 \begin{lemma}
-  Given the distribution of $x_{t-1|t-1}$, using the state equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
+  Given the distribution of $x_{t-1|t-1}$, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
   \begin{equation}
     \begin{split}
       \hat{x}_{t\vert t-1} &= T_{s,t} \hat{x}_{t-1\vert t-1} + \bfc_{s,t}, \\
@@ -175,7 +177,7 @@ For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\v
   \end{equation}
   These equations are called Kalman filter propagation equations. 
   
-  With a new observation $y_t$, let $v_t := y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$ be the prediction error. Using the observation equation in \eqref{eq:scaled-state-space}, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
+  With a new observation $y_t$, let $v_t := y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$ be the prediction error. Using the observation equation, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
   \begin{equation}
     \begin{split}
       \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
@@ -250,23 +252,176 @@ There are multiple approaches to solve the Kalman filter smoothing. We apply mod
 
 \section{More application in trend filtering-related problems}
 
-\subsection{Discrete-time Bohlmann-Whittaker filtering}
-% solves the BW filter
 
+\subsection{Trend filtering with weighted Poisson loss} 
+
+The trend filtering with Poisson loss solves the following estimator 
+\begin{equation} 
+  \widehat{\theta}_{\mathrm{PTF}}
+  = \Argmin{\theta\in\bbR^n} \exp(\theta) - \bfy^\top \theta + \lambda 
+  \snorm{D^{(k+1)} \theta}_1,
+\end{equation}
+There is no closed-form solution for this objective, and we iteratively solve the 
+approximated problem by replacing the Poisson loss by its second-order Taylor expansion 
+until the original objective converges to its global minimum. 
+
+The application in instantaneous reproduction number estimation proposed by \cite{liu2024rtestim}, called \texttt{rtestim}, is defined as 
+\begin{equation} \label{eq:rt-ptf}
+  \widehat{\theta}_{\mathrm{\calR_t}} 
+  = \Argmin{\theta\in\bbR^n} \eta^\top \exp(\theta) - \bfy^\top \theta + \lambda 
+  \snorm{D^{(k+1)} \theta}_1,
+\end{equation}
+where $\eta$ represents the total infectiousness of past incidence. 
+
+\subsubsection*{Proximal Newton method with specialized ADMM}
+
+Define the auxiliary variable $\bfz:= D^{(k)}\theta$. 
+At the $(j+1)\th$ Newton step, the scaled augmented Lagrangian is 
+$$\mathcal{L}_{\lambda, \rho}(\theta, \bfz, \bfu) = \fr{2}
+\norm{\theta - \bfy^{j}}_{W^j}^2 + \lambda \norm{D^{(1)}\bfz}_1 +
+\frac{\rho}{2} \norm{D^{(k)}\theta - \bfz + \bfu}^2 - \frac{\rho}{2}
+\norm{\bfu}^2, $$
+where $\bfy$ is the Gaussianized variable at Newton's iterate $j$, 
+$W^j$ is a diagonal matrix with the recomputed weights at 
+Newton's iterate $j$ on the diagonal, $\rho$ is a scaled dual parameter, 
+$\bfu$ is the dual variable. 
+
+The scaled augmented Lagrangian for the Poisson trend filtering is identical 
+to the one of Gaussian trend filtering if we hide the Newton's iterate number 
+in the Poisson trend filtering by denoting $\bfy:=\bfy^j, W:=W^j$. 
+For both trend filtering problems, ADMM solves the following subproblems 
+sequentially at iteration $l+1$ given $l$, 
+\begin{equation}
+  \begin{split}
+    \theta^{l+1} &:= \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
+    \frac{\rho}{2} \norm{D^{(k)} \theta - \bfz^l + \bfu^l}_2^2, \\
+    \bfz^{l+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
+    \fr{2} \norm{D^{(k)} \theta^{l+1} - \bfz + \bfu^l}_2^2, \\
+    \bfu^{l+1} &\leftarrow \bfu^l + D^{(k)} \theta^{l+1} - \bfz^{l+1}.
+  \end{split}
+\end{equation}
+
+For notational simplicity, we hide the iterate number $l$ and let $\bfc := \bfz - \bfu$, 
+and the $\theta$ step can then both be rewritten as 
+\begin{equation}
+  \hat{\theta} := \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
+\frac{\rho}{2} \norm{D^{(k)} \theta - c}_2^2.
+\end{equation}
+The standard solution to solve the $\theta$ step is to solve its closed-form solution 
+directly using matrix inversion: 
+\begin{equation}
+	\hat{\theta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} c}.
+\end{equation}
+% Numerical instability of matrix inversion in $\theta$ step: 
+However, for large-scale data, the matrix inversion solves the inverse of a 
+large banded matrix, which is numerically unstable. 
+% add empirical examples here
+
+\subsubsection*{The equivalent state-space model} 
+
+
+%\subsubsection*{The Kalman filter and smoothing recursions}
+% defer to Appendix B.
+
+
+\subsection{Discrete-time Bohlmann-Whittaker filtering}
 
 Linear state-space model with scaled predicted states without mean adjustment can be directly applied to solve the discrete-time (weighted) Bohlmann-Whittaker (BW) filtering defined as
 \begin{equation}
     \begin{split}
-        \hat{\theta} = \Argmin{\theta\in\bbR^n} \norm{y-\theta}_2^2 + \lambda \norm{\bbD^{(k+1)}_n \theta}_2^2, 
+        \hat{\theta}_{\mathrm{BW}} = \Argmin{\theta\in\bbR^n} \norm{y-\theta}_2^2 + \lambda \norm{\bbD^{(k+1)}_n \theta}_2^2, 
     \end{split}
 \end{equation}
 where $\bbD^{(k+1)}_n\in \bbR^{(n-k-1)\times n}$ is the $(k+1)$st order divided difference matrix following \cite{tibshirani2022divided}. It differs from the trend filtering problem by the penalty term. Instead of $\ell_1$ norm, it uses the $\ell_2$ norm. 
 
-%\subsection{Discrete-time natural trend filtering}
+It can be directly solved by the state-space model: 
+\begin{equation} 
+  \begin{split}
+    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
+    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{w,t},\quad 
+    \varepsilon_{w,t} \sim N(0, \sigma_{\varepsilon, w_t}^2),
+  \end{split}
+\end{equation}
+which is same as \eqref{eq:scaled-state-space} except the mean adjustment is not necessary. 
 
-%\subsection{Additive models with trend filtering}
 
-%\subsection{Trend filtering on trees}
+
+
+\subsection{Discrete-time natural trend filtering}
+
+The discrete-time natural trend filtering differs from the original trend filtering problem by the boundary constraints. It eliminates the edge problem in the original trend filtering estimator, where the edges can yield unrealistically extreme curvature, by penalizing the ends of estimators with a lower-degree curvature. The natural trend filtering estimator is defined following \cite{tibshirani2022divided} as
+\begin{equation}
+  \begin{split}
+    \hat{\theta}_{\mathrm{NTF}} &= \Argmin{\theta\in\bbR^n} \fr{2} \norm{y - \theta}_2^2 + \lambda \norm{D^{(k+1)}\theta}_1, \\
+    \text{subject to } \theta_{1:m} &= \bbP^m_1 \theta_{(m+1):(k+1)} \\
+    \theta_{(n+m-1):n} &= \bbP^m_2 \theta_{(n-k):(n-m)},
+  \end{split}
+\end{equation}
+for odd $k = 2m-1 \geq 1$ and $\bbP^m_1, \bbP_2^m \in\bbR^{m\times m}$ are projection matrices to the curve boundaries (the first and last $m$ coordinates) from their neighborhoods (the second $m$ and second-to-last $m$ points).
+
+\subsubsection*{The equivalent state-space model} 
+
+
+
+\subsection{Additive models with trend filtering}
+
+Given signals $y\in\bbR^n$ and covariates $X = (X_1,\cdots,X_n)\in\bbR^n$
+The additive trend filtering model \citep{sadhanala2017additive} solves the following problem: 
+\begin{equation} \label{eq:atf}
+  \begin{split}
+    & \hat{\theta}_{\mathrm{ATF}} = \Argmin{\theta_j \in\bbR^n} \fr{2} \norm{y - \bar{y}\mathds{1} - \sum_{j=1}^d \theta_j}_2^2 + \lambda \sum_{j=1}^d \norm{D^{(X_j, k+1)}S_j \theta_j }_1, \\
+    & \text{subject to } \mathds{1}^{\top} \theta_j = 0, j=1,\cdots,d,
+  \end{split}
+\end{equation}
+where $S_j\in\bbR^{n\times n}$ is a permutation matrix such that $S_jX_j = (X_j^{(1)},\cdots,X_j^{(n)})$ is an order statistic for each $j=1,\cdots,d$, where $X_j^{(1)} < \cdots < X_j^{(n)}$.
+
+The parallel backfitting algorithm \citep{sadhanala2017additive} for \eqref{eq:atf} solves a univariate trend filtering problem for each covariate $j$ per iterate $t$ given $\theta_j^{(t-1)}$ and the dual variable $u_0^{(t)}$, 
+\begin{equation}
+  \begin{split}
+    \theta_j^{(t)} &= \rho \mathrm{TF}_{\lambda}(u_0^{(t)} + \theta_j^{(t-1)}/\rho, X_j), \\
+    &= \Argmin{\theta_j} \fr{2} \norm{u_0^{(t)} + \theta_j^{(t-1)}/\rho - \theta_j}_2^2 + \norm{D^{(X_j, k+1)}\theta}_1, 
+  \end{split}
+\end{equation}
+where the $\theta$ step is a linear system that can also be solved by the proposed Kalman filter algorithm. 
+
+
+
+
+\subsection{Trend filtering on trees}
+
+For an undirected graph $G=(V, E)$ with vertices $V=\{1,\cdots,n\}$ and undirected edges $E=\{e_1,\cdots, e_m\}$, and observations on nodes $\bfy=(y_1,\cdots,y_n)^\top \in\bbR^n$, 
+\cite{wang2016trend} proposed the trend filtering on general graphs defined as
+\begin{equation}
+  \hat{\theta}_{\mathrm{GTF}} = \Argmin{\theta\in\bbR^n} \fr{2}\norm{\bfy - \theta}_2^2 + \lambda \norm{\Delta^{(k+1)}\theta}_1, 
+\end{equation}
+where $\Delta^{(k+1)}$ is the $(k+1)$st graphical operator defined recursively as
+\begin{equation}
+  \begin{split}
+    \Delta^{(k+1)} = \begin{cases}
+      (\Delta^{(1)})^{\top} \Delta^{(k)} & \text{ for odd } k, \\
+      \Delta^{(1)}\Delta{(k)} & \text{ for even } k.
+    \end{cases}
+  \end{split}
+\end{equation}
+The first order graphical difference operator yields the penalty $\norm{\Delta^{(1)} \theta}_1 = \sum_{(i,j)\in E}|\theta_i - \theta_j|$. 
+The $\theta$-step in the fast ADMM algorithm proposed by \cite{wang2016trend} solves 
+\begin{equation}
+  \begin{split}
+    \hat{\theta} = \Argmin{\theta\in\bbR^n} \norm{\bfy-\theta}_2^2 + \rho \norm{L^q\theta + \bfc}_2^2, 
+  \end{split}
+\end{equation}
+where $L = D^{\top} D$ is the graph Laplacian matrix and $L^q$ has order $q=k/2$ for even $k=2,4,\cdots$ and $q=(k+1)/2$ for odd $k=1,3,\cdots$. 
+
+We can rewrite the graph trend filter problem as state space models, but the state vector will be of length $n$. 
+We define a tree in a similar way that the corresponding state vector is of a constant dimension that's relatively small compared to signal length. 
+
+
+
+
+
+% dp \cite{kolmogorov2016total} for k=0 on trees
+\subsection{Trend filtering with exponential-family loss on lattices}
+
 
 
 
