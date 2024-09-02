@@ -1,6 +1,8 @@
-\section{The equivalence of linear system in trend filtering and state-space model}
+\section{The equivalence of the linear system in trend filtering and the state-space model}
 
-In this section, we will propose an approach to solve the exact solution of the $\theta$ step in \eqref{eq:theta-obj} using a state-space model. It can be solved using Kalman filter in linear time, which avoids cubic-time matrix inverse. The proposed approach can also provide more numerically accurate estimates (for more digits). 
+In this section, we will propose an approach to solve the exact solution of the $\theta$ step in \eqref{eq:theta-obj} using a state-space model. 
+%It can be solved using Kalman filter in linear time, which avoids cubic-time matrix inverse. The proposed approach can also provide more numerically accurate estimates (for more digits). 
+We focus on $k\geq 2$, since there are multiple exact and direct algorithms to solve the $k=0$ case, e.g., \citet{johnson2013dynamic,condat2013direct}, and for $k=1$ the sparse matrix inverse in the $\theta$-step in \eqref{eq:theta-obj} can be solved using the tridiagonal matrix algorithm, also known as Thomas algorithm, which is in linear time complexity. 
 
 Before we define the state-space model, let's take a closer look at the transition between neighboring parameters in \eqref{eq:theta-obj}. For example, for $k = 2$, solving the second squared norm is equivalent to solving 
 \begin{equation}
@@ -74,11 +76,11 @@ mean adjustments and the observation equation respectively
     \varepsilon_{t} \sim N(0, \sigma_{\varepsilon}^2),
   \end{split}
 \end{equation}
-where $\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$ is of a vector of length $k$, $\boldsymbol{\eta}_{t-1}$ and $\boldsymbol{\varepsilon}_{t}$ are mutually and serially independent, $Q = \sigma^2_{\eta} I_k$, $t=1,\cdots,n$. 
+where $\boldsymbol{\eta}_{t-1} = (\eta_{t-1}, 0, \cdots, 0)^\top$ is a vector of length $k$ with the first component $\eta_{t-1}\sim N(0, \sigma^2_{\eta})$, so that $Q=\diag(\sigma^2_{\eta},0,\cdots,0)$, $\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$ is of length $k$, $\eta_{t-1}$ and $\varepsilon_{t}$ are mutually and serially independent for $t=1,\cdots,n$. 
 %Define $y_{w,t}\in\bbR$ is the squared root-weighted $t\th$ component of $\bfy$, i.e., the $t\th$ component of $W^{\fr{2}}\bfy$. 
 
 % an alternative scaled equations 
-Arranging the terms, we can rewrite the observation and transition equations as 
+Arranging the terms, we can rewrite the observation and state equations as 
 \begin{equation} \label{eq:scaled-state-space}
   \begin{split}
     \bfx_{t} &= T_{s,t} \bfx_{t-1} + \bfc_{s,t} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
@@ -87,7 +89,7 @@ Arranging the terms, we can rewrite the observation and transition equations as
   \end{split}
 \end{equation}
 where $\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$ with variance $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$, $\bfc_{s,t} := S_{t}^{-1}\bfc_{t-1}  = (c_{t-1}/s_{t}, 0,...,0)$, and 
-$\boldsymbol{\eta}_{s,t} := S_{t}^{-1} \boldsymbol{\eta}_{t-1}$ with variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = \diag(\sigma^2_{\eta} / s_{t}^2, \sigma^2_{\eta}, ..., \sigma^2_{\eta})$, 
+$\boldsymbol{\eta}_{s,t} := S_{t}^{-1} \boldsymbol{\eta}_{t-1} = (\eta_{t-1}/s_{t}, 0,...,0)$ with variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = \diag(\sigma^2_{\eta} / s_{t}^2, 0,\cdots,0)$, 
 and $T^s_{t} := S_{t}^{-1}T_{t-1}$, which is
 \begin{equation}
   T_{s,t} = \begin{pmatrix}
@@ -98,172 +100,148 @@ and $T^s_{t} := S_{t}^{-1}T_{t-1}$, which is
   \end{pmatrix}
 \end{equation}
 with $s_t := D^{(k)}_{t-k,t}$. We call $T_{s,t}$ the \textit{scaled} transition matrix from states $x_{t-1}$ to states $x_t$. 
+For evenly spaced signals, since $D^{(k)}$ has same nonzero band per row, $T_{s,t}$ and $Q_{s,t}$ are constant per $t=k+1,\cdots,n$. 
 
-\begin{lemma}
-  Solving the $\theta$ step in \eqref{eq:theta-obj} in the ADMM iteration solving the trend filtering problem is equivalent to solving the linear state-space model with mean adjustment and scaled new states in \eqref{eq:original-state-space}, or with the alternative state equation in \eqref{eq:scaled-state-space}.
+
+
+\begin{lemma}[Equivalence of the state-space model and the linear system in trend filtering]
+  With $\sigma_{\varepsilon}^2/\sigma^2_{\eta} = \rho$, solving the $\theta$ step in \eqref{eq:theta-obj} in the ADMM iteration solving the trend filtering problem 
+  is equivalent to solving the linear state-space model with mean adjustment and scaled new states in \eqref{eq:original-state-space}, 
+  or alternatively \eqref{eq:scaled-state-space}.
   \begin{proof}
     See Appendix A.1.
   \end{proof}
 \end{lemma}
 
-\subsection{Comparison of the proposed state space model with the standard linear state space model}
+\subsection{Comparison of the proposed state-space model with the standard linear state-space model}
 
 % explain the difference and the advantage of using the latter one
 Compared to \eqref{eq:linear-state-space}, we switch the sequence the observation and state equations in \eqref{eq:original-state-space}. In \eqref{eq:linear-state-space}, there is a one-step forecasting in the state equation at time $t=n$, while in \eqref{eq:original-state-space}, there is no forecasting, but a state-update step before observation is involved. 
-With this said, the difference between the two expressions is beyond the surface. 
+%With this said, the difference between the two expressions is beyond the surface. 
 
 % why it's necessary and useful
-It changes how the information is updated per iteration and accumulated to the next. 
-% correct information per iterate
+It changes how the information is updated per iteration and accumulated to the next. In \eqref{eq:linear-state-space}, $\hat{\bfx}_{t\vert t-1}$ and $P_{t\vert t-1}$ are the output per iterate $t$, while in \eqref{eq:original-state-space} $\hat{\bfx}_{t\vert t}$ and $P_{t\vert t}$ are the output. 
 
+% the other way may also work? why?
 
 
 
 
 \section{The Kalman filter algorithm for the proposed state-space model}
+\label{sec:kf}
 
-We don't assume there is a prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
+% define everything
+Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $\bfx_{i\vert j} := \bfx_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $\bfx_{0\vert 0}$ as the initial states given no observations. Define the expectation and variance of $\bfx_{i\vert j}$ as $\hat{\bfx}_{i\vert j}:= \bbE(\bfx_{i\vert j})$, $P_{i\vert j} := V(\bfx_{i\vert j})$ for each $i,j=1,\cdots,n$. 
 
+\subsection{Kalman filter propagation and state smoothing}
 
-Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $x_{i\vert j} := x_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $x_{1\vert 0}$ as the initial states given no observations. Define the expectation and variance of $x_{i\vert j}$ as $\hat{x}_{i\vert j}:= \bbE(x_{i\vert j})$, $P_{i\vert j} := V(x_{i\vert j})$ for each $i,j=1,\cdots,n$. 
+We assume there is no prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
+For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, and the variance of disturbances, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
+With a new observation $y_t$, let $v_t := y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$ be the prediction error. The algorithm is in Algorithm \ref{alg:algo1}. 
+There are multiple approaches to solve the Kalman filter smoothing. We apply modified Bryson-Frazier (MBF) smoother, which does not require matrix inverse. 
 
+\IncMargin{1em}
+\begin{algorithm}
+    \SetKwData{Left}{left}\SetKwData{This}{this}\SetKwData{Up}{up}
+    \SetKwFunction{Union}{Union}\SetKwFunction{FindCompress}{FindCompress}
+    \SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+    \Input{$k$, $\rho$, $D^{(x,k)}$, $\bfy = \{y_i\}_{i=1}^n, \bfw = \{w_i\}_{i=1}^n$, $\bfc = \{c_{i}\}_{i=1}^{n-k}$.}
+    \Output{$\hat{\bftheta} = \{\hat{\theta}_i\}_{i=1}^n$.}
+    \BlankLine
+    
+    %$(r,d,\bfz,\hat{x}_{0\vert 0}, P_{0\vert 0},P_{0\vert 0}^{\infty}, \{\bfc_{s,i}\}_{i=k+1}^n, \{T_{s,i}\}_{i=k+1}^n, \{Q_{s,i}\}_{i=k+1}^n, \hat{\lambda}_0, \{\sigma_{\varepsilon, w_{i}}^2\}_{i=1}^n) \leftarrow $
+    $(\{T_{s,t},Q_{s,t},\bfc_{s,t}\}_{t=k+1}^n,\{\sigma_{\varepsilon,w_t}^2\}_{t=1}^n,\bfz,\hat{\lambda}_n)\leftarrow \mathrm{initialize}(k,\rho,D^{(x,k)},\bfy,\bfw,\bfc)$ [\textbf{Algorithm} \ref{alg:algo1-0}] \;
 
-\subsection{Diffuse initialization}
+    $(\{\hat{\bfx}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k) \leftarrow \mathrm{initial\_diffuse}(\bfy,\bfz,\{\sigma_{\varepsilon,w_t}^2\}_{t=1}^k, T_{s,k+1},Q_{s,k+1})$ [\textbf{Algorithm} \ref{alg:algo1-1}] \;
+    
+    \For{$t\leftarrow k+1$ \KwTo $n$}{
+        $\hat{\bfx}_{t\vert t-1} \leftarrow T_{s,t} \hat{\bfx}_{t-1\vert t-1} + \bfc_{s,t}$ \;
+        $P_{t\vert t-1} \leftarrow T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}$ \;
+        \BlankLine
+        $v_t \leftarrow y_t - \bfz^{\top} \hat{\bfx}_{t\vert t-1}; K_t \leftarrow P_{t\vert t-1}\bfz; f_t \leftarrow \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ \;
+        \BlankLine
+        $\hat{\bfx}_{t\vert t} \leftarrow \hat{\bfx}_{t\vert t-1} + \frac{1}{f_t}K_t v_t$ \;
+        $P_{t\vert t} \leftarrow \lr{I - \frac{1}{f_t}K_t \bfz^{\top}} P_{t\vert t-1}$ \;
+    }
+    
+    %$\mathrm{state\_smoothing}$ in \textbf{Algorithm} \ref{alg:algo1-3} \;
+    \For{$t\leftarrow n$ \KwTo $k+1$}{
+        $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t$ \;
+        $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t$ \;
+        $\hat{\lambda}_{t-1} \leftarrow \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t}$ \;
+    }
+    
+    $(\hat{\theta}_k,\cdots,\hat{\theta}_1) \leftarrow \mathrm{initial\_state\_smoothing}(\{\hat{\bfx}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k,\hat{\lambda}_{k},\tilde{\lambda}_{k+1})$ [\textbf{Algorithm} \ref{alg:algo1-2}] \;
+          
+    \caption{Kalman filter algorithm for state-space model in \eqref{eq:scaled-state-space}}\label{alg:algo1}
+\end{algorithm}\DecMargin{1em}
+
+The functions for diffuse initialization and initial state smoothing are explained in Section \ref{sec:diffuse} below. We defer the initialization to Appendix \ref{sec:algo}.
+
+\subsection{Diffuse initialization and initial state smoothing}
+\label{sec:diffuse}
 
 Assume the prior knowledge on the states is zero mean, $a_{1\vert 0} = 0$ and $P_{1\vert 0} := \kappa P^{\infty}_1 + P^{\ast}_1$ consists of two parts, with $\kappa \to\infty$, $P^{\infty}_1 = I_k$, and $P^{\ast}_1 = \boldsymbol{0}$. So that $P_{1\vert 0}$ has infinity variances and covariances on and between all initial states. We perform the diffuse initialization to learn the variance-covariance matrix of the states for a few steps. 
-
 For here $P^{\infty}_1 = I_k$, where $k$ is the order of the divided difference matrix, $D^{(k)}$, so that we expect the diffuse initialization will take $k$ iterates to learn $P^{\ast}$ and diminish $P^{\infty}$ to zero.
 % explain why the diffuse initialization requires k steps
 
+In diffuse initialization, for $t=1,\cdots,k$, define the Kalman gain as $K_t = \kappa K_t^{\infty} + K_t^{\ast}$ and relevant parameters $f_t = \kappa f_t^{\infty} + f_t^{\ast}$ accordingly. The algorithm is in Algorithm \ref{alg:algo1-1}. 
 
-\begin{lemma}
-  In diffuse initialization, for $t=1,\cdots,k$, define the Kalman gain as $K_t = \kappa K_t^{\infty} + K_t^{\ast}$ and relevant parameters $f_t = \kappa f_t^{\infty} + f_t^{\ast}$ accordingly. For $t=1,\cdots,k$, the recursion of initial diffuse is 
-  \begin{equation}
-    \begin{split}
-      \hat{x}_{t\vert t-1} &= T_{s,k+1} \hat{x}_{t-1\vert t-1}, \\
-      P_{t\vert t-1}^{\ast} &= T_{s,k+1} P^{\ast}_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1}, \\
-      P_{t\vert t-1}^{\infty} &= T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}. 
-    \end{split}
-  \end{equation}
-  The prediction recursion is
-  \begin{equation}
-    \begin{split}
-      \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{v_1}{f^{\infty}_1} K_1^{\infty}, \\
-      P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - \frac{1}{f_1^{\infty}} K_1^{\infty} (K_1^{\infty})^{\top}, \\
-      P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - \frac{1}{f_1^{\infty}} K_1^{\infty} (K_1^{\ast})^{\top} - \frac{1}{f_1^{\infty}} K_1^{\ast} (K_1^{\infty})^{\top} + \frac{1}{(f_1^{\infty})^2} K_1^{\infty} (K_1^{\infty})^{\top},
-    \end{split}
-  \end{equation}
-  where $K^{\infty}_t = P^{\infty}_{t\vert t-1} \bfz, K^{\ast}_t = P_{t\vert t-1}^{\ast}\bfz$, $f_t^{\infty} = \bfz^{\top} K^{\infty}_t$ and $f_t^{\ast} = \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$.
+\begin{algorithm}
+  \SetKwInOut{Initialization}{Initialization}
+  \Initialization{$\hat{x}_{0\vert 0} = \boldsymbol{0}_{k\times 1}, P_{0\vert 0} = \boldsymbol{0}_{k\times k}, P_{0\vert 0}^{\infty} = I_k$.}
+  \For{$t \leftarrow 1$ \KwTo $k$}{
+        $\hat{\bfx}_{t\vert t-1} \leftarrow T_{s,k+1} \hat{\bfx}_{t-1\vert t-1}$ \;
+        $P_{t\vert t-1} \leftarrow T_{s,k+1} P_{t-1\vert t-1} (T_{s,k+1})^\top + Q_{s,k+1}$ \;
+        $P_{t\vert t-1}^{\infty} \leftarrow T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}$ \;
+        \BlankLine
+        $v_t \leftarrow y_t - \bfz^{\top} \hat{x}_{t\vert t-1}; K^{\ast}_t \leftarrow P_{t\vert t-1}\bfz; 
+            f_t^{\ast} \leftarrow \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$ \;
+        $K_t^{\infty} \leftarrow P^{\infty}_{t\vert t-1} \bfz; f_t^{\infty} \leftarrow \bfz^{\top} K^{\infty}_t$ \;
+        \BlankLine
+        $\hat{\bfx}_{t\vert t} \leftarrow \hat{\bfx}_{t\vert t-1} + \frac{v_t}{f^{\infty}_t} K_t^{\infty}$ \;
+        $P_{t\vert t}^{\infty} \leftarrow P_{t\vert t-1}^{\infty} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\infty})^{\top}$ \;
+        $P_{t\vert t} \leftarrow P_{t\vert t-1} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\ast})^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast} (K_t^{\infty})^{\top} + \frac{1}{(f_t^{\infty})^2} K_t^{\infty} (K_t^{\infty})^{\top}$ \;
+    }
+  \caption{$\mathrm{initial\_diffuse}(\bfy,\bfz,\sigma_{\varepsilon,w_t}^2,T_{s,k+1},Q_{s,k+1})$}\label{alg:algo1-1}
+\end{algorithm}\DecMargin{1em}
 
-  \begin{proof}
-    See Appendix A.2. 
-  \end{proof}
-\end{lemma}
+The backward smoothing of the initial states is in Algorithm \ref{alg:algo1-2}.
 
+\begin{algorithm}
+  \For{$t \leftarrow k$ \KwTo $1$}{
+    $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t - P^{\infty}_{t\vert t, (1,.)}\tilde{\lambda}_{t+1}$ \;
+    $L_t^{(0)} \leftarrow \lr{I_k - \frac{1}{f^{\infty}_t} K^{\infty}_t \bfz^{\top}} T_{s,k+1}$ \;
+    $L_t^{(1)} \leftarrow \lr{\frac{f_t^{\ast}}{(f_t^{\infty})^2} K_t^{\infty} \bfz^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast}\bfz^{\top}}T_{s,k+1}$ \;
+    $\tilde{\lambda}_t \leftarrow \frac{v_t}{f_t^{\infty}}(T_{s,k+1})^{\top} + (L_t^{(0)})^{\top}\tilde{\lambda}_{t+1} + (L_t^{(1)})^{\top}\hat{\lambda}_{t}$ \;
+    $\hat{\lambda}_{t-1} \leftarrow \lr{L_t^{(0)}}^{\top} \hat{\lambda}_{t}$ \;
+    $\hat{\lambda}_n = \boldsymbol{0}$ \;
+  }
+  \caption{$\mathrm{initial\_state\_smoothing(\{\hat{x}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k,\hat{\lambda}_{k},\tilde{\lambda}_{k+1})}$} \label{alg:algo1-2}
+\end{algorithm}\DecMargin{1em}
 
-
-\subsection{Kalman filter forward propagation}
-
-For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, the variance-covariance matrices of the disturbances, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
-
-
-\begin{lemma}
-  Given the distribution of $x_{t-1|t-1}$, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
-  \begin{equation}
-    \begin{split}
-      \hat{x}_{t\vert t-1} &= T_{s,t} \hat{x}_{t-1\vert t-1} + \bfc_{s,t}, \\
-      P_{t\vert t-1} &= T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}.
-    \end{split}
-  \end{equation}
-  These equations are called Kalman filter propagation equations. 
-  
-  With a new observation $y_t$, let $v_t := y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$ be the prediction error. Using the observation equation, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
-  \begin{equation}
-    \begin{split}
-      \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
-      P_{t\vert t} &= \lr{I - \frac{1}{f_t}K_t \bfz^{\top}} P_{t\vert t-1}, 
-    \end{split}
-  \end{equation}
-  where $K_t = P_{t\vert t-1}\bfz$ is the Kalman gain, $f_t = \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ is a scalar. 
-
-  \begin{proof}
-    Use affine transformation property and posterior of multivariate Gaussian distributions. See details in Appendix A.3.
-  \end{proof}
-\end{lemma}
-
-
-
-\subsection{Backward state smoothing}
-
-There are multiple approaches to solve the Kalman filter smoothing. We apply modified Bryson-Frazier (MBF) smoother, which does not require matrix inverse. 
-
-\begin{lemma}
-  Given distributions of states $x_{t\vert t}$ given observations up until time $t$ for $t=1,\cdots,n$, for $t=n,\cdots,k+1$, the smoothed states $\hat{x}_{t\vert n}$ given all observations are 
-  \begin{equation}
-    \begin{split}
-      \hat{x}_{t\vert n} &= \hat{x}_{t\vert t} - P_{t\vert t} \hat{\lambda}_t, \\
-      \tilde{\lambda}_t &= -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t, \\
-      \hat{\lambda}_{t-1} &= \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t} % double check if T_{s,t} or T_{s,t-1}
-    \end{split}
-  \end{equation}
-  with $\hat{\lambda}_n = 0$. 
-
-  Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:theta-obj} is given as the first component of $\hat{x}_t$, denoted as $\hat{x}_{t,1}$, i.e., 
-  \begin{equation}
-    \hat{\theta}_t = \hat{x}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t, 
-  \end{equation}
-  where $a_{t\vert t, 1}$ is the first component of $a_{t\vert t}$ and $P_{t\vert t, (1,.)}$ is the first row of $P_{t\vert t}$. 
-  
-  \begin{proof}
-    See Appendix A.4. 
-  \end{proof}
-\end{lemma}
-
-
-
-
-
-
-\subsection{Initial state smoothing}
-
-
-\begin{lemma} Since $\hat{\lambda}_i$ depends on the inverse of $f_i$, it can be written as $\hat{\lambda}_i := \hat{\lambda}_i^{(0)} + \frac{1}{\kappa}\hat{\lambda}_i^{(1)}$. The initial state smoothing is 
-  \begin{equation}
-    \begin{split}
-      \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} - P_{i\vert i}^{\ast}\hat{\lambda}_i^{(0)} - P^{\infty}_{i\vert i}\hat{\lambda}_i^{(1)}.
-    \end{split}
-  \end{equation}
-  with the recursion 
-  \begin{equation}
-      \begin{split}
-        \hat{\lambda}_i^{(0)} &= \lr{L_t^{(0)}}^{\top} \hat{\lambda}_{i+1}^{(0)}, \\
-        \hat{\lambda}_i^{(1)} &= \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} + (L_t^{(0)})^{\top}\hat{\lambda}_{i+1}^{(1)} + (L_t^{(1)})^{\top}\hat{\lambda}_{i+1}^{(0)},
-      \end{split}
-  \end{equation}
-  where $L_t^{(0)} := \lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}} T_{s,i}$ and $L_t^{(1)}:=\lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty} \bfz^{\top} - \frac{1}{f_i^{\infty}} K_i^{\ast}\bfz^{\top}}T_{s,i}$. 
-
-  \begin{proof}
-    See Appendix A.5.
-  \end{proof}
-\end{lemma}
-
+%\subsubsection*{Simplify for evenly spaced signals}
 
 
 
 \section{More application in trend filtering-related problems}
 
+\subsection{Trend filtering with exponential-family loss on lattices} %4.1
 
-\subsection{Trend filtering with weighted Poisson loss} 
+% define the problem and the linear system
 
-The trend filtering with Poisson loss solves the following estimator 
-\begin{equation} 
-  \widehat{\theta}_{\mathrm{PTF}}
-  = \Argmin{\theta\in\bbR^n} \exp(\theta) - \bfy^\top \theta + \lambda 
-  \snorm{D^{(k+1)} \theta}_1,
-\end{equation}
-There is no closed-form solution for this objective, and we iteratively solve the 
-approximated problem by replacing the Poisson loss by its second-order Taylor expansion 
-until the original objective converges to its global minimum. 
+
+\subsubsection{Application in reproduction time estimation for infectious diseases} %trend filtering with weighted Poisson loss
+
+%The trend filtering with Poisson loss solves the following estimator 
+%\begin{equation} 
+%  \widehat{\theta}_{\mathrm{PTF}}
+%  = \Argmin{\theta\in\bbR^n} \exp(\theta) - \bfy^\top \theta + \lambda 
+%  \snorm{D^{(k+1)} \theta}_1,
+%\end{equation}
+%There is no closed-form solution for this objective, and we iteratively solve the 
+%approximated problem by replacing the Poisson loss by its second-order Taylor expansion 
+%until the original objective converges to its global minimum. 
 
 The application in instantaneous reproduction number estimation proposed by \cite{liu2024rtestim}, called \texttt{rtestim}, is defined as 
 \begin{equation} \label{eq:rt-ptf}
@@ -273,81 +251,52 @@ The application in instantaneous reproduction number estimation proposed by \cit
 \end{equation}
 where $\eta$ represents the total infectiousness of past incidence. 
 
-\subsubsection*{Proximal Newton method with specialized ADMM}
-
+%\subsubsection*{Proximal Newton method with specialized ADMM}
+The problem can be solved by the proximal Newton method with specialized ADMM \citep{ramdas2016fast,parikh2014proximal}.
 Define the auxiliary variable $\bfz:= D^{(k)}\theta$. 
 At the $(j+1)\th$ Newton step, the scaled augmented Lagrangian is 
 $$\mathcal{L}_{\lambda, \rho}(\theta, \bfz, \bfu) = \fr{2}
 \norm{\theta - \bfy^{j}}_{W^j}^2 + \lambda \norm{D^{(1)}\bfz}_1 +
 \frac{\rho}{2} \norm{D^{(k)}\theta - \bfz + \bfu}^2 - \frac{\rho}{2}
 \norm{\bfu}^2, $$
-where $\bfy$ is the Gaussianized variable at Newton's iterate $j$, 
+where $\bfy$ is the centred variable at Newton's iterate $j$, 
 $W^j$ is a diagonal matrix with the recomputed weights at 
 Newton's iterate $j$ on the diagonal, $\rho$ is a scaled dual parameter, 
 $\bfu$ is the dual variable. 
-
-The scaled augmented Lagrangian for the Poisson trend filtering is identical 
-to the one of Gaussian trend filtering if we hide the Newton's iterate number 
-in the Poisson trend filtering by denoting $\bfy:=\bfy^j, W:=W^j$. 
-For both trend filtering problems, ADMM solves the following subproblems 
-sequentially at iteration $l+1$ given $l$, 
-\begin{equation}
-  \begin{split}
-    \theta^{l+1} &:= \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
-    \frac{\rho}{2} \norm{D^{(k)} \theta - \bfz^l + \bfu^l}_2^2, \\
-    \bfz^{l+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
-    \fr{2} \norm{D^{(k)} \theta^{l+1} - \bfz + \bfu^l}_2^2, \\
-    \bfu^{l+1} &\leftarrow \bfu^l + D^{(k)} \theta^{l+1} - \bfz^{l+1}.
-  \end{split}
-\end{equation}
-
-For notational simplicity, we hide the iterate number $l$ and let $\bfc := \bfz - \bfu$, 
-and the $\theta$ step can then both be rewritten as 
+%The scaled augmented Lagrangian for the Poisson trend filtering is identical 
+%to the one of Gaussian trend filtering if we hide the Newton's iterate number 
+%in the Poisson trend filtering by denoting $\bfy:=\bfy^j, W:=W^j$. 
+%For both trend filtering problems, ADMM solves the following subproblems 
+%sequentially at iteration $l+1$ given $l$, 
+%\begin{equation}
+%  \begin{split}
+%    \theta^{l+1} &:= \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
+%    \frac{\rho}{2} \norm{D^{(k)} \theta - \bfz^l + \bfu^l}_2^2, \\
+%    \bfz^{l+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
+%    \fr{2} \norm{D^{(k)} \theta^{l+1} - \bfz + \bfu^l}_2^2, \\
+%    \bfu^{l+1} &\leftarrow \bfu^l + D^{(k)} \theta^{l+1} - \bfz^{l+1}.
+%  \end{split}
+%\end{equation}
+For notational simplicity, we hide the iterate number $l$ and let $\bfc := \bfz - \bfu$. 
+Applying ADMM, the $\theta$-step can be written as 
 \begin{equation}
   \hat{\theta} := \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
-\frac{\rho}{2} \norm{D^{(k)} \theta - c}_2^2.
+\frac{\rho}{2} \norm{D^{(k)} \theta - \bfc}_2^2, 
 \end{equation}
-The standard solution to solve the $\theta$ step is to solve its closed-form solution 
-directly using matrix inversion: 
+which is equivalent to the linear system: 
 \begin{equation}
-	\hat{\theta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} c}.
+	\lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}} \hat{\theta} = W \bfy + \rho \lr{D^{(k)}}^{\top} \bfc.
 \end{equation}
 % Numerical instability of matrix inversion in $\theta$ step: 
-However, for large-scale data, the matrix inversion solves the inverse of a 
-large banded matrix, which is numerically unstable. 
-% add empirical examples here
-
-\subsubsection*{The equivalent state-space model} 
+%However, for large-scale data, the matrix inversion solves the inverse of a large banded matrix, which is numerically unstable. 
 
 
-%\subsubsection*{The Kalman filter and smoothing recursions}
-% defer to Appendix B.
-
-
-\subsection{Discrete-time Bohlmann-Whittaker filtering}
-
-Linear state-space model with scaled predicted states without mean adjustment can be directly applied to solve the discrete-time (weighted) Bohlmann-Whittaker (BW) filtering defined as
-\begin{equation}
-    \begin{split}
-        \hat{\theta}_{\mathrm{BW}} = \Argmin{\theta\in\bbR^n} \norm{y-\theta}_2^2 + \lambda \norm{\bbD^{(k+1)}_n \theta}_2^2, 
-    \end{split}
-\end{equation}
-where $\bbD^{(k+1)}_n\in \bbR^{(n-k-1)\times n}$ is the $(k+1)$st order divided difference matrix following \cite{tibshirani2022divided}. It differs from the trend filtering problem by the penalty term. Instead of $\ell_1$ norm, it uses the $\ell_2$ norm. 
-
-It can be directly solved by the state-space model: 
-\begin{equation} 
-  \begin{split}
-    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
-    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{w,t},\quad 
-    \varepsilon_{w,t} \sim N(0, \sigma_{\varepsilon, w_t}^2),
-  \end{split}
-\end{equation}
-which is same as \eqref{eq:scaled-state-space} except the mean adjustment is not necessary. 
+\subsection{Trend filtering on binary trees} %4.2
 
 
 
 
-\subsection{Discrete-time natural trend filtering}
+\subsection{Discrete-time natural trend filtering} %4.3
 
 The discrete-time natural trend filtering differs from the original trend filtering problem by the boundary constraints. It eliminates the edge problem in the original trend filtering estimator, where the edges can yield unrealistically extreme curvature, by penalizing the ends of estimators with a lower-degree curvature. The natural trend filtering estimator is defined following \cite{tibshirani2022divided} as
 \begin{equation}
@@ -359,11 +308,13 @@ The discrete-time natural trend filtering differs from the original trend filter
 \end{equation}
 for odd $k = 2m-1 \geq 1$ and $\bbP^m_1, \bbP_2^m \in\bbR^{m\times m}$ are projection matrices to the curve boundaries (the first and last $m$ coordinates) from their neighborhoods (the second $m$ and second-to-last $m$ points).
 
-\subsubsection*{The equivalent state-space model} 
+% An equivalent way to write the problem is
+% integrate the restrictions to D mat with bands from lower order to fill the first and last few rows (k rows in total)
 
 
 
-\subsection{Additive models with trend filtering}
+
+\subsection{Additive models with trend filtering} %4.4
 
 Given signals $y\in\bbR^n$ and covariates $X = (X_1,\cdots,X_n)\in\bbR^n$
 The additive trend filtering model \citep{sadhanala2017additive} solves the following problem: 
@@ -387,42 +338,62 @@ where the $\theta$ step is a linear system that can also be solved by the propos
 
 
 
-\subsection{Trend filtering on trees}
+\subsection{Discrete-time Bohlmann-Whittaker filtering} %4.5
 
-For an undirected graph $G=(V, E)$ with vertices $V=\{1,\cdots,n\}$ and undirected edges $E=\{e_1,\cdots, e_m\}$, and observations on nodes $\bfy=(y_1,\cdots,y_n)^\top \in\bbR^n$, 
-\cite{wang2016trend} proposed the trend filtering on general graphs defined as
+Linear state-space model with scaled predicted states without mean adjustment can be directly applied to solve the discrete-time (weighted) Bohlmann-Whittaker (BW) filtering defined as
 \begin{equation}
-  \hat{\theta}_{\mathrm{GTF}} = \Argmin{\theta\in\bbR^n} \fr{2}\norm{\bfy - \theta}_2^2 + \lambda \norm{\Delta^{(k+1)}\theta}_1, 
+    \begin{split}
+        \hat{\theta}_{\mathrm{BW}} = \Argmin{\theta\in\bbR^n} \norm{y-\theta}_2^2 + \lambda \norm{\bbD^{(k+1)}_n \theta}_2^2, 
+    \end{split}
 \end{equation}
-where $\Delta^{(k+1)}$ is the $(k+1)$st graphical operator defined recursively as
-\begin{equation}
+where $\bbD^{(k+1)}_n\in \bbR^{(n-k-1)\times n}$ is the $(k+1)$st order divided difference matrix following \cite{tibshirani2022divided}. It differs from the trend filtering problem by the penalty term. Instead of $\ell_1$ norm, it uses the $\ell_2$ norm. 
+
+It can be directly solved by the state-space model: 
+\begin{equation} 
   \begin{split}
-    \Delta^{(k+1)} = \begin{cases}
-      (\Delta^{(1)})^{\top} \Delta^{(k)} & \text{ for odd } k, \\
-      \Delta^{(1)}\Delta{(k)} & \text{ for even } k.
-    \end{cases}
+    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
+    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{w,t},\quad 
+    \varepsilon_{w,t} \sim N(0, \sigma_{\varepsilon, w_t}^2),
   \end{split}
 \end{equation}
-The first order graphical difference operator yields the penalty $\norm{\Delta^{(1)} \theta}_1 = \sum_{(i,j)\in E}|\theta_i - \theta_j|$. 
-The $\theta$-step in the fast ADMM algorithm proposed by \cite{wang2016trend} solves 
-\begin{equation}
-  \begin{split}
-    \hat{\theta} = \Argmin{\theta\in\bbR^n} \norm{\bfy-\theta}_2^2 + \rho \norm{L^q\theta + \bfc}_2^2, 
-  \end{split}
-\end{equation}
-where $L = D^{\top} D$ is the graph Laplacian matrix and $L^q$ has order $q=k/2$ for even $k=2,4,\cdots$ and $q=(k+1)/2$ for odd $k=1,3,\cdots$. 
-
-We can rewrite the graph trend filter problem as state space models, but the state vector will be of length $n$. 
-We define a tree in a similar way that the corresponding state vector is of a constant dimension that's relatively small compared to signal length. 
+which is same as \eqref{eq:scaled-state-space} except the mean adjustment is not necessary. 
 
 
 
+
+
+
+% TBA 
+%\subsection{Trend filtering on general trees or acyclic graphs}
+%
+%For an undirected tree $G=(V, E)$ with nodes $V=\{v_1,\cdots,v_n\}$ and undirected edges $E=\{e_1,\cdots, e_m\}$, and observations %on nodes $\bfy=(y_1,\cdots,y_n)^\top \in\bbR^n$, we can retrieve each path from root to a child using depth-first search (DFS) %traversal algorithm. 
+
+%The difference for general trees from acyclic graphs is that a general tree has a hierarchical structure and a single root. 
+
+%\cite{wang2016trend} proposed the trend filtering on general graphs defined as
+%\begin{equation}
+%  \hat{\theta}_{\mathrm{GTF}} = \Argmin{\theta\in\bbR^n} \fr{2}\norm{\bfy - \theta}_2^2 + \lambda \norm{\Delta^{(k+1)}\theta}_1, 
+%\end{equation}
+%where $\Delta^{(k+1)}$ is the $(k+1)$st graphical operator defined recursively as
+%\begin{equation}
+%  \begin{split}
+%    \Delta^{(k+1)} = \begin{cases}
+%      (\Delta^{(1)})^{\top} \Delta^{(k)} & \text{ for odd } k, \\
+%      \Delta^{(1)}\Delta{(k)} & \text{ for even } k.
+%    \end{cases}
+%  \end{split}
+%\end{equation}
+%The first order graphical difference operator yields the penalty $\norm{\Delta^{(1)} \theta}_1 = \sum_{(i,j)\in E}|\theta_i - \theta_j|$. 
+%The $\theta$-step in the fast ADMM algorithm proposed by \cite{wang2016trend} solves 
+%\begin{equation}
+%  \begin{split}
+%    \hat{\theta} = \Argmin{\theta\in\bbR^n} \norm{\bfy-\theta}_2^2 + \rho \norm{L^q\theta + \bfc}_2^2, 
+%  \end{split}
+%\end{equation}
+%where $L = D^{\top} D$ is the graph Laplacian matrix and $L^q$ has order $q=k/2$ for even $k=2,4,\cdots$ and $q=(k+1)/2$ for odd $k=1,3,\cdots$. 
+%We can rewrite the graph trend filter problem as state-space models, but the state vector will be of length $n$. 
+%We define a tree in a similar way that the corresponding state vector is of a constant dimension that's relatively small compared to signal length. 
 
 
 % dp \cite{kolmogorov2016total} for k=0 on trees
-\subsection{Trend filtering with exponential-family loss on lattices}
-
-
-
-
 

@@ -1,5 +1,37 @@
-\section{Details of algorithms}
+\section{Details of the algorithms}
+\label{sec:algo}
 
-Here we list the pseudo code of the proposed Kalman filter algorithms. 
+Here is the initialization function for the algorithm in \ref{alg:algo1}. 
 
+\begin{algorithm}
+    $\bfz = (1, 0 \cdots, 0)^\top; \hat{\lambda}_n = 0; \sigma_{\varepsilon}^2 = 1; \sigma_{\eta}^2 = 1 / \rho$ \;
+
+    \For{$t\leftarrow i$ \KwTo $n$}{
+        $\sigma_{\varepsilon,w_t}^2 = \sigma_{\varepsilon}^2/w_t$ \;
+    }
+
+    \For{$t\leftarrow k+1$ \KwTo $n$}{
+        
+        $s_t = D^{(x,k)}[t-k, t]$ \;        
+        $\bfc_{s,i} = (c_{t-k} / s_t, 0,\cdots, 0)^\top$ \;
+        $Q_{s,t} = \diag(\sigma_{\eta}^2 / s_t^2, 0, \cdots, 0)$ \;
+        $T_{s,t} = \boldsymbol{0}_{k\times k}$ \;
+        \For{$i\leftarrow 1$ \KwTo $k$}{
+            $T_{s,t}(1,i) = - D^{(x,k)}[t-k, t-i] / s_t$ \;
+        }        
+        \For{$i\leftarrow 2$ \KwTo $k$}{
+            $T_{s,t}(i,i-1) = 1$ \;
+        }
+    }
+
+    \caption{$\mathrm{initialize}(k,\rho,D^{(x,k)},\bfy,\bfw,\bfc)$}\label{alg:algo1-0}
+  \end{algorithm}\DecMargin{1em}
+  
+  
+  
+
+
+
+
+%Below we list the pseudo code of the proposed Kalman filter algorithms. 
 

@@ -1,9 +1,9 @@
 \section{Background}
 
-%We now review the methodologies that motivate our proposed algorithm.
-% discuss the relationship between state-space models and trend filtering problem? 
-
-
+% a bit lit review on why trend filtering:
+% discrete splines which is computationally efficient to solve
+% converge in minimax rate, cite all relevant papers 
+% figure to show motivation
 
 \subsection{Trend filtering reviewed}
 
@@ -21,8 +21,11 @@ $D^{(k+1)}$ is the divided difference matrix of order $k+1$, defined recursively
 $D^{(k+1)} := D^{(1)} D^{(k)}$, where $D^{(1)}$ is a banded matrix with band $(-1,1)$. 
 For the lowest order $k=0$, $D^{(1)}$ is of dimension $(n-1)\times n$. 
 For higher orders $k>0$, the left multiplier of $D^{(k)}$ has order $(n-k-1)\times (n-k)$.
-% define D^(1), D^k and show in math
+% define D^(1), D^k in math
 
+
+For evenly spaced signals, $D^{(k)}$ has same nonzero band per row. If the signals are not equally spaced, we will use the divided difference matrix $\tilde{D}^{(x,k)} := X^k D^{(x,k-1)}$. 
+% define $D^{(x,k)}$ and $\tilde{D}^{(x,k)}$ 
 
 
 We use ADMM proposed by \cite{boyd2011distributed} to solve the trend filtering objective in \eqref{eq:tf}.
@@ -36,67 +39,72 @@ with extra squared norms which are $0$ when the constraint (definition of $z$) h
 \end{equation}
 where $\rho$, $\bfu$ are the scaled dual parameter and dual variable. 
 
-ADMM solves the following subproblems sequentially at iterate $t+1$ given $t$, 
+ADMM solves the following subproblems sequentially at iterate $i+1$ given $i$, 
 \begin{equation}
   \begin{split}
-    \bftheta^{t+1} &:= \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
-    \frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfz^t + \bfu^t}_2^2, \\
-    \bfz^{t+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
-    \fr{2} \norm{D^{(k)} \bftheta^{t+1} - \bfz + \bfu^t}_2^2, \\
-    \bfu^{t+1} &\leftarrow \bfu^t + D^{(k)} \bftheta^{t+1} - \bfz^{t+1}.
+    \bftheta^{i+1} &:= \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
+    \frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfz^i + \bfu^i}_2^2, \\
+    \bfz^{i+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
+    \fr{2} \norm{D^{(k)} \bftheta^{i+1} - \bfz + \bfu^i}_2^2, \\
+    \bfu^{i+1} &\leftarrow \bfu^i + D^{(k)} \bftheta^{i+1} - \bfz^{i+1}.
   \end{split}
 \end{equation}
+This set of subproblems are solved iteratively until the convergence conditions are satisfied. 
 
-\subsection{The linear system in trend filtering}
 
-For notational simplicity, if we hide the iterate number $t$ and let $\bfc := \bfz - \bfu$, 
+\subsubsection{The linear system in trend filtering}
+
+For notational simplicity, if we hide the iterate number $i$ and let $\bfc := \bfz - \bfu$, 
 the $\bftheta$ step can be rewritten as 
 \begin{equation} \label{eq:theta-obj}
   \hat{\bftheta} := \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
-\frac{\rho}{2} \norm{D^{(k)} \bftheta - c}_2^2.
+\frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfc}_2^2.
 \end{equation}
 The $\theta$ step has a closed-form solution: 
 \begin{equation}
-	\hat{\bftheta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} c},
+	\hat{\bftheta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} \bfc},
 \end{equation}
 which is a linear system.
 We could solve the linear system using matrix inverse and multiplication directly, but for large-scale data this method solves the generalized inverse of a large banded matrix, which is numerically unstable. 
+
 % add limitation of matrix inverse
-% add empirical examples here? 
-
-
-% based on definition of D mat, show clearly the relationship between \theta_t+1 and \theta_t
-
-% we focus on $k\geq 2$, since ....
 
 An alternative way to solve the matrix inverse is to use sparse QR decomposition, which utilizes the sparse structure of the gram matrix of the divided different matrix.
+
+% expand to explain the obstacle here, may use graphs to illustrate
+
+
+\subsubsection{A motivating example}
 
 
 
 \subsection{Linear Gaussian state-space models}
 
-
-We consider the univariate case where observation at time $t$ is a scalar and the time series is of length $n$, i.e., $y\in\bbR^n$.
-The linear Gaussian state-space problem can be defined as 
+% define the most general form
+%We consider the univariate case where observation at time $t$ is a scalar and the time series is of length $n$, i.e., $y\in\bbR^n$.
+The linear Gaussian state-space problem for observations can be defined as, for $t=1,\cdots,n$, 
 \begin{equation} \label{eq:linear-state-space}
   \begin{split}
-    y_t = Z_t x_t + \varepsilon_t, \quad \boldsymbol{\varepsilon}_{t} \sim N(\boldsymbol{0}, H_t), \\
-    x_{t+1} = T_t x_t + R_t \eta_t, \quad \boldsymbol{\eta}_{t} \sim N(\boldsymbol{0}, Q_t)
+    \text{observation equation: }& y_t = Z_t x_t + \varepsilon_t, \quad \varepsilon_{t} \sim N(\boldsymbol{0}, H_t), \\
+    \text{state equation: }& x_{t+1} = T_t x_t + R_t \eta_t, \quad \eta_{t} \sim N(\boldsymbol{0}, Q_t)
   \end{split}
 \end{equation}
-where .
-When $n=1$, $x_{n+1} = T_n x_n + R_n \eta_n$ provides one further step forecasting. 
-We call the first equation in \eqref{eq:linear-state-space} as the \textit{observation equation} and the second one as \textit{state equation}.
+where the observation is $y_t\in\bbR^p$ and the state vector is $x_t\in\bbR^m$, $\varepsilon_{t,i}$ and $\eta_{t,j}$ are mutually and serially independent for $t=1,\cdots,n, i=1,\cdots,p, j=1,\cdots,m$.
+When $t=n$, $x_{n+1} = T_n x_n + R_n \eta_n$ provides an one-step forecasting. 
+%We call the first equation in \eqref{eq:linear-state-space} as the \textit{observation equation} and the second one as \textit{state equation}.
 
 
+% cite papers on the KF algo and smoothers
 
 %\subsection{The Kalman filter method for state-space model reviewed}
 % It's solved by kalman filter algorithm in linear time.
 
-\subsubsection{State-space models for smoothing splines}
+
+
+\subsection{Connect state-space models to smoothing splines}
 % review the relationship between state-space models and smoothing splines 
 
-\subsection{A motivating example}
+% clarify the existing domains and the undone part to clarify the contributions 
 
 
 \subsection{Overview of contributions}
