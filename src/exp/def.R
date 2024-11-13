@@ -1,10 +1,12 @@
+# load functions
 source(here::here("src/load_functions.R"))
 data_generator_path <- here::here("src/exp/generate_data.R")
 solver_path <- here::here("src/exp/design_algos.R")
-
 source(data_generator_path)
 source(solver_path)
 
+
+# example ---- 
 set.seed(1101)
 dat <- data_generator(len = 1000L, k = 2L, 
                       equal_design = TRUE, noise_scale = 0.2, 

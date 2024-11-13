@@ -7,21 +7,22 @@ source(solver_path)
 
 # make and load the experimental registry ----
 exp_dir <- here::here("src/exp/")
-pilot_exp_dir <- paste(exp_dir, "pilot-exp", sep="")
+pilot_exp_dir <- paste(exp_dir, "pilot-exp_1110", sep="")
+exp_id <- 1110
 
-makeExperimentRegistry(
-  file.dir = pilot_exp_dir, seed = 1145,
-  packages = c("trendfilter", "data.table", "dplyr", "tidyr", "testthat", "batchtools", "microbenchmark"),
-  source = c(data_generator_path, solver_path)
-)
-pilot_1145 <- loadRegistry(pilot_exp_dir, writeable = T)
+#makeExperimentRegistry(
+#  file.dir = pilot_exp_dir, seed = 1116,
+#  packages = c("trendfilter", "data.table", "dplyr", "tidyr", "testthat", "batchtools", "microbenchmark"),
+#  source = c(data_generator_path, solver_path)
+#)
+pilot_1110 <- loadRegistry(pilot_exp_dir, writeable = T)
 # set the number of cores
-pilot_1145$cluster.functions <- makeClusterFunctionsMulticore(ncpus = 8)
+pilot_1110$cluster.functions <- makeClusterFunctionsMulticore(ncpus = 8)
 
 # create experiments ----
 addProblem(name = "prob_design_pilot", fun = data_generator, cache = TRUE)
 addAlgorithm(name = "algo_design", fun = problem_solver)
-addExperiments(prob_list, algo_list, repls = 3, combine = 'crossprod')
+addExperiments(prob_list, algo_list, repls = 5, combine = 'crossprod')
 
 ## summarize all experiments ----
 summarizeExperiments(by = c("len", "k", "linear_solver"))
@@ -34,8 +35,8 @@ source(here::here("src/exp/tests.R"))
 getStatus()
 
 short_signals <- findExperiments(prob.pars = (len <= 1e3L))$job.id 
-submitJobs(ids = short_signals)
 long_signals <- findExperiments(prob.pars = (len > 1e3L))$job.id 
+submitJobs(ids = short_signals)
 submitJobs(ids = long_signals)
 
 ## checkout submitted jobs ----
@@ -46,13 +47,21 @@ getStatus()
 #getErrorMessages()
 
 ## save reduced results ----
-source(paste(exp_dir, "results.R", sep="")) 
-file_path = paste(exp_dir, "processed_res_1145.RDS", sep="")
+source(paste(exp_dir, "process_results.R", sep=""))
 
-res <- process_results(file_path)
+res_file_path <- paste(exp_dir, "processed_results", exp_id, ".RDS", sep="")
+
+# process results and save reduced results to the `res_file_path`
+res <- process_results(res_file_path)
 head(res)
 dim(res)
+#res_file_path <- paste(exp_dir, "processed_results", exp_id, ".RDS", sep="")
+#res <- readRDS(res_file_path)
 
+## visualize results ----
+visualize_runtime(res, TRUE)
+visualize_mse(res, TRUE)
+visualize_mae(res, TRUE)
 
 # cluster code -----------------------------------------------------------
 remotes::install_github("glmgen/trendfilter", ref="ol/kf-linear", auth_token="my_token")

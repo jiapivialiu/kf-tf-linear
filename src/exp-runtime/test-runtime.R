@@ -4,4 +4,4 @@ id2 <- findExperiments(prob.pars = (len == 1e3L, nlambda == 10L),
                        algo.pars = (method == "kf"))
 
 
-testJob(id = id18$job.id)
+testJob(id = id1$job.id)

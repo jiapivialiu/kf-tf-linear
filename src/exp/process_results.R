@@ -1,5 +1,6 @@
 # results.R
 library(ggplot2)
+library(RColorBrewer)
 
 process_results <- function(save_to_here = here::here("results.RDS")) {
   # Join job parameters and results

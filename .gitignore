@@ -4,3 +4,7 @@
 .Ruserdata
 .DS_Store
 .wordcount_selection.tex
+.synctex.gz
+doc/._wordcount_selection.tex
+.Rproj
+src/exp/._wordcount_selection.tex
