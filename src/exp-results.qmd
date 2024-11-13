@@ -1,0 +1,107 @@
+---
+title: "Experimental Results Analysis"
+format: pdf
+editor: visual
+---
+
+```{r setup, include=FALSE}
+library(dplyr)
+library(knitr)
+library(ggplot2)
+exp_dir <- here::here("src/exp/")
+source(paste(exp_dir, "process_results.R", sep=""))
+source(paste(exp_dir, "process_res_manual.R", sep=""))
+```
+
+Two piles of experiments are run, one of which is in `batchtools` and the other is manually done. The reason for having both of them is `batchtools` cannot guarantee same random samples for two solvers. Evidence can be found in the end of the report where the `rho` (or `lambda)` values are displayed.
+
+Signals have 10 different lengths equally spaced between 100 and 10000 in a log scale. Results of different degrees `k` are displayed in separate panels. Results displayed use lambda = 1e-3\*max lambda. Other options are using 1e-4 or 1e-5 of max lambda or using all lambda scales.
+
+Results of each setting are measured on 10 random samples. y and x axes are all in the log scale.
+
+### Summary of findings
+
+KF runs slightly faster than QR on average, while QR has more accurate estimates than KF.
+
+## Load experimental results
+
+Running times are in microseconds `us` (seconds \* 1e-6).
+
+```{r res-batchtools}
+exp_id <- "1112"
+res_path <- paste(here::here(), "/src/exp/processed_results", exp_id, ".RDS", sep="")
+res <- readRDS(res_path)
+head(res)
+```
+
+```{r res-manual}
+exp_dir <- here::here("src/exp/")
+res_manual <- readRDS(paste(exp_dir, "reduced_res_manual_exp.RDS", sep=""))
+head(res_manual)
+```
+
+## Running time Analysis
+
+```{r runtime-batchtools}
+#visualize_runtime(res, TRUE, "all")
+#visualize_runtime(res, TRUE, "small")
+#visualize_runtime(res, TRUE, "middle")
+visualize_runtime(res, TRUE, "large")
+```
+
+```{r runtime-manual}
+#visualize_runtime_manual(res_manual, TRUE, "all")
+#visualize_runtime_manual(res_manual, TRUE, "small")
+#visualize_runtime_manual(res_manual, TRUE, "middle")
+visualize_runtime_manual(res_manual, TRUE, "large")
+```
+
+## MSE
+
+```{r mse-batchtools}
+#visualize_mse(res, TRUE, "all")
+#visualize_mse(res, TRUE, "small")
+#visualize_mse(res, TRUE, "middle")
+visualize_mse(res, TRUE, "large")
+```
+
+```{r mse-manual}
+#visualize_mse_manual(res_manual, TRUE, "all")
+#visualize_mse_manual(res_manual, TRUE, "small")
+#visualize_mse_manual(res_manual, TRUE, "middle")
+visualize_mse_manual(res_manual, TRUE, "large")
+```
+
+## MAE
+
+```{r mae-batchtools}
+#visualize_mse(res, TRUE, "all")
+#visualize_mae(res, TRUE, "small")
+#visualize_mae(res, TRUE, "middle")
+visualize_mae(res, TRUE, "large")
+```
+
+```{r mae-manual}
+#visualize_mae_manual(res_manual, TRUE, "all")
+#visualize_mae_manual(res_manual, TRUE, "small")
+#visualize_mae_manual(res_manual, TRUE, "middle")
+visualize_mae_manual(res_manual, TRUE, "large")
+```
+
+## Rho values
+
+```{r rho-batchtools}
+# rhos are different from KF and QR => not same data used for two solvers
+#visualize_rho(res, TRUE, "all")
+#visualize_rho(res, TRUE, "small")
+#visualize_rho(res, TRUE, "middle")
+visualize_rho(res, TRUE, "large")
+```
+
+```{r rho-manual}
+# expect same rho for KF and QR
+#visualize_rho_manual(res_manual, TRUE, "all")
+#visualize_rho_manual(res_manual, TRUE, "small")
+#visualize_rho_manual(res_manual, TRUE, "middle")
+visualize_rho_manual(res_manual, TRUE, "large")
+```

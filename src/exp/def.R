@@ -5,14 +5,9 @@ solver_path <- here::here("src/exp/design_algos.R")
 source(data_generator_path)
 source(solver_path)
 
-
 # example ---- 
 set.seed(1101)
-dat <- data_generator(len = 1000L, k = 2L, 
-                      equal_design = TRUE, noise_scale = 0.2, 
-                      even_weights = TRUE, 
-                      zero_adj_mean = TRUE, 
-                      signal_shape = "sine")
+dat <- data_generator(len = 1000L, k = 2L)
 problem_solver(instance = dat, linear_solver = "qr")
 problem_solver(instance = dat, linear_solver = "kf")
 

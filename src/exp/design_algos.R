@@ -53,8 +53,6 @@ problem_solver <- function(data, instance, linear_solver, ...) {
   lst[["runtime"]] <- mean_runtime
   lst[["MSE"]] <- mse
   lst[["MAE"]] <- mae
-  # lst[["theta"]] <- theta
-  # lst[["A"]] <- A
-  # lst[["b"]] <- b
+  lst[["rho"]] <- rho
   return(lst)
 }

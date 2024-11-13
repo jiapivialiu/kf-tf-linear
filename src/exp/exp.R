@@ -7,25 +7,25 @@ source(solver_path)
 
 # make and load the experimental registry ----
 exp_dir <- here::here("src/exp/")
-pilot_exp_dir <- paste(exp_dir, "pilot-exp_1110", sep="")
-exp_id <- 1110
+exp_id <- "1112"
+pilot_exp_dir <- paste(exp_dir, "pilot-exp", exp_id, sep="")
 
 #makeExperimentRegistry(
-#  file.dir = pilot_exp_dir, seed = 1116,
+#  file.dir = pilot_exp_dir, seed = 822,
 #  packages = c("trendfilter", "data.table", "dplyr", "tidyr", "testthat", "batchtools", "microbenchmark"),
 #  source = c(data_generator_path, solver_path)
 #)
-pilot_1110 <- loadRegistry(pilot_exp_dir, writeable = T)
+pilot_exp <- loadRegistry(pilot_exp_dir, writeable = T)
 # set the number of cores
-pilot_1110$cluster.functions <- makeClusterFunctionsMulticore(ncpus = 8)
+pilot_exp$cluster.functions <- makeClusterFunctionsMulticore(ncpus = 8)
 
 # create experiments ----
 addProblem(name = "prob_design_pilot", fun = data_generator, cache = TRUE)
 addAlgorithm(name = "algo_design", fun = problem_solver)
-addExperiments(prob_list, algo_list, repls = 5, combine = 'crossprod')
+addExperiments(prob_list, algo_list, repls = 10, combine = 'crossprod')
 
 ## summarize all experiments ----
-summarizeExperiments(by = c("len", "k", "linear_solver"))
+summarizeExperiments(by = c("len", "k", "linear_solver", "lambda_max_scale"))
 summarizeExperiments()
 
 ## run tests ----
@@ -59,9 +59,9 @@ dim(res)
 #res <- readRDS(res_file_path)
 
 ## visualize results ----
-visualize_runtime(res, TRUE)
-visualize_mse(res, TRUE)
-visualize_mae(res, TRUE)
+visualize_runtime(res, TRUE, "small")
+visualize_mse(res, TRUE, "large")
+visualize_mae(res, TRUE, "large")
 
 # cluster code -----------------------------------------------------------
 remotes::install_github("glmgen/trendfilter", ref="ol/kf-linear", auth_token="my_token")
