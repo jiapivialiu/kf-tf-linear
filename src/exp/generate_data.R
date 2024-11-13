@@ -2,19 +2,14 @@
 prob_list <- list(
   prob_design_pilot = data.table::CJ(
     len = floor(exp(seq(log(1e2L), log(1e4L), length = 10))), 
-    k = 2:4,
-    equal_design = TRUE, 
-    even_weights = TRUE,
-    zero_adj_mean = TRUE, 
-    signal_shape = "sine", 
-    noise_scale = 0.2
+    k = 2:4
   )
 )
 
 ## generate data -----------------------
 data_generator <- function(
     data = NULL, job, len = 10L, k = 4L, equal_design = TRUE, even_weights = TRUE, 
-    zero_adj_mean = TRUE, signal_shape = "v_shape", noise_scale = 0.0, 
+    zero_adj_mean = TRUE, signal_shape = "sine", noise_scale = 0.2, 
     lambda_max_scale = 0.01, ...) {
   if (!is.integer(len)) {
     len <- floor(len)
