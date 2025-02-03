@@ -2,4 +2,69 @@
 
 Nonparametric regression is a type of regression analysis that makes minimal assumptions about the underlying form of the relationship between variables, unlike parametric models which assume a specific functional form (e.g., linear). In nonparametric regression, the data itself drives the shape of the relationship, allowing for flexibility in capturing complex patterns. Common nonparametric techniques include kernel smoothing, splines, and local polynomial regression, where the focus is on estimating the function at various points based on local data rather than fitting a global equation. This approach is particularly useful when the true relationship between variables is unknown or expected to be highly nonlinear.
 
+<<<<<<< HEAD
 This manuscript focuses on a type of nonparametric models that involved linear system in computation. 
+=======
+This manuscript focuses on a type of nonparametric models that involves solving sparse linear systems in the process of computation. A straightforward example is the first-order Bohlmann-Whittaker (BW) filter, $\min_{\theta} \sum_{i=1}^n \lr{y_i-\theta_i}^2 + \lambda \sum_{i=1}^{n-1}\lr{\theta_i - \theta_{i+1}}^2$, minimizing a sum of two squared norms, which can be written as a sparse linear system, 
+$\lr{I + \lambda \lr{D^{(1)}}^{\top} D^{(1)}}\theta= y$, 
+where $D^{(1)}$ is a banded matrix with nonzero band $(-1,1)$. 
+
+\subsection{A motivating example}
+Many convex problems assume the underlying parameters to follow a natural structure, such as lines, lattices or trees, corresponding to examples such as prices of an asset over time, images, or phylogenetic trees that show evolutionary relationships among species respectively.
+These problems can be solved in a decomposed way with a sparse linear system as a subproblem. 
+To solve a complex convex problem where there is no closed-form solution, alternating direction method of multipliers (ADMM) is a commonly used algorithm to find an approximate solution to a certain accuracy. Specifically, ADMM decomposes the complex objective into simpler subproblems and solves them (sequentially or in parallel) through iteration until the convergence criteria of the objective are satisfied. 
+Here is a motivating example of the second-order trend filtering defined in \eqref{eq:vtf}. 
+\begin{equation}\label{eq:vtf}
+    \begin{split}
+        \hat{\theta} = \Argmin{\theta} \fr{2} \norm{y-\theta}_2^2 + \lambda \norm{D^{(2)}\theta}_1, 
+    \end{split}
+\end{equation}
+where $D^{(2)}$ is a sparse, banded matrix with non-zero band $(1,-2,1)$. 
+Let the auxiliary variable be $z:=D^{(2)}\theta \in\bbR^{n-2}$ and dual variable be $u\in\bbR^{n-2}$. 
+The primal ADMM subproblem at iterate $t+1$ given $t$ is 
+\begin{equation}
+    \theta^{t+1} = \Argmin{\theta} \fr{2} \norm{y-\theta}_2^2 + \rho \norm{D^{(2)}\theta - z^t + u^t}_2^2. 
+\end{equation}
+Letting the dual parameter $\rho=\lambda$, it forms the sparse linear system 
+\begin{equation}
+    \lr{I_n + \rho \lr{D^{(2)}}^{\top} D^{(2)}} \theta^{t+1} = \bfy + \rho \lr{D^{(2)}}^{\top} (z-u).
+\end{equation}
+
+% existing efficient solvers and their limitations
+There are various efficient ways, which avoid matrix inverse, in solving a sparse linear system, e.g., QR decomposition. 
+These general solvers are applicable to any sparse matrices in the linear system, i.e., they do not take the advantage of the banded structure in the divided difference matrices. 
+
+For example, sparse QR decomposition becomes numerically unstable for high-order trend filtering primarily due to the ill-conditioning of the underlying system matrices. In trend filtering, the design matrix encodes higher-order discrete derivative constraints, which become increasingly ill-conditioned as the order of the polynomial trend increases. This ill-conditioning arises from the growing sensitivity of higher-order differences to small perturbations in the data, leading to significant numerical errors in the computed solutions.
+
+% propose KF solver, add a motivating figure of KF solver
+In this manuscript, we propose a Kalman filter-based solution for the sparse linear system based on discrete derivative matrices. 
+The algorithm is able to accommodate the small numeric changes in a more accurate way.
+
+(Motivating figure to be added.)
+
+\subsection{General scenario}
+The linear system can be directly solved by matrix inverse, while there exist many general algorithms, e.g., QR decomposition or conjugate descent method, the computation cost gets more expensive for larger or denser matrices. We propose a Kalman filter-based solution to the sparse linear system that utilizes the natural linear structure of parameters. The KF algorithm shows computational efficiency and numeric stability in the empirical study. 
+
+The KF algorithm can be useful in a more general scenario. Another typical example is $k$-th degree exponential-family trend filtering.
+\begin{equation}
+    \hat{\theta} = \Argmin{\theta} \fr{n} \sum_{i=1}^n -y_i\theta_i+\psi(\theta_i) + \lambda \norm{D^{(k+1)}\theta}_1, 
+\end{equation}
+With closed, proper convex, and continuously differentiable functions on parameters, the exponential-family trend filtering can be solved using the proximal Newton method, where the exponential-family loss can be solved approximately through iterative weighted squared norms. 
+The proposed KF algorithm can be applied on more general data structure that can be decomposed naturally into lines, e.g., trend filtering on lattices, or trees. 
+A small-rank design matrix can be involved into the loss function such as 
+\begin{equation}
+    \hat{\theta} = \Argmin{\theta} \fr{2} \norm{y-X\theta}_2^2 + \lambda \norm{D^{(k+1)}\theta}_1,
+\end{equation}
+where $X\in\bbR^{n\times p}$ has a small number of covariates $p$. 
+
+More generally, the KF algorithm can be applied to solve the sparse, mixed, or isotonic trend filtering problem, or with $\ell_2$ or squared penalty. 
+
+\subsubsection{Exponential-family loss with design matrix}
+
+\subsubsection{$\ell_p$ norm on discrete derivatives with mean adjustment}
+
+
+
+\subsection{Main contributions}
+
+>>>>>>> bc50cd7 (update manuscript a bit)

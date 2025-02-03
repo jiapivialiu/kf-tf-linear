@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #library(remotes)
 #install.packages("data.table", repos = "http://cran.us.r-project.org")
 #install.packages("dplyr", repos = "http://cran.us.r-project.org")
@@ -5,6 +6,16 @@
 #install.packages("testthat", repos = "http://cran.us.r-project.org")
 #install.packages("batchtools", repos = "http://cran.us.r-project.org")
 #install.packages("microbenchmark", repos = "http://cran.us.r-project.org")
+=======
+# library(remotes)
+# install.packages("data.table", repos = "http://cran.us.r-project.org")
+# install.packages("dplyr", repos = "http://cran.us.r-project.org")
+# install.packages("tidyr", repos = "http://cran.us.r-project.org")
+# install.packages("testthat", repos = "http://cran.us.r-project.org")
+# install.packages("batchtools", repos = "http://cran.us.r-project.org")
+# install.packages("microbenchmark", repos = "http://cran.us.r-project.org")
+# remotes::install_github("glmgen/trendfilter", ref = "ol/kf-linear")
+>>>>>>> bc50cd7 (update manuscript a bit)
 
 library(data.table)
 library(dplyr)

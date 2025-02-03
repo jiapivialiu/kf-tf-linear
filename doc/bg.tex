@@ -7,7 +7,11 @@
 
 \subsection{Trend filtering reviewed}
 
+<<<<<<< HEAD
 The $k$-th degree trend filtering estimator for evenly-spaced, weighted univariate signals defines as:
+=======
+The $k$-th degree trend filtering estimator for evenly-spaced, weighted univariate signals is defined as:
+>>>>>>> bc50cd7 (update manuscript a bit)
 \begin{equation}
   \label{eq:tf}
   \widehat{\bftheta} = \Argmin{\bftheta\in\bbR^n} \fr{2} \norm{\bftheta - \bfy}_{W}^2  + \lambda 
@@ -35,7 +39,11 @@ with extra squared norms which are $0$ when the constraint (definition of $z$) h
 \begin{equation} \label{eq:lagrangian}
   \mathcal{L}_{\lambda, \rho}(\bftheta, \bfz, \bfu) 
   = \fr{2} \norm{\bftheta - \bfy}_{W}^2 + \lambda \norm{D^{(1)}\bfz}_1 
+<<<<<<< HEAD
   + \frac{\rho}{2} \norm{D^{(k)}\bftheta - \bfz + \bfu}^2 - \frac{\rho}{2} \norm{\bfu}^2, 
+=======
+  + \frac{\rho}{2} \norm{\bfz - D^{(k)}\bftheta + \bfu}^2 - \frac{\rho}{2} \norm{\bfu}^2, 
+>>>>>>> bc50cd7 (update manuscript a bit)
 \end{equation}
 where $\rho$, $\bfu$ are the scaled dual parameter and dual variable. 
 
@@ -43,10 +51,17 @@ ADMM solves the following subproblems sequentially at iterate $i+1$ given $i$,
 \begin{equation}
   \begin{split}
     \bftheta^{i+1} &:= \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
+<<<<<<< HEAD
     \frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfz^i + \bfu^i}_2^2, \\
     \bfz^{i+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
     \fr{2} \norm{D^{(k)} \bftheta^{i+1} - \bfz + \bfu^i}_2^2, \\
     \bfu^{i+1} &\leftarrow \bfu^i + D^{(k)} \bftheta^{i+1} - \bfz^{i+1}.
+=======
+    \frac{\rho}{2} \norm{\bfz^i - D^{(k)} \bftheta + \bfu^i}_2^2, \\
+    \bfz^{i+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
+    \fr{2} \norm{\bfz - D^{(k)} \bftheta^{i+1} + \bfu^i}_2^2, \\
+    \bfu^{i+1} &\leftarrow \bfu^i + \bfz^{i+1} - D^{(k)} \bftheta^{i+1}.
+>>>>>>> bc50cd7 (update manuscript a bit)
   \end{split}
 \end{equation}
 This set of subproblems are solved iteratively until the convergence conditions are satisfied. 
@@ -54,7 +69,11 @@ This set of subproblems are solved iteratively until the convergence conditions 
 
 \subsubsection{The linear system in trend filtering}
 
+<<<<<<< HEAD
 For notational simplicity, if we hide the iterate number $i$ and let $\bfc := \bfz - \bfu$, 
+=======
+For notational simplicity, if we hide the iterate number $i$ and let $\bfc := \bfz + \bfu$, 
+>>>>>>> bc50cd7 (update manuscript a bit)
 the $\bftheta$ step can be rewritten as 
 \begin{equation} \label{eq:theta-obj}
   \hat{\bftheta} := \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
@@ -62,7 +81,11 @@ the $\bftheta$ step can be rewritten as
 \end{equation}
 The $\theta$ step has a closed-form solution: 
 \begin{equation}
+<<<<<<< HEAD
 	\hat{\bftheta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} \bfc},
+=======
+	\hat{\bftheta} \leftarrow \lr{W + n\rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + n\rho \lr{D^{(k)}}^{\top} \bfc},
+>>>>>>> bc50cd7 (update manuscript a bit)
 \end{equation}
 which is a linear system.
 We could solve the linear system using matrix inverse and multiplication directly, but for large-scale data this method solves the generalized inverse of a large banded matrix, which is numerically unstable. 
@@ -74,8 +97,11 @@ An alternative way to solve the matrix inverse is to use sparse QR decomposition
 % expand to explain the obstacle here, may use graphs to illustrate
 
 
+<<<<<<< HEAD
 \subsubsection{A motivating example}
 
+=======
+>>>>>>> bc50cd7 (update manuscript a bit)
 
 
 \subsection{Linear Gaussian state-space models}
@@ -94,6 +120,7 @@ When $t=n$, $x_{n+1} = T_n x_n + R_n \eta_n$ provides an one-step forecasting.
 %We call the first equation in \eqref{eq:linear-state-space} as the \textit{observation equation} and the second one as \textit{state equation}.
 
 
+<<<<<<< HEAD
 % cite papers on the KF algo and smoothers
 
 %\subsection{The Kalman filter method for state-space model reviewed}
@@ -103,6 +130,15 @@ When $t=n$, $x_{n+1} = T_n x_n + R_n \eta_n$ provides an one-step forecasting.
 
 \subsection{Connect state-space models to smoothing splines}
 % review the relationship between state-space models and smoothing splines 
+=======
+% Kalman filter method for state-space model: 
+% It's solved by kalman filter algorithm in linear time.
+
+% connect state-space models to smoothing splines:
+
+The equivalence between the local trend model in \eqref{eq:linear-state-space} and the discrete-time smoothing splines has been known for years \cite{durbin2012time}
+
+>>>>>>> bc50cd7 (update manuscript a bit)
 
 % clarify the existing domains and the undone part to clarify the contributions 
 
