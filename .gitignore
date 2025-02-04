@@ -7,3 +7,6 @@
 .synctex.gz
 .Rproj
 .vscode/
+renv/library
+renv/staging
+.Rprofile
