@@ -1,11 +1,7 @@
 % header.tex
 
 % page layout
-<<<<<<< HEAD
-%\usepackage[left=1in,right=1in,top=1in,footskip=25pt]{geometry} 
-=======
 \usepackage[left=1in,right=1in,top=1in,footskip=25pt]{geometry} 
->>>>>>> bc50cd7 (update manuscript a bit)
 \usepackage{setspace}
 %\doublespacing
 \onehalfspacing
@@ -13,21 +9,10 @@
 
 % define math norms
 \usepackage{amsmath,amsthm,amssymb,amsfonts}
+\numberwithin{equation}{section}
 \usepackage{mathtools}
 %\DeclarePairedDelimiter\norm\lVert\rVert
 
-<<<<<<< HEAD
-%% define a rotated tilted `less & greater than' with certain rotated angles
-\usepackage{stackengine,graphicx,scalerel}
-\newcommand\rotlesssim{\mathrel{\ensurestackMath{\ThisStyle{%
-  \stackengine{-.4\LMex}{\SavedStyle<}{%
-    \rotatebox{-15}{$\SavedStyle\sim$}}{U}{r}{F}{T}{S}}}}}
-\newcommand\rotgtrsim{\mathrel{\ensurestackMath{\ThisStyle{%
-  \stackengine{-.4\LMex}{\SavedStyle>}{%
-    \rotatebox{15}{$\SavedStyle\sim$}}{U}{l}{F}{T}{S}}}}}
-
-=======
->>>>>>> bc50cd7 (update manuscript a bit)
 % notations
 \usepackage{etoolbox}
 \usepackage{datagidx}
@@ -39,23 +24,17 @@
 \usepackage{centernot}
 
 % graphics
-<<<<<<< HEAD
-\DeclareGraphicsExtensions{.pdf,.png,.jpg}
-\graphicspath{ {fig/} }
-%\usepackage{wrapfig}
-%\usepackage{graphics}
-=======
 %\DeclareGraphicsExtensions{.pdf,.png,.jpg}
 %\graphicspath{ {fig/} }
 \usepackage{wrapfig}
 \usepackage{graphics}
->>>>>>> bc50cd7 (update manuscript a bit)
 
 % tables
 \usepackage{multirow}
 %\usepackage{float}
 %\setlength{\footskip}{40pt}
 %\font\myfont=cmr12 at 20pt
+\usepackage{arydshln}
 
 % theory
 \newtheorem{lemma}{Lemma}
@@ -65,49 +44,36 @@
 \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 %\usepackage{algorithm}
 %\usepackage{algpseudocode}
+\usepackage{chngcntr} % For resetting counters
+% Number algorithms within sections: 1.1, 2.1, etc.
+\renewcommand{\thealgocf}{\thesection.\arabic{algocf}}
+\counterwithin{algocf}{section}
+
+% tree nodes
+\usepackage{tikz}
+\usetikzlibrary{trees}
 
 % table of contents
 \usepackage[utf8]{inputenc}
-<<<<<<< HEAD
-%\usepackage{blindtext}
-=======
 \usepackage{blindtext}
->>>>>>> bc50cd7 (update manuscript a bit)
-
 % others: appendix, color and more
-\usepackage[usenames,dvipsnames]{xcolor}
-%\usepackage{appendix}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{appendix} 
 \usepackage{titlesec}
 %\usepackage{fancyhdr}
 %\pagestyle{fancy}
 %\setlength{\headheight}{14.5pt}
 \usepackage{caption}
-<<<<<<< HEAD
-=======
 \newcommand{\attn}[1]{\textcolor{red}{ATTN: #1}}
->>>>>>> bc50cd7 (update manuscript a bit)
 
 % references
-\usepackage[authoryear,round,sort&compress]{natbib}%,round,compress,elide,comma
-%\bibliographystyle{plainnat}
+\usepackage[authoryear,round,compress]{natbib} 
+%\bibliographystyle{abbrvnat}
 %\usepackage[american]{babel}
 
 % hyperref should come at the bottom
 % Set up hyperlinks:
 \definecolor{RefColor}{rgb}{0,0,.65}
-<<<<<<< HEAD
-\usepackage[colorlinks,linkcolor=RefColor,citecolor=RefColor,urlcolor=RefColor]{hyperref} %hidelinks
-\renewcommand{\eqref}[1]{Equation~(\ref{#1})}
-\renewcommand{\chapterautorefname}{Chapter}
-\renewcommand{\sectionautorefname}{Section}
-\renewcommand{\subsectionautorefname}{Section}
-
-%\usepackage[capitalize]{cleveref}
-%\crefname{appsec}{appendix}{appendices}
-%\Crefname{appsec}{Appendix}{Appendices}
-
-\newcommand{\attn}[1]{\textcolor{red}{ATTN: #1}}
-=======
 
 % Must be loaded last
 \usepackage[colorlinks,linkcolor=RefColor,citecolor=RefColor,urlcolor=RefColor]{hyperref}
@@ -122,5 +88,3 @@
 \crefname{section}{section}{sections}
 \crefname{appsec}{appendix}{appendices}
 \Crefname{appsec}{Appendix}{Appendices}
-
->>>>>>> bc50cd7 (update manuscript a bit)

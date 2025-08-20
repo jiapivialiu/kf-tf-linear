@@ -45,7 +45,7 @@
 \def\bfl{\mathbf{l}}
 \def\bfm{\mathbf{m}}
 \def\bfn{\mathbf{n}}
-\def\bfo{\mathbf{o}}
+%\def\bfo{\mathbf{o}}
 \def\bfp{\mathbf{p}}
 \def\bfq{\mathbf{q}}
 \def\bfr{\mathbf{r}}
@@ -128,36 +128,23 @@
 \newcommand{\R}{\texttt{R}}
 \newcommand{\cpp}{\texttt{C++}}
 \def\bftheta{\boldsymbol{\theta}}
+\def\htheta{\hat{\bftheta}}
+\def\bfeta{\boldsymbol{\eta}}
 
-% lists
-\makeatletter
-\newcommand{\blist}[1]{\begin{enumerate}[label=\roman*.]\label{list:#1}}
-\newcommand{\elist}{\end{enumerate}}
-\makeatother
-
-% equations
-\makeatletter
-\newcommand{\beq}[1]{\begin{equation}\label{eq:#1}}
-\newcommand{\eeq}{\end{equation}}
-\makeatother
-
+\def\sumt{\sum_{t=1}^n}
+\def\sumi{\sum_{i=1}^n}
 \newcommand{\fr}[1]{\frac{1}{#1}}
 \newcommand{\lr}[1]{\left(#1\right)}
-\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
 \newcommand{\snorm}[1]{\lVert #1 \rVert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert} %adjust height
 
-<<<<<<< HEAD
-\DeclareMathOperator*{\Lambert}{\mathrm{Lambert}_0}
-=======
 %\DeclareMathOperator*{\Lambert}{\mathrm{Lambert}_0}
->>>>>>> bc50cd7 (update manuscript a bit)
 \DeclareMathOperator*{\diag}{diag}
 \DeclareMathOperator*{\argmin}{argmin}
 \newcommand{\Argmin}[1]{\underset{#1}{\argmin\ }}
 \DeclareMathOperator*{\argmax}{argmax}
 \newcommand{\Argmax}[1]{\underset{#1}{\argmax\ }}
-\def\sumN{\sum_{i=1}^n}
 
 % binary relations
 \def\condind{{\perp\!\!\!\perp}} %independence/conditional independence
@@ -166,31 +153,42 @@
 \def\simiid{\sim_{\mbox{\tiny iid}}} %sampled i.i.d
 
 % common vectors and matrices
+\def\bfo{\boldsymbol{0}}
 \def\onevec{\mathbf{1}}
 \def\iden{\mathbf{I}} % identity matrix
 \def\supp{\text{\rm supp}}
-
-\def\gDeltakk{\Delta^{(k+1)}}
-\def\gDeltakkX{\Delta^{(x,k+1)}}
-\def\gDeltak{\Delta^{(k)}}
-\def\gDeltakX{\Delta^{(x,k)}}
-\def\gDelta{\Delta^{(1)}}
-\def\gDeltaX{\Delta^{(x,1)}}
-\def\gDkk{D^{(k+1)}}
-\def\gDk{D^{(k)}}
-\def\gD1{D^{(1)}}
-\def\Dxk{D^{(x,k)}}
-\def\Dxkk{D^{(x,k+1)}}
-\def\tDxk{\tilde{D}^{(x,k+1)}}
 \def\Var{\mathrm{Var}}
 
+\def\Dun{D^{(1)}} %una
+\def\Ddo{D^{(2)}} %dos
+\def\Dtr{D^{(3)}} %tres
+\def\Dk{D^{(k)}}
+\def\Dkk{D^{(k+1)}}
+\def\Dkt{\lr{\Dk}^{\top}}
+\def\Dkkt{\lr{\Dkk}^{\top}}
 
+\def\Dxk{D^{(x,k)}}
+\def\Dxkk{D^{(x,k+1)}}
+
+\def\gDelta{\Delta^{(1)}}
+\def\gDeltak{\Delta^{(k)}}
+\def\gDeltakk{\Delta^{(k+1)}}
+
+\def\gDeltaX{\Delta^{(x,1)}}
+\def\gDeltakX{\Delta^{(x,k)}}
+\def\gDeltakkX{\Delta^{(x,k+1)}}
+
+\def\tDxk{\tilde{D}^{(x,k+1)}}
+
+\newcommand{\resvar}{\sigma_{\varepsilon}^2}
+\newcommand{\resvart}{\sigma_{\varepsilon,t}^2}
 \renewcommand{\top}{\mathsf{T}}
 \def\diff{\mathsf{d}}
 \def\th{^{\textnormal{th}}}
+\def\st{^{\textnormal{st}}}
 \def\first{$1^{\textnormal{st}}$}
 \def\second{$2^{\textnormal{nd}}$}
-\def\third{$3^{\textnormal{nd}$}}
+\def\third{$3^{\textnormal{rd}$}}
 
 % misc
 \definecolor{customorange}{HTML}{D55E00}
@@ -220,7 +218,6 @@
 %\newcommand*{\twodigits}[1]{\two@digits{\value{#1}}}
 %\newcommand*{\thenotation}{C\twodigits{chapter}.\thepage}
 %\makeatother
-
 
 % Define a command to print the notation list
 \newcommand{\printnotation}{

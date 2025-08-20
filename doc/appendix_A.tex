@@ -1,108 +1,108 @@
-\section{Lemmas and proofs for the Kalman filter algorithm in Section \ref{sec:kf}}
+\section{Lemmas and proofs for the Kalman filter algorithm in Section \ref{sec:algo}}
+\label{sec:append-lemma}
 
-<<<<<<< HEAD
-\begin{lemma}[Diffuse initialization]
-    For $t=1,\cdots,k$, the recursion of initial diffuse is 
-      \begin{equation}
-        \begin{split}
-          \hat{x}_{t\vert t-1} &= T_{s,k+1} \hat{x}_{t-1\vert t-1}, \\
-          P_{t\vert t-1}^{\ast} &= T_{s,k+1} P^{\ast}_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1}, \\
-          P_{t\vert t-1}^{\infty} &= T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}. 
-        \end{split}
-      \end{equation}
-      The prediction recursion is
-      \begin{equation}
-        \begin{split}
-          \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{v_t}{f^{\infty}_t} K_t^{\infty}, \\
-          P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\infty})^{\top}, \\
-          P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\ast})^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast} (K_t^{\infty})^{\top} + \frac{1}{(f_t^{\infty})^2} K_t^{\infty} (K_t^{\infty})^{\top},
-        \end{split}
-      \end{equation}
-      where $v_t = y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$, $K^{\infty}_t = P^{\infty}_{t\vert t-1} \bfz, K^{\ast}_t = P_{t\vert t-1}^{\ast}\bfz$, $f_t^{\infty} = \bfz^{\top} K^{\infty}_t$ and $f_t^{\ast} = \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$.
+%\begin{lemma}[Diffuse initialization]
+%    For $t=1,\cdots,k$, the recursion of initial diffuse is 
+%      \begin{equation}
+%        \begin{split}
+%          \hat{x}_{t\vert t-1} &= T_{s,k+1} \hat{x}_{t-1\vert t-1}, \\
+%          P_{t\vert t-1}^{\ast} &= T_{s,k+1} P^{\ast}_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1}, \\
+%          P_{t\vert t-1}^{\infty} &= T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}. 
+%        \end{split}
+%      \end{equation}
+%      The prediction recursion is
+%      \begin{equation}
+%        \begin{split}
+%          \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{v_t}{f^{\infty}_t} K_t^{\infty}, \\
+%          P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\infty})^{\top}, \\
+%          P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\ast})^{\top} - \frac{1}{f_t^%{\infty}} K_t^{\ast} (K_t^{\infty})^{\top} + \frac{1}{(f_t^{\infty})^2} K_t^{\infty} (K_t^{\infty})^{\top},
+%        \end{split}
+%      \end{equation}
+%      where $v_t = y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$, $K^{\infty}_t = P^{\infty}_{t\vert t-1} \bfz, K^{\ast}_t = P_{t\vert t-1}^%{\ast}\bfz$, $f_t^{\infty} = \bfz^{\top} K^{\infty}_t$ and $f_t^{\ast} = \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$.
+%
+%\begin{proof}
+%    We assume the prior mean as $\hat{x}_{0\vert 0} = \boldsymbol{0}$ and assume uninformative variance, i.e., $P_{0\vert 0} = \kappa %I_k$ with $\kappa\to\infty$. Let $P_{t\vert j} = \kappa P^{\infty}_{t\vert j} + P_{t\vert j}^{\ast}$ for each $t=1,\cdots,k, j=t, %t-1$. 
+%    We use a constant initial transition matrix $T_{s,t}=T_{s,k+1}$ with no mean adjustment, i.e., $\bfc_{s,t}=\boldsymbol{0}$, for %each $t=1,\cdots,k$, so that the variance-covariance matrix on disturbance $\boldsymbol{\eta}_{s,t}$ is $Q_{s,t} = Q_{s,k+1}$. 
+%
+%    The state update is the same as the standard forward propagation
+%    \begin{equation}
+%        \hat{x}_{t\vert t-1} = T_{s,t} \hat{x}_{t-1\vert t-1}
+%    \end{equation} 
+%    with a prior mean $\boldsymbol{0}$, so that $\hat{x}_{1\vert 0}=0$. 
+%    The variance-covariance matrix update is 
+%    \begin{equation}
+%        \begin{split}
+%            P_{t\vert t-1} &= T_{s,k+1} P_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1} \\
+%            &= T_{s,k+1} (\kappa P_{t-1\vert t-1}^{\infty} + P_{t-1\vert t-1}^{\ast}) (T_{s,k+1})^{\top} + Q_{s,k+1} \\
+%            &= \kappa T_{s,k+1} P_{t-1\vert t-1}^{\infty}(T_{s,k+1})^{\top} + T_{s,k+1}P_{t-1\vert t-1}^{\ast}(T_{s,k+1})^{\top} + Q_%{s,k+1}, \\
+%            &= \kappa P_{t\vert t-1}^{\infty} + P_{t\vert t-1}^{\ast}, 
+%        \end{split}
+%    \end{equation}
+%    so that
+%    \begin{equation}
+%        \begin{split}
+%            P_{t\vert t-1}^{\infty} &= T_{s,k+1} P_{t-1\vert t-1}^{\infty}(T_{s,k+1})^{\top} \\
+%            P_{t\vert t-1}^{\ast} &= T_{s,k+1}P_{t-1\vert t-1}^{\ast}(T_{s,k+1})^{\top} + Q_{s,k+1}.
+%        \end{split}
+%    \end{equation}
+%    The prediction steps in initial diffuse depends on the inverse of $f_t$. We adopt the approximation:   
+%$f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\infty})^{-1} f_t^{\ast} (f_t^{\infty})^{-1}$. 
+%    The posterior mean is  
+%    \begin{equation}
+%        \begin{split}
+%            \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + K_t v_t (f_t)^{-1} \\
+%            &= \hat{x}_{t\vert t-1} + \lr{\kappa K_1^{\infty} + K_1^{\ast}} v_t \lr{\frac{1}{\kappa f^{\infty}_{t}} - \frac{f_t^{\ast}}%{\kappa^2 (f_t^{\infty})^{2}} }, \\
+%            &= \hat{x}_{t\vert t-1} + \lr{ K_1^{\infty}\frac{v_t}{f_t^{\infty}} + \frac{1}{\kappa} K_t^{\ast}\frac{v_t}{f_t^{\infty}}  %- \frac{1}{\kappa} K_1^{\infty}\frac{v_t f_t^{\ast}}{(f_t^{\infty})^{2}} - \frac{1}{\kappa^2} K_1^{\ast} \frac{v_t f_t^%{\ast}}{(f_t^{\infty})^{2}} } \\
+%            &= \hat{x}_{t\vert t-1} + K_1^{\infty}\frac{v_t}{f_t^{\infty}} \text{ as } \kappa\to\infty,
+%        \end{split}
+%    \end{equation}
+%    where 
+%    \begin{equation}
+%        \begin{split}
+%            K_t &= P_{t\vert t-1} \bfz = (\kappa P_{t\vert t-1}^{\infty} + P^{\ast}_{t\vert t-1}) \bfz, \\
+%            &= \kappa \lr{P_{t\vert t-1}^{\infty}\bfz} + \lr{P^{\ast}_{t\vert t-1}\bfz}, \\
+%            &= \kappa K_t^{\infty} + K_t^{\ast}, \\
+%            f_t &= \bfz K_t + \sigma_{\varepsilon, w_t}^2 = \bfz (\kappa K_t^{\infty} + K_t^{\ast}) + \sigma_{\varepsilon, w_t}^2, \\
+%            &= \kappa \lr{\bfz K_t^{\infty}} + (\bfz K_t^{\ast} + \sigma_{\varepsilon, w_t}^2), \\
+%            &= \kappa f_t^{\infty} + f_t^{\ast}
+%        \end{split}
+%    \end{equation}
+%    and the posterior variance-covariance matrix is
+%    \begin{equation}
+%        \begin{split}
+%            P_{t\vert t} =& (I_k - K_t \bfz (f_t)^{-1}) P_{t\vert t-1} \\
+%            =& P_{t\vert t-1} - \lr{\kappa K_t^{\infty} + K_t^{\ast}} \bfz \lr{\frac{1}{\kappa f^{\infty}} - \frac{f_t^{\ast} }%{\kappa^2 (f_t^{\infty})^2}} P_{t\vert t-1}, \\
+%            =& \kappa P_{t\vert t-1}^{\infty} - \kappa K_t^{\infty}\bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} \\
+%                & + P_{t\vert t-1}^{\ast} - K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\ast}\frac{1}{f_t^{\infty}} 
+%                    - K_t^{\ast} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} + 
+%                    K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{f_t^{\ast}}{(f_t^{\infty})^2} + O(\frac{1}{k}), 
+%        \end{split}
+%    \end{equation}
+%    where $O(\frac{1}{k})$ includes terms approaching $0$ as $k\to\infty$, 
+%    so that 
+%    \begin{equation}
+%        \begin{split}
+%            P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - K_t^{\infty}\bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} \\
+%            P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\ast}\frac{1}{f_t^{\infty}} 
+%            - K_t^{\ast} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} + 
+%            K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{f_t^{\ast}}{(f_t^{\infty})^2} \\
+%            &= P_{t\vert t-1}^{\ast} - K^{\infty}_t (K_t^{\ast})^{\top} \frac{1}{f_t^{\infty}} - K^{\ast}_t (K_t^{\infty})^{\top} \frac%{1}{f_t^{\infty}} + K^{\infty}_t (K_t^{\infty})^{\top} \frac{f_t^{\ast}}{(f_t^{\infty})^2}, 
+%        \end{split}
+%    \end{equation}
+%    where $K_t^{\infty} = P_{t\vert t-1}^{\infty} \bfz$, $K_t^{\ast} = P_{t\vert t-1}^{\ast} \bfz$ and $P_{t\vert t-1}$ is symmetric.
+%
+%\end{proof}
+%\end{lemma}
 
-\begin{proof}
-    We assume the prior mean as $\hat{x}_{0\vert 0} = \boldsymbol{0}$ and assume uninformative variance, i.e., $P_{0\vert 0} = \kappa I_k$ with $\kappa\to\infty$. Let $P_{t\vert j} = \kappa P^{\infty}_{t\vert j} + P_{t\vert j}^{\ast}$ for each $t=1,\cdots,k, j=t, t-1$. 
-    We use a constant initial transition matrix $T_{s,t}=T_{s,k+1}$ with no mean adjustment, i.e., $\bfc_{s,t}=\boldsymbol{0}$, for each $t=1,\cdots,k$, so that the variance-covariance matrix on disturbance $\boldsymbol{\eta}_{s,t}$ is $Q_{s,t} = Q_{s,k+1}$. 
 
-    The state update is the same as the standard forward propagation
-    \begin{equation}
-        \hat{x}_{t\vert t-1} = T_{s,t} \hat{x}_{t-1\vert t-1}
-    \end{equation} 
-    with a prior mean $\boldsymbol{0}$, so that $\hat{x}_{1\vert 0}=0$. 
-    The variance-covariance matrix update is 
-    \begin{equation}
-        \begin{split}
-            P_{t\vert t-1} &= T_{s,k+1} P_{t-1\vert t-1} (T_{s,k+1})^{\top} + Q_{s,k+1} \\
-            &= T_{s,k+1} (\kappa P_{t-1\vert t-1}^{\infty} + P_{t-1\vert t-1}^{\ast}) (T_{s,k+1})^{\top} + Q_{s,k+1} \\
-            &= \kappa T_{s,k+1} P_{t-1\vert t-1}^{\infty}(T_{s,k+1})^{\top} + T_{s,k+1}P_{t-1\vert t-1}^{\ast}(T_{s,k+1})^{\top} + Q_{s,k+1}, \\
-            &= \kappa P_{t\vert t-1}^{\infty} + P_{t\vert t-1}^{\ast}, 
-        \end{split}
-    \end{equation}
-    so that
-    \begin{equation}
-        \begin{split}
-            P_{t\vert t-1}^{\infty} &= T_{s,k+1} P_{t-1\vert t-1}^{\infty}(T_{s,k+1})^{\top} \\
-            P_{t\vert t-1}^{\ast} &= T_{s,k+1}P_{t-1\vert t-1}^{\ast}(T_{s,k+1})^{\top} + Q_{s,k+1}.
-        \end{split}
-    \end{equation}
-    The prediction steps in initial diffuse depends on the inverse of $f_t$. We adopt the approximation:   
-$f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\infty})^{-1} f_t^{\ast} (f_t^{\infty})^{-1}$. 
-    The posterior mean is  
-    \begin{equation}
-        \begin{split}
-            \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + K_t v_t (f_t)^{-1} \\
-            &= \hat{x}_{t\vert t-1} + \lr{\kappa K_1^{\infty} + K_1^{\ast}} v_t \lr{\frac{1}{\kappa f^{\infty}_{t}} - \frac{f_t^{\ast}}{\kappa^2 (f_t^{\infty})^{2}} }, \\
-            &= \hat{x}_{t\vert t-1} + \lr{ K_1^{\infty}\frac{v_t}{f_t^{\infty}} + \frac{1}{\kappa} K_t^{\ast}\frac{v_t}{f_t^{\infty}}  - \frac{1}{\kappa} K_1^{\infty}\frac{v_t f_t^{\ast}}{(f_t^{\infty})^{2}} - \frac{1}{\kappa^2} K_1^{\ast} \frac{v_t f_t^{\ast}}{(f_t^{\infty})^{2}} } \\
-            &= \hat{x}_{t\vert t-1} + K_1^{\infty}\frac{v_t}{f_t^{\infty}} \text{ as } \kappa\to\infty,
-        \end{split}
-    \end{equation}
-    where 
-    \begin{equation}
-        \begin{split}
-            K_t &= P_{t\vert t-1} \bfz = (\kappa P_{t\vert t-1}^{\infty} + P^{\ast}_{t\vert t-1}) \bfz, \\
-            &= \kappa \lr{P_{t\vert t-1}^{\infty}\bfz} + \lr{P^{\ast}_{t\vert t-1}\bfz}, \\
-            &= \kappa K_t^{\infty} + K_t^{\ast}, \\
-            f_t &= \bfz K_t + \sigma_{\varepsilon, w_t}^2 = \bfz (\kappa K_t^{\infty} + K_t^{\ast}) + \sigma_{\varepsilon, w_t}^2, \\
-            &= \kappa \lr{\bfz K_t^{\infty}} + (\bfz K_t^{\ast} + \sigma_{\varepsilon, w_t}^2), \\
-            &= \kappa f_t^{\infty} + f_t^{\ast}
-        \end{split}
-    \end{equation}
-    and the posterior variance-covariance matrix is
-    \begin{equation}
-        \begin{split}
-            P_{t\vert t} =& (I_k - K_t \bfz (f_t)^{-1}) P_{t\vert t-1} \\
-            =& P_{t\vert t-1} - \lr{\kappa K_t^{\infty} + K_t^{\ast}} \bfz \lr{\frac{1}{\kappa f^{\infty}} - \frac{f_t^{\ast} }{\kappa^2 (f_t^{\infty})^2}} P_{t\vert t-1}, \\
-            =& \kappa P_{t\vert t-1}^{\infty} - \kappa K_t^{\infty}\bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} \\
-                & + P_{t\vert t-1}^{\ast} - K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\ast}\frac{1}{f_t^{\infty}} 
-                    - K_t^{\ast} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} + 
-                    K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{f_t^{\ast}}{(f_t^{\infty})^2} + O(\frac{1}{k}), 
-        \end{split}
-    \end{equation}
-    where $O(\frac{1}{k})$ includes terms approaching $0$ as $k\to\infty$, 
-    so that 
-    \begin{equation}
-        \begin{split}
-            P_{t\vert t}^{\infty} &= P_{t\vert t-1}^{\infty} - K_t^{\infty}\bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} \\
-            P_{t\vert t}^{\ast} &= P_{t\vert t-1}^{\ast} - K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\ast}\frac{1}{f_t^{\infty}} 
-            - K_t^{\ast} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{1}{f_t^{\infty}} + 
-            K_t^{\infty} \bfz^{\top} P_{t\vert t-1}^{\infty}\frac{f_t^{\ast}}{(f_t^{\infty})^2} \\
-            &= P_{t\vert t-1}^{\ast} - K^{\infty}_t (K_t^{\ast})^{\top} \frac{1}{f_t^{\infty}} - K^{\ast}_t (K_t^{\infty})^{\top} \frac{1}{f_t^{\infty}} + K^{\infty}_t (K_t^{\infty})^{\top} \frac{f_t^{\ast}}{(f_t^{\infty})^2}, 
-        \end{split}
-    \end{equation}
-    where $K_t^{\infty} = P_{t\vert t-1}^{\infty} \bfz$, $K_t^{\ast} = P_{t\vert t-1}^{\ast} \bfz$ and $P_{t\vert t-1}$ is symmetric.
+%\begin{lemma}[Kalman filter forward propagation]
+    %Given the distribution of $x_{t-1|t-1}$, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
 
-\end{proof}
-\end{lemma}
-
-
-\begin{lemma}[Kalman filter forward propagation]
-    Given the distribution of $x_{t-1|t-1}$, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
-=======
 
 
 \begin{lemma}[Kalman filter forward propagation]
     For $t=k+1,\cdots,n$, given the distribution of $x_{t-1|t-1}$, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
->>>>>>> bc50cd7 (update manuscript a bit)
+
     \begin{equation}
       \begin{split}
         \hat{x}_{t\vert t-1} &= T_{s,t} \hat{x}_{t-1\vert t-1} + \bfc_{s,t}, \\
@@ -124,11 +124,7 @@ $f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\i
 
 
 \begin{lemma}[Backward state smoothing]
-<<<<<<< HEAD
-    Given distributions of states $x_{t\vert t}$ given observations up until time $t$ for $t=1,\cdots,n$, for $t=n,\cdots,k+1$, the smoothed states $\hat{x}_{t\vert n}$ given all observations are 
-=======
     For $t=n,\cdots,k+1$, given distributions of states $x_{t\vert t}$ given observations up until time $t$, for $t=n,\cdots,k+1$, the smoothed states $\hat{x}_{t\vert n}$ given all observations are 
->>>>>>> bc50cd7 (update manuscript a bit)
     \begin{equation}
       \begin{split}
         \hat{x}_{t\vert n} &= \hat{x}_{t\vert t} - P_{t\vert t} \hat{\lambda}_t, \\
@@ -137,7 +133,7 @@ $f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\i
       \end{split}
     \end{equation}
     with $\hat{\lambda}_n = 0$. 
-    Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:theta-obj} is given as the first component of $\hat{x}_t$, denoted as$\hat{x}_{t,1}$, i.e., 
+    Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:tf-linear} is given as the first component of $\hat{x}_t$, denoted as$\hat{x}_{t,1}$, i.e., 
     \begin{equation}
         \hat{\theta}_t = \hat{x}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t, 
     \end{equation}
@@ -240,8 +236,6 @@ $f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\i
 \end{lemma}
 
 
-<<<<<<< HEAD
-=======
 \begin{lemma}[Diffuse initialization]
     For $t=1,\cdots,k$, the recursion of initial diffuse is 
       \begin{equation}
@@ -336,7 +330,6 @@ $f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\i
 \end{lemma}
 
 
->>>>>>> bc50cd7 (update manuscript a bit)
 \begin{lemma}[Initial state smoothing] 
     Since $\hat{\lambda}_t$ depends on the inverse of $f_t$, it can be written as $\hat{\lambda}_t := \hat{\lambda}_t^{(0)} + \frac{1}{\kappa}\hat{\lambda}_t^{(1)}$. The initial state smoothing is, for $t=k,\cdots,1$, 
     \begin{equation}

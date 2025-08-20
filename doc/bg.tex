@@ -1,147 +1,199 @@
 \section{Background}
+\label{sec:bg}
 
-% a bit lit review on why trend filtering:
-% discrete splines which is computationally efficient to solve
-% converge in minimax rate, cite all relevant papers 
-% figure to show motivation
+We review some technical details of the essential methods. 
 
-\subsection{Trend filtering reviewed}
+\subsection{Consensus ADMM on path-like data structures} 
+\label{sec:admm}
+In trees or grid graphs where nodes are shared by multiple paths, ADMM decomposes the complex problem with multiple paths that are tricky to solve at once into separate solvable subproblems of single paths for efficient computation. Therefore, additional equality constraints on shared nodes are necessary for the global convergence. 
+Consensus ADMM provides a feasible solution by defining auxiliary replicates to the shared nodes and introducing equality constraint between them \citep{bertsekas1989parallel,boyd2011distributed}. 
+Specifically, for multiple paths, it defines an auxiliary replicate of the parameter on the shared node for each path passing by the node, and introduces the consensus constraint between the primary parameter and each auxiliary replicate. 
 
-<<<<<<< HEAD
-The $k$-th degree trend filtering estimator for evenly-spaced, weighted univariate signals defines as:
-=======
-The $k$-th degree trend filtering estimator for evenly-spaced, weighted univariate signals is defined as:
->>>>>>> bc50cd7 (update manuscript a bit)
-\begin{equation}
-  \label{eq:tf}
-  \widehat{\bftheta} = \Argmin{\bftheta\in\bbR^n} \fr{2} \norm{\bftheta - \bfy}_{W}^2  + \lambda 
-  \snorm{D^{(k+1)} \bftheta}_1,
-\end{equation}
-where $\bfy\in\bbR^n$ is the signal sequence, $\lambda$ is the tuning parameter, 
-$\norm{\bfa}_{W}^2 := \bfa^{\top} {W} \bfa$ is a weighted squared norm for a vector $\bfa$ 
-with a diagonal matrix $W$. The diagonal of $W$ includes weights on the signals, i.e., 
-$W := \diag(\bfw), \bfw\in\bbR^n$. 
-$D^{(k+1)}$ is the divided difference matrix of order $k+1$, defined recursively as 
-$D^{(k+1)} := D^{(1)} D^{(k)}$, where $D^{(1)}$ is a banded matrix with band $(-1,1)$. 
-For the lowest order $k=0$, $D^{(1)}$ is of dimension $(n-1)\times n$. 
-For higher orders $k>0$, the left multiplier of $D^{(k)}$ has order $(n-k-1)\times (n-k)$.
-% define D^(1), D^k in math
-
-
-For evenly spaced signals, $D^{(k)}$ has same nonzero band per row. If the signals are not equally spaced, we will use the divided difference matrix $\tilde{D}^{(x,k)} := X^k D^{(x,k-1)}$. 
-% define $D^{(x,k)}$ and $\tilde{D}^{(x,k)}$ 
-
-
-We use ADMM proposed by \cite{boyd2011distributed} to solve the trend filtering objective in \eqref{eq:tf}.
-Let an auxiliary variable be $\bfz := D^{(k)}\bftheta$. ADMM solves the following scaled 
-augmented Lagrangian, which is equivalent to the original objective in \eqref{eq:tf} 
-with extra squared norms which are $0$ when the constraint (definition of $z$) holds:
-\begin{equation} \label{eq:lagrangian}
-  \mathcal{L}_{\lambda, \rho}(\bftheta, \bfz, \bfu) 
-  = \fr{2} \norm{\bftheta - \bfy}_{W}^2 + \lambda \norm{D^{(1)}\bfz}_1 
-<<<<<<< HEAD
-  + \frac{\rho}{2} \norm{D^{(k)}\bftheta - \bfz + \bfu}^2 - \frac{\rho}{2} \norm{\bfu}^2, 
-=======
-  + \frac{\rho}{2} \norm{\bfz - D^{(k)}\bftheta + \bfu}^2 - \frac{\rho}{2} \norm{\bfu}^2, 
->>>>>>> bc50cd7 (update manuscript a bit)
-\end{equation}
-where $\rho$, $\bfu$ are the scaled dual parameter and dual variable. 
-
-ADMM solves the following subproblems sequentially at iterate $i+1$ given $i$, 
+\subsubsection{A demonstration of consensus ADMM on a toy tree}
+An example of the consensus ADMM framework is displayed in Figure \ref{fig:toy-tree}. 
+\begin{figure}[ht] 
+  \centering
+  \begin{tikzpicture}[level distance=1cm, sibling distance=1.5cm,every node/.style={circle, draw, minimum size=0.8cm, inner sep=0pt}]
+  
+    % First tree (left)
+    \node {1}
+      child {node {2} 
+        child {node {3}}
+        child [missing]
+      }
+      child {node {4}
+        child [missing]
+        child {node {5}}
+      };
+  
+    % Second section: Two separate trees
+    \begin{scope}[xshift=5cm]
+      \node (root1) at (0,0) {1}
+        child {node {2}
+          child {node {3}}
+          child [missing]
+        }
+        child [missing];
+      % Second root and right subtree
+      \node[dashed] (root2) at (2,0) {1}
+        child [missing]
+        child {node {4}
+          child [missing]
+          child {node {5}}
+        };
+      % Connect the two roots
+      \draw[dashed] (root1) -- (root2);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{An example tree \textit{(left)} and the decomposition into line paths \textit{(right)}.} \label{fig:toy-tree}
+\end{figure}
+Given the observed signal vector $\bfy$ on the tree nodes, the first-order trend filtering problem can be defined as: 
 \begin{equation}
   \begin{split}
-    \bftheta^{i+1} &:= \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
-<<<<<<< HEAD
-    \frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfz^i + \bfu^i}_2^2, \\
-    \bfz^{i+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
-    \fr{2} \norm{D^{(k)} \bftheta^{i+1} - \bfz + \bfu^i}_2^2, \\
-    \bfu^{i+1} &\leftarrow \bfu^i + D^{(k)} \bftheta^{i+1} - \bfz^{i+1}.
-=======
-    \frac{\rho}{2} \norm{\bfz^i - D^{(k)} \bftheta + \bfu^i}_2^2, \\
-    \bfz^{i+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
-    \fr{2} \norm{\bfz - D^{(k)} \bftheta^{i+1} + \bfu^i}_2^2, \\
-    \bfu^{i+1} &\leftarrow \bfu^i + \bfz^{i+1} - D^{(k)} \bftheta^{i+1}.
->>>>>>> bc50cd7 (update manuscript a bit)
+    \htheta := \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \norm{\Dun (\theta_1, \theta_2, \theta_3)^{\top}}_1 + \lambda \norm{\Dun (\theta_1, \theta_4, \theta_5)^{\top}}_1, 
   \end{split}
 \end{equation}
-This set of subproblems are solved iteratively until the convergence conditions are satisfied. 
+where $n=5$.
+Letting $\bfz:=\Dun\bftheta$, the estimated discrete splines can be solved by minimizing the scaled augmented Lagrangian function as follows:
+\begin{equation}
+  \begin{split}
+    \calL_{\lambda,\rho}(\bftheta,\bfa,\bfu) = \fr{2n} \norm{\bfy-\bftheta}_2^2 + \lambda \norm{\bfa}_1 + \rho \norm{\bfz - Dun\theta + \bfu}_2^2 - \rho\norm{\bfu}_2^2,
+  \end{split}
+\end{equation}
+where $\lambda$, $\rho$ are the tuning and dual parameters, $\bfa,\bfu$ are auxiliary and scaled dual variables of lengths $n-k-1=4$. 
 
+\subsubsection{The general framework of consensus ADMM on paths}
+
+Let $\bftheta\in\bbR^n$ be the primal variables and $\bfa_j$ be the auxiliary variable for the vector of primary parameter $\bftheta_j$ on path $j$ of length $n_j$. 
+The scaled augmented Lagrangian function of the penalized least squares objective with $J$ $\ell_p$ norms (on $J$ linear paths without mean adjustments) by consensus ADMM is: 
+\begin{equation}
+  \calL_{\bfy,\lambda,\rho}(\bftheta, \bfa,\bfu) = \norm{\bfy - \bftheta}_2^2 + \sum_{j=1}^J \lr{\lambda \norm{\Dkk \bfa_j}_p + \frac{\rho}{2} \norm{\bfa_j - \bftheta_j + \bfu_j}_2^2 - \frac{\rho}{2} \norm{\bfu_j}_2^2 }.
+\end{equation}
+where $\bfa_j, \bfu_j$ are the auxiliary and dual variables along the nodes on path $j$ for primal parameters $\bftheta_j$. %? p factor on loss?
+The consensus ADMM algorithm then solves the following subproblems sequentially and iteratively. Given iterate $i_t$, 
+\begin{equation}
+  \begin{split}
+    \bftheta^{i_t+1} &:= \Argmin{\bftheta} \norm{\bfy - \bftheta}_2^2 + \frac{\rho}{2} \sum_{j=1}^J \norm{\bfa_j^{i_t} - \bftheta_j + \bfu_j^{i_t}}_2^2, \\
+    \bfa_j^{i_t+1} &:= \Argmin{\bfa_j} \lambda \norm{\Dkk \bfa_j}_p + \frac{\rho}{2} \norm{\bfa_j - \bftheta_j^{i_t+1} + \bfu_j^{i_t}}_2^2 \quad \forall j\in 1,\dots, J, \\
+    \bfu_j^{i_t+1} &\leftarrow \bfu_{j}^{i_t} + \bfa_j^{i_t+1} - \bftheta_j^{i_t+1} \quad \forall j\in 1,\dots, J,
+  \end{split}
+\end{equation}
+where $J$ auxiliary steps or dual updates can be run in parallel. 
+The process runs until convergence of the objective is achieved. 
+Generally, the loss function can be extended to any closed, proper convex, and continuously differentiable function that defines the distance between the observed data and the parameters of interest. The general objective can be solved using proximal algorithms \citep{parikh2014proximal}, e.g., proximal Newton method \citep{FukushimaQi1996}, or linearized ADMM \citep{yang2013linearized}.
+
+
+\subsection{Trend Filtering and Linear System}
+\label{sec:tf}
+
+A typical objective of interest is the $\ell_1$ trend filtering, which penalizes the $\ell_1$ norm of the $(k+1)$st-order divided difference of the parameters, defined as:
+\begin{equation}\label{eq:tf}
+    \begin{split}
+        \htheta = \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \norm{\Dkk\bftheta}_1. 
+    \end{split}
+\end{equation}
+It can be efficiently solved by a specialized ADMM algorithm \citep{ramdas2016fast}, where solving linear system with high-order divided difference regularization is an essential subproblem. 
+For $k=0,1,2,\dots$, the $(k+1)$st-order divided difference matrix is defined recursively as $\Dkk := \Dun \Dk$, where $\Dun$ is a banded matrix with a nonzero band $(-1,1)$. 
+For $k=0$, $\Dun$ is of dimension $(n-1)\times n$. 
+For $k>0$, the leading matrix $\Dun \in \{-1,0,1\}^{(n-k-1)\times (n-k)}$.
+
+Let an auxiliary variable be $\bfa := \Dkk\bftheta$ and a dual variable $\bfu$. ADMM solves the following scaled 
+augmented Lagrangian, which is equivalent to the original objective in \eqref{eq:tf} when the equality constraint, $\bfa = \Dkk\bftheta$, hold and $\bfu=\boldsymbol{0}$: 
+\begin{equation} \label{eq:lagrangian}
+  \mathcal{L}_{\lambda, \rho}(\bftheta, \bfa, \bfu) 
+  = \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \norm{\bfa}_1 
+  + \frac{\rho}{2} \norm{\bfa - \Dkk\bftheta + \bfu}_2^2 - \frac{\rho}{2} \norm{\bfu}_2^2, 
+\end{equation}
+where $\rho$ is the scaled dual hyperparameter. 
+ADMM solves the following subproblems sequentially at iterate $i_t+1$ given estimates at $i_t$, 
+\begin{equation}
+  \begin{split}
+    \bftheta^{i_t+1} &:= \Argmin{\bftheta} \fr{2n} \norm{\bfy-\bftheta}_2^2 + \frac{\rho}{2} \norm{\bfa^{i_t} - \Dkk \bftheta + \bfu^{i_t}}_2^2, \\
+    \bfa^{i_t+1} &:= \Argmin{\bfa} \fr{2} \norm{\bfa - \Dkk \bftheta^{i_t+1} + \bfu^{i_t}}_2^2 + \frac{\lambda}{\rho} \norm{\bfa}_1, \\
+    \bfu^{i_t+1} &\leftarrow \bfu^{i_t} + \bfa^{i_t+1} - \Dkk \bftheta^{i_t+1}.
+  \end{split}
+\end{equation}
+The set of subproblems are solved iteratively until the convergence conditions are satisfied. 
 
 \subsubsection{The linear system in trend filtering}
 
-<<<<<<< HEAD
-For notational simplicity, if we hide the iterate number $i$ and let $\bfc := \bfz - \bfu$, 
-=======
-For notational simplicity, if we hide the iterate number $i$ and let $\bfc := \bfz + \bfu$, 
->>>>>>> bc50cd7 (update manuscript a bit)
+For notational simplicity, we hide the iterate number $i_t$ and let $\bfc := \bfa + \bfu$, 
 the $\bftheta$ step can be rewritten as 
-\begin{equation} \label{eq:theta-obj}
-  \hat{\bftheta} := \Argmin{\bftheta} \fr{2} \norm{\bftheta - \bfy}_{W}^2 + 
-\frac{\rho}{2} \norm{D^{(k)} \bftheta - \bfc}_2^2.
+\begin{equation} \label{eq:tf-linear}
+  \htheta = \Argmin{\bftheta} \fr{2n} \norm{\bfy-\bftheta}_2^2 + \frac{\rho}{2} \norm{\Dkk \bftheta - \bfc}_2^2.
 \end{equation}
-The $\theta$ step has a closed-form solution: 
+The $\bftheta$ step has a closed-form solution: 
 \begin{equation}
-<<<<<<< HEAD
-	\hat{\bftheta} \leftarrow \lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + \rho \lr{D^{(k)}}^{\top} \bfc},
-=======
-	\hat{\bftheta} \leftarrow \lr{W + n\rho \lr{D^{(k)}}^{\top} D^{(k)}}^{-1}\lr{W \bfy + n\rho \lr{D^{(k)}}^{\top} \bfc},
->>>>>>> bc50cd7 (update manuscript a bit)
+	\htheta \leftarrow \lr{I_n + n\rho \Dkkt \Dkk}^{-1}\lr{\bfy + n\rho \Dkkt \bfc},
 \end{equation}
-which is a linear system.
-We could solve the linear system using matrix inverse and multiplication directly, but for large-scale data this method solves the generalized inverse of a large banded matrix, which is numerically unstable. 
+which is a linear system. The linear system matrix $A:=I_n + n\rho \Dkkt \Dkk$ is sparse (banded) and symmetric positive definite. 
+For unquispaced design points, the matrix $A$ is ill-conditioned, especially for high-order divided difference regularization.
+This ill-conditioning arises from the growing sensitivity of higher-order differences to small perturbations in data, leading to significant numerical errors in computation. 
 
-% add limitation of matrix inverse
-
-An alternative way to solve the matrix inverse is to use sparse QR decomposition, which utilizes the sparse structure of the gram matrix of the divided different matrix.
-
-% expand to explain the obstacle here, may use graphs to illustrate
+For lower-order scenarios, there are exact and direct algorithms, which are both computationally efficient and numerically stable. For example, the $k=0$ case can be solved by dynamic programming \citet{johnson2013dynamic} and the taut string method \citep{condat2013direct}, the $k=1$ scenario can be solved by the Thomas (tridiagonal matrix) algorithm. We will focus on the $k\geq 2$ cases, where the linear system is ill-conditioned and the direct algorithms are not applicable.
 
 
-<<<<<<< HEAD
-\subsubsection{A motivating example}
+\subsection{Spline smoothing and linear state-space models}
+\label{sec:state-space}
 
-=======
->>>>>>> bc50cd7 (update manuscript a bit)
+Our research extends the studies that solve the spline smoothing using the KF algorithm. 
+The KF algorithm was first proposed by \cite{thiele1880om} in the context of astronomical geodesy, which was not widely recognized within the statistics community until \cite{lauritzen1981time} reformulated it from a statistical point of view a century later, and proposed separately by \cite{kalman1960new,kalman1961new} in linear-filtering non-stationary signals excited by white noises. 
+KF algorithm has been widely used in the different scenarios, e.g., \citet{}. 
 
+\cite{wahba1978improper} first interpreted the spline smoothing as a stochastic process. 
+\cite{weinert1980stochastic,wecker1983signal, kohn1987new,eubank2003adaptive} solved the spline smoothing using the stochastic process, and proposed to use the KF solver with different backward recursion smoothers. 
+%Cubic smoothing splines, a penalized least squared problem with a roughness penalty on the second derivative of parameters, was laid by \cite{Reinsch1967}. 
+With the observation of the connection between the continuous-time and the discrete-time spline smoothing \citep{whittaker1922new,schoenberg1964spline,tibshirani2022divided}, we extend the previous work of solving spline smoothing using KF solver to the discrete-time spline smoothing problem. 
+Specifically, we study the equivalence between the discrete-time spline smoothing with divided difference regularization and the linear state-space model. This equivalence allows us to leverage KF algorithm to solve the objective of interest in \eqref{eq:general-obj} efficiently. 
 
-\subsection{Linear Gaussian state-space models}
-
-% define the most general form
-%We consider the univariate case where observation at time $t$ is a scalar and the time series is of length $n$, i.e., $y\in\bbR^n$.
-The linear Gaussian state-space problem for observations can be defined as, for $t=1,\cdots,n$, 
-\begin{equation} \label{eq:linear-state-space}
+Consider the spline smoothing problem defined as:
+\begin{equation}
+  \min_{\mu} \sum_{t=1}^n (y_t - \mu(t))^2 + \lambda \int (\mu''(t))^2 \, dt,
+\end{equation}
+where $\mu(t)$ is a smooth function of time $t$ and $\mu''(t)$ is its second-order derivative. In discrete time, this can be approximated by:
+\begin{equation}
+  \min_{\{\mu(t)\}} \sum_{t=1}^n (y_t - \mu(t))^2 + \lambda \sum_{t=1}^{n-2} (\Delta^2 \mu(t))^2,
+\end{equation}
+where $\Delta^2 \mu(t) = \mu(t+2) - 2\mu(t+1) + \mu(t)$ is the second-order finite difference of $\mu(t)$.
+This problem can be equivalently formulated as a linear state-space model:
+\begin{equation}
   \begin{split}
-    \text{observation equation: }& y_t = Z_t x_t + \varepsilon_t, \quad \varepsilon_{t} \sim N(\boldsymbol{0}, H_t), \\
-    \text{state equation: }& x_{t+1} = T_t x_t + R_t \eta_t, \quad \eta_{t} \sim N(\boldsymbol{0}, Q_t)
+    y_t = \mu(t) + \varepsilon_t,& \quad \varepsilon_t \sim N(0, \sigma^2), \\
+    \Delta^2 \mu(t) = \zeta_t,& \quad \zeta_t \sim N(0, \tau^2),
   \end{split}
 \end{equation}
-where the observation is $y_t\in\bbR^p$ and the state vector is $x_t\in\bbR^m$, $\varepsilon_{t,i}$ and $\eta_{t,j}$ are mutually and serially independent for $t=1,\cdots,n, i=1,\cdots,p, j=1,\cdots,m$.
-When $t=n$, $x_{n+1} = T_n x_n + R_n \eta_n$ provides an one-step forecasting. 
-%We call the first equation in \eqref{eq:linear-state-space} as the \textit{observation equation} and the second one as \textit{state equation}.
+where $\sigma^2$ and $\tau^2$ are the variances of the observation noise and the state noise, respectively, and $\lambda = \tau^2 / \sigma^2$.
 
 
-<<<<<<< HEAD
-% cite papers on the KF algo and smoothers
+In discrete-time spline smoothing, the objective is to minimize the sum of squared residuals and a penalty term involving the second-order finite differences of the smoothing function. This can be approximated by a state-space model where the observation equation relates the observed data to the state variable, and the state equation imposes a smoothness constraint through finite differences.
 
-%\subsection{The Kalman filter method for state-space model reviewed}
-% It's solved by kalman filter algorithm in linear time.
-
-
-
-\subsection{Connect state-space models to smoothing splines}
-% review the relationship between state-space models and smoothing splines 
-=======
-% Kalman filter method for state-space model: 
-% It's solved by kalman filter algorithm in linear time.
-
-% connect state-space models to smoothing splines:
-
-The equivalence between the local trend model in \eqref{eq:linear-state-space} and the discrete-time smoothing splines has been known for years \cite{durbin2012time}
-
->>>>>>> bc50cd7 (update manuscript a bit)
-
-% clarify the existing domains and the undone part to clarify the contributions 
+By establishing this connection, we can apply the algorithms for linear state-space models, such as the Kalman filter, to solve spline smoothing problems. 
+This approach avoids inverting large matrices directly, but updates low-dimensional covariance matrices via recursive equations. 
+Thus, it provides a computationally efficient and numerically stable method for obtaining smooth estimates of the underlying signal, especially for higher-order trend filtering where traditional methods may struggle with ill-conditioning.
 
 
-\subsection{Overview of contributions}
+\subsubsection{Connect the state-space models with the linear system with divided difference}
 
+Consider the estimator of $\bftheta$ is a vector of its evaluation at the design points $x=(x_1,\dots,x_n)$.
+The equivalence between minimizing the following objective 
+\begin{equation}
+  \sumt \lr{y_t - \theta_t}^2 + \lambda \norm{\Ddo\bftheta}_2^2,
+\end{equation}
+and the state space model 
+\begin{equation}
+  \begin{split}
+    y_t = \theta_t + \varepsilon_t,& \quad \varepsilon_t \sim N(0, \sigma^2), \\
+    \theta_t = 2\theta_{t-1} - \theta_{t-2} + \zeta_t,& \quad \zeta_t \sim N(0, \tau^2),
+  \end{split}  
+\end{equation}
+where $\Ddo_{t,:}$ is the $t$-th row vector of $\Ddo$, $t=3,\dots,n$, holds for $\lambda = \tau^2 / \sigma^2$. 
+
+% discrete splines with order k+1; equispaced TF with degree k
+Generalize the second-order divided difference on the smoothing term or the state transition equation to the $(k+1)$st order. 
+The objective in \eqref{eq:tf-linear} is equivalent to the following state space model:
+\begin{equation} \label{eq:tf-state-space}
+  \begin{split}
+    y_t = \theta_t + \varepsilon_t,& \quad \varepsilon_t \sim N(0, \sigma^2), \\
+    \Dkk_{t,:}\theta = \zeta_t,& \quad \zeta_t \sim N(0, \tau^2).
+  \end{split}  
+\end{equation}

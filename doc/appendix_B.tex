@@ -1,37 +1,104 @@
 \section{Details of the algorithms}
-\label{sec:algo}
+\label{sec:append-algo}
 
-Here is the initialization function for the algorithm in \ref{alg:algo1}. 
+\subsection{Diffuse initialization and initial smoothing algorithms for Kalman filtering and smoothing}
 
 \begin{algorithm}
-    $\bfz = (1, 0 \cdots, 0)^\top; \hat{\lambda}_n = 0; \sigma_{\varepsilon}^2 = 1; \sigma_{\eta}^2 = 1 / \rho$ \;
+    \SetKwInOut{Initialization}{Initialization}
+    \Initialization{$\hat{x}_{0\vert 0} = \boldsymbol{0}_{k\times 1}, P_{0\vert 0} = \boldsymbol{0}_{k\times k}, P_{0\vert 0}^{\infty} = I_k$.}
+    \For{$t \leftarrow 1$ \KwTo $k$}{
+          $\hat{\bfx}_{t\vert t-1} \leftarrow T_{s,k+1} \hat{\bfx}_{t-1\vert t-1}$ \;
+          $P_{t\vert t-1} \leftarrow T_{s,k+1} P_{t-1\vert t-1} (T_{s,k+1})^\top + Q_{s,k+1}$ \;
+          $P_{t\vert t-1}^{\infty} \leftarrow T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}$ \;
+          \BlankLine
+          $v_t \leftarrow y_t - \bfz^{\top} \hat{x}_{t\vert t-1}; K^{\ast}_t \leftarrow P_{t\vert t-1}\bfz; 
+              f_t^{\ast} \leftarrow \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$ \;
+          $K_t^{\infty} \leftarrow P^{\infty}_{t\vert t-1} \bfz; f_t^{\infty} \leftarrow \bfz^{\top} K^{\infty}_t$ \;
+          \BlankLine
+          $\hat{\bfx}_{t\vert t} \leftarrow \hat{\bfx}_{t\vert t-1} + \frac{v_t}{f^{\infty}_t} K_t^{\infty}$ \;
+          $P_{t\vert t}^{\infty} \leftarrow P_{t\vert t-1}^{\infty} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\infty})^{\top}$ \;
+          $P_{t\vert t} \leftarrow P_{t\vert t-1} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\ast})^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast} (K_t^{\infty})^{\top} + \frac{1}{(f_t^{\infty})^2} K_t^{\infty} (K_t^{\infty})^{\top}$ \;
+      }
+    \caption{$\mathrm{initial\_diffuse}(\bfy,\bfz,\sigma_{\varepsilon,w_t}^2,T_{s,k+1},Q_{s,k+1})$} \label{alg:initial-diffuse}
+\end{algorithm}
+\DecMargin{1em}
 
-    \For{$t\leftarrow i$ \KwTo $n$}{
-        $\sigma_{\varepsilon,w_t}^2 = \sigma_{\varepsilon}^2/w_t$ \;
+\begin{algorithm} 
+    \For{$t \leftarrow k$ \KwTo $1$}{
+      $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t - P^{\infty}_{t\vert t, (1,.)}\tilde{\lambda}_{t+1}$ \;
+      $L_t^{(0)} \leftarrow \lr{I_k - \frac{1}{f^{\infty}_t} K^{\infty}_t \bfz^{\top}} T_{s,k+1}$ \;
+      $L_t^{(1)} \leftarrow \lr{\frac{f_t^{\ast}}{(f_t^{\infty})^2} K_t^{\infty} \bfz^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast}\bfz^{\top}}T_{s,k+1}$ \;
+      $\tilde{\lambda}_t \leftarrow \frac{v_t}{f_t^{\infty}}(T_{s,k+1})^{\top} + (L_t^{(0)})^{\top}\tilde{\lambda}_{t+1} + (L_t^{(1)})^{\top}\hat{\lambda}_{t}$ \;
+      $\hat{\lambda}_{t-1} \leftarrow \lr{L_t^{(0)}}^{\top} \hat{\lambda}_{t}$ \;
+      $\hat{\lambda}_n = \boldsymbol{0}$ \;
     }
+    \caption{$\mathrm{initial\_state\_smoothing(\{\hat{x}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k,\hat{\lambda}_{k},\tilde{\lambda}_{k+1})}$} \label{alg:initial-smooth}
+\end{algorithm}
+\DecMargin{1em}
 
-    \For{$t\leftarrow k+1$ \KwTo $n$}{
-        
-        $s_t = D^{(x,k)}[t-k, t]$ \;        
-        $\bfc_{s,i} = (c_{t-k} / s_t, 0,\cdots, 0)^\top$ \;
-        $Q_{s,t} = \diag(\sigma_{\eta}^2 / s_t^2, 0, \cdots, 0)$ \;
-        $T_{s,t} = \boldsymbol{0}_{k\times k}$ \;
-        \For{$i\leftarrow 1$ \KwTo $k$}{
-            $T_{s,t}(1,i) = - D^{(x,k)}[t-k, t-i] / s_t$ \;
-        }        
-        \For{$i\leftarrow 2$ \KwTo $k$}{
-            $T_{s,t}(i,i-1) = 1$ \;
+\subsection{Specialized ADMM for TF on lines}
+
+\IncMargin{1em}
+\begin{algorithm} 
+    \SetKwData{Left}{left}\SetKwData{This}{this}\SetKwData{Up}{up}
+    \SetKwFunction{Union}{Union}\SetKwFunction{FindCompress}{FindCompress}
+    \SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+    \Input{observed signals $\bfy$, divided difference matrix $\Dkk\in\bbR^{(n-k-1,n)}$, maximum iterations $M$, tuning parameter $\lambda$, tolerance $\epsilon$.}
+    \Output{estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}
+    \BlankLine
+    
+    $(\bfz,\resvar,T_{s},Q_{s},\bfa^{0},\bfu^{0},\rho) \leftarrow$ Initialize$(\bfy,\Dkk,\lambda)$ \;
+
+    \For{$i\leftarrow 1$ \KwTo $M$}{
+        $\bftheta^{i} = \mathrm{KFS}(\bfy,\bfz,\resvar,\{T_{s,t}\}_{t=1}^n,\{Q_{s,t}\}_{t=1}^n)$ \;
+        \BlankLine
+        $\bfa^{i} = \mathrm{Soft}(\bfa, \Dkk\bftheta^{i} - \bfu^{i-1})$ \; 
+        $\bfu^{i} = \bfu^{i-1} + \bfa^{i} - \Dkk \bftheta^{i}$ \;
+
+        $r = \snorm{\Dkk \bftheta^{i} - \bfa^{i}} / (n-k-1)$ \text{(primal residual)} \;
+        $s = \rho \snorm{\Dkkt(\bfa^{i}-\bfa^{i-1})} / n$ \text{(dual residual)} \;
+        \If{$r < \epsilon \textrm{ and } s < \epsilon$} {
+          break
         }
     }
+    \Return $\bftheta$ \;
 
-    \caption{$\mathrm{initialize}(k,\rho,D^{(x,k)},\bfy,\bfw,\bfc)$}\label{alg:algo1-0}
-  \end{algorithm}\DecMargin{1em}
-  
-  
-  
-
+    \caption{The ADMM algorithm for trend filtering on lines in \eqref{eq:tf}} \label{alg:admm-tf}
+\end{algorithm}
+\DecMargin{1em}
 
 
+\IncMargin{1em}
+\begin{algorithm} 
+    \SetKwData{Left}{left}\SetKwData{This}{this}\SetKwData{Up}{up}
+    \SetKwFunction{Union}{Union}\SetKwFunction{FindCompress}{FindCompress}
+    \SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+    \Input{observed signals $\bfy$, divided difference matrix $\Dk\in\bbR^{(n-k,n)}$, maximum iterations $M$, tuning parameter $\lambda$, tolerance $\epsilon$.}
+    \Output{estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}
+    \BlankLine
+    $(\bfz,\resvar,T_{s},Q_{s},\bfa^{0},\bfu^{0},\rho) \leftarrow$ Initialize$(\bfy,\Dk,\lambda)$ \;
+    \For{$i\leftarrow 1$ \KwTo $M$}{
+        $\bftheta^{i} = \mathrm{KFS}(\bfy,\bfz,\resvar,\{T_{s,t}\}_{t=1}^n,\{Q_{s,t}\}_{t=1}^n)$ \;
+        \BlankLine
+        $\bfa^{i} = \mathrm{Soft}(\bfa, \Dk\bftheta^{i} - \bfu^{i-1})$ \; 
+        $\bfu^{i} = \bfu^{i-1} + \bfa^{i} - \Dk \bftheta^{i}$ \;
 
-%Below we list the pseudo code of the proposed Kalman filter algorithms. 
+        $r = \snorm{\Dk \bftheta^{i} - \bfa^{i}} /(n-k)$ \text{(primal residual)} \;
+        $s = \rho \snorm{\Dkt(\bfa^{i}-\bfa^{i-1})} / n$ \text{(dual residual)} \;
+        \If{$r < \epsilon \textrm{ and } s < \epsilon$} {
+          break
+        }
+    }
+    \Return $\bftheta$ \;
+    \caption{The specialized ADMM algorithm for trend filtering on lines in \eqref{eq:tf}} \label{alg:admm-tf-spec}
+\end{algorithm}
+\DecMargin{1em}
 
+
+\subsection{The general algorithm framework for trend filtering on paths with shared nodes}
+
+
+\begin{algorithm} 
+
+    \caption{The ADMM algorithm for trend filtering on paths with shared nodes} \label{alg:admm-tf-consensus}
+\end{algorithm}

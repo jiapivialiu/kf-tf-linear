@@ -1,406 +1,284 @@
-\section{The equivalence of the linear system in trend filtering and the state-space model}
+\section{The Kalman filter solver for the linear system of divided difference-regularized states}
+\label{sec:algo}
+% main body of the proposed KF algorithm
 
-In this section, we will propose an approach to solve the exact solution of the $\theta$ step in \eqref{eq:theta-obj} using a state-space model. 
-%It can be solved using Kalman filter in linear time, which avoids cubic-time matrix inverse. The proposed approach can also provide more numerically accurate estimates (for more digits). 
-We focus on $k\geq 2$, since there are multiple exact and direct algorithms to solve the $k=0$ case, e.g., \citet{johnson2013dynamic,condat2013direct}, and for $k=1$ the sparse matrix inverse in the $\theta$-step in \eqref{eq:theta-obj} can be solved using the tridiagonal matrix algorithm, also known as Thomas algorithm, which is in linear time complexity. 
+In this section, we discuss the details of expressing the linear system in \eqref{eq:tf-linear} in its equivalent state space model in \eqref{eq:original-state-model} and then explain a modified KF solver that can be easily generalized to accommodate the unequally spaced and weighted signals. 
+The proposed KF algorithm leverages the banded structure of the divided difference matrices to efficiently compute the numerically stable solutions of the linear systems, offering significant computational advantages over traditional methods. 
+Coupled with proximal algorithms, this approach is particularly well-suited for high-dimensional large-scale optimization problems.
 
-Before we define the state-space model, let's take a closer look at the transition between neighboring parameters in \eqref{eq:theta-obj}. For example, for $k = 2$, solving the second squared norm is equivalent to solving 
+\subsection{The state-space model} % a simple design with equaispaced, unweighted and univariate signals
+\label{sec:method-simple}
+
+Before we define the state-space model, let's take a closer look at the transition between neighboring parameters in \eqref{eq:tf-linear}. For example, for $k = 1$, minimizing the smoothness term in \eqref{eq:tf-linear} is equivalent to solving 
 \begin{equation}
   \begin{pmatrix}
-    D_{1,1} & D_{1,2} & D_{1,3} &  &  & \\
-     & D_{2,2} & D_{2,3} & D_{2,4} & & \\
+    \Ddo_{1,1} & \Ddo_{1,2} & \Ddo_{1,3} &  &  & \\
+     & \Ddo_{2,2} & \Ddo_{2,3} & \Ddo_{2,4} & & \\
      & & \vdots & \vdots & \vdots & \\
-     & & & D_{n-2,n-2} & D_{n-2,n-1} & D_{n-2,n}
+     & & & \Ddo_{n-2,n-2} & \Ddo_{n-2,n-1} & \Ddo_{n-2,n}
   \end{pmatrix} \begin{pmatrix}
     \theta_1 \\
     \theta_2 \\
     \vdots \\
     \theta_n
-  \end{pmatrix} = \begin{pmatrix}
-    c_2 \\
-    c_3 \\
+  \end{pmatrix} - \begin{pmatrix}
+    c_{2} \\%k+1
+    c_{3} \\
     \vdots \\
     c_{n-1}
+  \end{pmatrix} = \begin{pmatrix}
+    \eta_{2} \\
+    \eta_{3} \\
+    \vdots \\
+    \eta_{n-1}
   \end{pmatrix},
 \end{equation}
-where $D^{(k)}_{i,j}$ is the component in the $i$th row and $j$th column in matrix $D^{(k)}$. 
-Take the first row of $D^{(2)}$ as an example: $D^{(2)}_{1,1}\theta_1 + D^{(2)}_{1,2}\theta_2 + D^{(2)}_{1,3}\theta_3 = c_2$. Rearranging the terms gives $D^{(2)}_{1,3}\theta_3 = -D^{(2)}_{1,1}\theta_1 - D^{(2)}_{1,2}\theta_2 + c_2$. Define the state vector as $x_t := (\theta_t, \theta_{t-1})^{\top}$ with length $k=2$, and then we can rewrite the transition between parameters as the transition between state vectors 
+where $\Dkk_{i,j}$ is the component in the $i$-th row and $j$-th column of matrix $\Dkk$, $i=1,\dots,n-k-1,j=1,\dots,n$, and $\bfeta := \{\eta_t\}, \eta_t \stackrel{iid}{\sim} N(0,\sigma_{\eta}^2)$ given $\sigma_{\eta}^2$, $t=2,\dots,n-1$. 
+Take the first row of $\Ddo$ as an example: $\Ddo_{1,1}\theta_1 + \Ddo_{1,2}\theta_2 + \Ddo_{1,3}\theta_3 = c_2$. Rearranging the terms gives $\Ddo_{1,3}\theta_3 = -\Ddo_{1,1}\theta_1 - \Ddo_{1,2}\theta_2 + c_2$. 
+
+% for any t do:
+Define the state vector as $\bfx_t := (\theta_t, \theta_{t-1})^{\top}$, $t=2,\dots,n$. The divided difference between neighboring parameters can then be written as the following state transition equation, at time point $t=3,\dots,n$, 
 \begin{equation} \label{eq:state-eq}
-<<<<<<< HEAD
-  (D^{(2)}_{1,3}, 0)\ x_3 = \begin{pmatrix}
-=======
   \begin{pmatrix}
-    D^{(2)}_{1,3} & 0\\
+    D^{(2)}_{t-2,t} & 0\\
     0 & 1
-  \end{pmatrix}\ x_3 = \begin{pmatrix}
->>>>>>> bc50cd7 (update manuscript a bit)
-    - D^{(2)}_{1,2} & - D^{(2)}_{1,2} \\
+  \end{pmatrix}\ \bfx_t = \begin{pmatrix}
+    - D^{(2)}_{t-2,t-1} & - D^{(2)}_{t-2,t-2} \\
     1 & 0
-  \end{pmatrix} x_2 + \begin{pmatrix}
-    c_2 \\
+  \end{pmatrix} \bfx_{t-1} + \begin{pmatrix}
+    c_{t-1} \\
+    0 
+  \end{pmatrix} + \begin{pmatrix}
+    \eta_{t-1} \\
     0 
   \end{pmatrix}.
 \end{equation}
 
-
-\subsection{The proposed state-space model with scaled predicted states and mean adjustment}
-
-Let's now generalize the example in \eqref{eq:state-eq} to all orders $k\geq 2$. 
-Define the state vector as 
-$\bfx_t = \lr{\theta_t, \theta_{t-1}, \cdots, \theta_{t-k+1}}^{\top} \in \bbR^k, t = 0, 1, \cdots, n,$ with $\theta_j=0$ for $j<1$. 
-Define $\bfc_{t-1} := (c_{t-1}, 0, \cdots, 0)^{\top}$ as a vector of length $k$ with only the first component nonzero for $t=1,\cdots,n$, where $c_{t-1}=0$ for $t=1,\cdots,k$.
-
-Define the factor on the state vector $x_t$ for $t\geq k+1$ as 
+% generalize to all degrees k
+Let's now generalize the example in \eqref{eq:state-eq} to all degrees $k\geq 1$. 
+For $t=0,\cdots,n$ including the diffuse for initial states, define the state vector as 
+$\bfx_t := \lr{\theta_t, \theta_{t-1}, \cdots}^{\top} \in \bbR^{k+1}$ with $\theta_{\cdot}=0, \forall \cdot<1$ being uninformative. 
+Let $\bfc_{t-1} := (c_{t-1}, 0, \cdots, 0)^{\top}$ and $\bfeta_{t-1} := (\eta_{t-1}, 0, \cdots, 0)^{\top}$ be vectors of length $k+1$ with only the first components nonzero.
+% t>=k+2
+For the regular iterate $t\geq k+2$, define the scale matrix of $\bfx_t$ as $S_t = \diag(s_t,1,\dots,1)$, which is a diagonal matrix with all $1$s on the diagonal except the first diagonal component $s_t := \Dkk_{t-k-1,t}$. 
+%For equispaced designs, $s_t$ is constant for all $t$.
+For $t\geq k+2$, define the transition matrix on $x_{t-1}$ for $t\geq k+1$ as 
 \begin{equation}
-  S_t := \begin{pmatrix} 
-    s_t & & & \\
-    & 1 & & \\ 
-    & & \cdots & \\ 
-    & & & 1 
-  \end{pmatrix}\in\bbR^{k\times k},
+  T_{t-1} := 
+  \left(
+  \begin{array}{ccc:cc}
+      -\Dkk_{t-k-1,t-1} & -\Dkk_{t-k-1,t-2} & \cdots & -\Dkk_{t-k-1,t-k-1} \\
+      \noalign{\vspace{2pt}}
+      \hdashline
+      \noalign{\vspace{2pt}}
+       & I_k & & \bfo \\
+  \end{array}
+\right)
+\in \bbR^{(k+1)\times (k+1)},
 \end{equation}
-a diagonal matrix with all diagonal terms to be $1$ except the first one $s_t := D^{(k)}_{t-k,t}$.  
-Define the transition matrix on $x_{t-1}$ for $t\geq k+1$ as 
-\begin{equation}
-  T_{t-1} := \begin{pmatrix}
-    -D^{(k)}_{t-k,t-1} & -D^{(k)}_{t-k,t-2} & \cdots & -D^{(k)}_{t-k,t-k} \\
-    1 &  & & 0 \\
-     & \ddots & & \vdots\\
-     & & 1 & 0
-  \end{pmatrix} \in \bbR^{k\times k},
-\end{equation}
-where the first row contains the components from the divided matrix for the transition from previous $k$ parameters to the latest $\theta_t$ and the rows below is the augmented matrix of identity matrix and a vector of $0$s, i.e., $(I_{k-1} | \boldsymbol{0})$ for the identical one-on-one relationship between previous $k$ parameters and themselves. 
-For $t=1,\cdots,k$, we take $S_t=S_{k+1}$ and $T_{t-1}=T_{k}$. 
-For evenly spaced signals $\bfy$, the nonzero band of $D^{(k)}$ is same for each row, i.e., $\big\{{k\choose j}\big\}$ for $j=0,...,k$ with alternating ($\pm 1$) signs, so the scale and transition matrices can be simplified as stationary $S$ and $T$ that only depend on order $k$. 
+where the first row contains the components from the divided difference matrix for the transition from previous $k+1$ parameters to the latest $\theta_t$ and the rows below is the augmented matrix of identity matrix and a vector of $0$s, i.e., $(I_k | \bfo)$ for the identical one-to-one correspondence on previous $k$ parameters. 
+% t<k+2
+For the diffuse iterate $1\leq t<k+2$, the matrices $S_t=S_{k+2}$ and $T_{t-1}=T_{k+1}$ take the same values as the first regular iterate at $t=k+2$. 
 
-We now rewrite the $\theta$-step objective in \eqref{eq:linear-state-space} as a state-space model with Gaussian noises. 
-The state-space model includes the following state transition equation with 
-mean adjustments and the observation equation respectively
-\begin{equation} \label{eq:original-state-space}
+% equispaced design
+For evenly spaced signals $\bfy$, the nonzero band of $\Dkk$ is same for each row, i.e., $\big\{{k+1\choose j}\big\}$ for $j=0,...,k+1$ with alternating ($\pm 1$) signs, so the scale and transition matrices can be simplified as stationary $S$ and $T$ that only depend on order $k+1$. 
+
+
+\subsubsection{State-space model with scaled predicted states and mean adjustment}
+
+We now define the linear state-space model for the sparse linear system in \eqref{eq:tf-linear}. 
+For each time point $t\geq 1$, the state-space model includes the following state transition equation with 
+mean adjustments and the observation equation: 
+\begin{equation} \label{eq:original-state-model}
   \begin{split}
-    S_{t} \bfx_{t} &= T_{t-1} \bfx_{t-1} + \bfc_{t-1} + \boldsymbol{\eta}_{t-1},\quad   \boldsymbol{\eta}_{t-1} \sim N(\boldsymbol{0}, Q) \\
-    \sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad 
-    \varepsilon_{t} \sim N(0, \sigma_{\varepsilon}^2),
+    S_{t} \bfx_{t} &= T_{t-1} \bfx_{t-1} + \bfc_{t-1} + \bfeta_{t-1},\quad \bfeta_{t-1} \sim N(\bfo, Q) \\
+    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
+    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
   \end{split}
 \end{equation}
-where $\boldsymbol{\eta}_{t-1} = (\eta_{t-1}, 0, \cdots, 0)^\top$ is a vector of length $k$ with the first component $\eta_{t-1}\sim N(0, \sigma^2_{\eta})$, so that $Q=\diag(\sigma^2_{\eta},0,\cdots,0)$, $\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$ is of length $k$, $\eta_{t-1}$ and $\varepsilon_{t}$ are mutually and serially independent for $t=1,\cdots,n$. 
-%Define $y_{w,t}\in\bbR$ is the squared root-weighted $t\th$ component of $\bfy$, i.e., the $t\th$ component of $W^{\fr{2}}\bfy$. 
-
+where $\bfy=\{y_t\}_{t=1}^n$ are the univariate observed signals, 
+$\bfz = (1, 0,\cdots, 0)^{\top}$ is the transformation vector with length $k+1$, $Q=\diag(\sigma^2_{\eta},0,\cdots,0)$ given $\sigma^2_{\eta}$, $\sigma^2_{\eta} / \resvar = \rho$, 
+and state residuals and observation disturbances are mutually and serially independent.
+% hide weighted version here
+%$\bfeta_{t-1} = (\eta_{t-1}, 0, \cdots, 0)^\top$ is a vector of length $k$ with the first component $\eta_{t-1}\stackrel{iid}{\sim} N(0, \sigma^2_{\eta})$ for $t=k+1,\dots,n$,
+%$\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$, Define $y_{w,t}\in\bbR$ is the squared root-weighted $t\th$ component of $\bfy$, i.e., the $t\th$ component of $W^{\fr{2}}\bfy$. 
+%
+Compared to the state transition in \eqref{eq:state-eq}, the state transition equation in \eqref{eq:original-state-model} is extended to all $t\geq 1$, where the scale and transition matrices stay the same for $t\leq k+1$, with zero $\theta_i$ parameters for $i\leq 0$, same noise distribution and no mean adjustment in the first $k$ transitions. 
 % an alternative scaled equations 
-Arranging the terms, we can rewrite the observation and state equations as 
-\begin{equation} \label{eq:scaled-state-space}
+Arranging the terms in the state transition equation in \eqref{eq:original-state-model}, the rescaled state-space model defined as 
+\begin{equation} \label{eq:scaled-state-model}
   \begin{split}
-    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \bfc_{s,t} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
-    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{w,t},\quad 
-    \varepsilon_{w,t} \sim N(0, \sigma_{\varepsilon, w_t}^2),
+    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \bfc_{s,t} + \bfeta_{s,t}, \quad \bfeta_{s,t} \sim N(\bfo, Q_{s,t}) \\
+    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{t},\quad 
+    \varepsilon_{t} \sim N(0, \resvar),
   \end{split}
 \end{equation}
-where $\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$ with variance $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$, $\bfc_{s,t} := S_{t}^{-1}\bfc_{t-1}  = (c_{t-1}/s_{t}, 0,...,0)$, and 
-$\boldsymbol{\eta}_{s,t} := S_{t}^{-1} \boldsymbol{\eta}_{t-1} = (\eta_{t-1}/s_{t}, 0,...,0)$ with variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = \diag(\sigma^2_{\eta} / s_{t}^2, 0,\cdots,0)$, 
-and $T^s_{t} := S_{t}^{-1}T_{t-1}$, which is
+%$\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$, $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$,
+where $\bfc_{s,t} := S_{t}^{-1}\bfc_{t-1}  = (c_{t-1}/s_{t}, 0,...,0)^{\top}$ is the scaled mean adjustment, and 
+$\bfeta_{s,t} := S_{t}^{-1} \bfeta_{t-1} = (\eta_{t-1}/s_{t}, 0,...,0)^{\top}$ is the state residuals with the variance-covariance matrix $Q_{s,t} := S_{t}^{-1} Q \lr{S_{t}^{-1}}^{\top} = \diag(\sigma^2_{\eta} / s_{t}^2, 0,\cdots,0)$. 
+The scaled transition matrix from states $\bfx_{t-1}$ to $\bfx_t$ is $T_{s,t} := S_{t}^{-1}T_{t-1}$, i.e., 
 \begin{equation}
   T_{s,t} = \begin{pmatrix}
-    -D^{(k)}_{t-k,t-1}/s_{t} & -D^{(k)}_{t-k,t-2}/s_{t} & \cdots & -D^{(k)}_{t-k,t-k}/s_{t} \\
+    -\Dkk_{t-k-1,t-1}/s_{t} & -\Dkk_{t-k-1,t-2}/s_{t} & \cdots & -\Dkk_{t-k-1,t-k}/s_{t} \\
     1 & & & 0 \\
      & \ddots & & \vdots \\
      &  & 1 & 0 
-  \end{pmatrix}
+  \end{pmatrix}, 
 \end{equation}
-with $s_t := D^{(k)}_{t-k,t}$. We call $T_{s,t}$ the \textit{scaled} transition matrix from states $x_{t-1}$ to states $x_t$. 
-For evenly spaced signals, since $D^{(k)}$ has same nonzero band per row, $T_{s,t}$ and $Q_{s,t}$ are constant per $t=k+1,\cdots,n$. 
-
+where $s_t = \Dk_{t-k-1,t}$. 
+For evenly spaced signals, since $\Dkk$ has same nonzero band per row, so that the same scale and transition matrices are used for each time point $t\geq 1$. 
 
 
 \begin{lemma}[Equivalence of the state-space model and the linear system in trend filtering]
-  With $\sigma_{\varepsilon}^2/\sigma^2_{\eta} = \rho$, solving the $\theta$ step in \eqref{eq:theta-obj} in the ADMM iteration solving the trend filtering problem 
-  is equivalent to solving the linear state-space model with mean adjustment and scaled new states in \eqref{eq:original-state-space}, 
-  or alternatively \eqref{eq:scaled-state-space}.
+  With $\sigma^2_{\eta}/\resvar = \rho$, solving the $\theta$ step in \eqref{eq:tf-linear} in the ADMM iteration solving the trend filtering problem 
+  is equivalent to solving the linear state-space model with mean adjustment and scaled new states in \eqref{eq:original-state-model}, 
+  or alternatively \eqref{eq:scaled-state-model}.
   \begin{proof}
     See Appendix A.1.
   \end{proof}
 \end{lemma}
 
-\subsection{Comparison of the proposed state-space model with the standard linear state-space model}
+
+\subsubsection{Theoretical considerations on ``slicing''}
 
 % explain the difference and the advantage of using the latter one
-Compared to \eqref{eq:linear-state-space}, we switch the sequence the observation and state equations in \eqref{eq:original-state-space}. In \eqref{eq:linear-state-space}, there is a one-step forecasting in the state equation at time $t=n$, while in \eqref{eq:original-state-space}, there is no forecasting, but a state-update step before observation is involved. 
-%With this said, the difference between the two expressions is beyond the surface. 
-
-% why it's necessary and useful
-It changes how the information is updated per iteration and accumulated to the next. In \eqref{eq:linear-state-space}, $\hat{\bfx}_{t\vert t-1}$ and $P_{t\vert t-1}$ are the output per iterate $t$, while in \eqref{eq:original-state-space} $\hat{\bfx}_{t\vert t}$ and $P_{t\vert t}$ are the output. 
-
-% the other way may also work? why?
+Compared to the original state space model in \eqref{eq:tf-state-space}, we switch the order of the observation and state equations in \eqref{eq:original-state-model}. In \eqref{eq:tf-state-space}, for time point $t$, there is a one-step forecasting on states at time $t+1$ given $t$; while in \eqref{eq:original-state-model}, we predict the states at $t$ given $t-1$ and then update the states given observation $y_t$. 
+Therefore, the real update sequence is unchanged, but the computation at each time point is sliced in a different way. 
+The reason for this ``slicing'' of tasks per iterate helps align the correct scale and transition multipliers $S_t,T_{t-1}$ of state vectors. 
 
 
+\subsection{The diffuse Kalman filtering and smoothing algorithm}
 
+% general idea of KF
+Let's now discuss the main steps of the Kalman filtering and smoothing algorithm (including the initial-state diffuse) for solving the scaled state-space model in \eqref{eq:scaled-state-model}, and the computation considerations. 
+The linear state space model recursively updates the posterior distribution of the hidden states, where both prior and likelihood distributions are Gaussian, leading to Gaussian posterior due to conjugacy. Kalman filter performs sequential updates of the mean and variance of the hidden states. 
 
-\section{The Kalman filter algorithm for the proposed state-space model}
-\label{sec:kf}
+% two main steps in forward KF
+Denote the state vector at time $i$ given observed signals up until time $j$ as $\bfx_{i\vert j}, i,j= 0,\dots, n$ with $\bfx_{0\vert 0}$ as the initial states given no observations, and the corresponding mean vector and the variance-covariance matrix as $\bfa_{i\vert j}$ and $P_{i\vert j}$ respectively. 
+The forward Kalman filter propagation operates in two main steps recursively: prediction and update. 
+The prediction step predicts $\bfx_{t\vert t-1}$ using state transition given $\bfx_{t-1\vert t-1}$, and the update step updates the posterior of states $\bfx_{t\vert t}$ given the prior $\bfx_{t\vert t-1}\sim N(a_{t\vert t-1}, P_{t\vert t-1})$ and the likelihood $y_t\vert \bfx_{t\vert t-1}\sim N(\bfz^{\top}\bfx_{t\vert t-1}, \resvar)$. 
+% backward 
+The forward Kalman filter propagation is followed by a backward smoothing to find the estimated states; see Section \ref{sec:kf-smoother}. 
+The Kalman filter depends on the knowledge of the prior states $\bfx_{k\vert k} \sim N(a_{k\vert k}, P_{k\vert k})$. 
 
-% define everything
-Define $Y_t := (y_1, \cdots, y_t)^{\top}$ as a sequence of observations up until time $t$. Denote a state vector $\bfx_{i\vert j} := \bfx_i\vert Y_j$ as the states at time $i$ given observations up until time $j$ for each $i,j=1,\cdots,n$ with $\bfx_{0\vert 0}$ as the initial states given no observations. Define the expectation and variance of $\bfx_{i\vert j}$ as $\hat{\bfx}_{i\vert j}:= \bbE(\bfx_{i\vert j})$, $P_{i\vert j} := V(\bfx_{i\vert j})$ for each $i,j=1,\cdots,n$. 
+% pseudo-code
+Pseudo-code of the entire algorithm solving the sparse linear system in \eqref{eq:tf-linear}, or equivalently the state-space model in \eqref{eq:scaled-state-model}, can be found in Algorithm \ref{alg:kf-algo}. 
+% initial diffuse and smoothing
+When the prior information is unknown, an initial diffuse needs to be applied to learn from the first few observed signals, and the initial smoothing is needed to compute the estimates backward given all observations are involved. Details will be discussed in Section \ref{sec:initial}. 
+% more in appendix
+Detailed derivation of the algorithms of forward filter, backward smoothing, and the diffuse and smoothing of initial states are deferred to Appendix \ref{sec:append-lemma}, and algorithms are deferred to Appendix \ref{sec:append-algo}. 
 
-\subsection{Kalman filter propagation and state smoothing}
-
-We assume there is no prior knowledge on the expectations and variance-covariance matrix of the states, so we start from the zero mean and infinity variance, where the states are mutually independent. We take a few steps to learn the distribution of states before regular Kalman filter recursion. 
-For time $t\geq k+1$, given $x_{t-1|t-1} \sim N(\hat{x}_{t-1\vert t-1}, P_{t-1\vert t-1})$, a new observation $y_t$, and the variance of disturbances, we can proceed to the regular forward propagation to update the expectations and variance-covariance matrices of $x_{t\vert t-1}$ and then $x_{t\vert t}$ per iterate $t$. 
-With a new observation $y_t$, let $v_t := y_t - \bfz^{\top} \hat{x}_{t\vert t-1}$ be the prediction error. The algorithm is in Algorithm \ref{alg:algo1}. 
-There are multiple approaches to solve the Kalman filter smoothing. We apply modified Bryson-Frazier (MBF) smoother, which does not require matrix inverse. 
 
 \IncMargin{1em}
-\begin{algorithm}
+\begin{algorithm} 
     \SetKwData{Left}{left}\SetKwData{This}{this}\SetKwData{Up}{up}
     \SetKwFunction{Union}{Union}\SetKwFunction{FindCompress}{FindCompress}
     \SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
-    \Input{$k$, $\rho$, $D^{(x,k)}$, $\bfy = \{y_i\}_{i=1}^n, \bfw = \{w_i\}_{i=1}^n$, $\bfc = \{c_{i}\}_{i=1}^{n-k}$.}
-    \Output{$\hat{\bftheta} = \{\hat{\theta}_i\}_{i=1}^n$.}
+    \Input{observed signals $\bfy$, transformation vector $\bfz$, variances $Q_{s,t}$ and $\resvar$ with $\resvar / \sigma^2_{\eta} = \rho$, scaled mean adjustment $\bfc_{s,t}$, transition matrix $T_{s,t}$ given degree $k$ for all $t=1,\dots,n$.}
+    \Output{estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}
     \BlankLine
     
     %$(r,d,\bfz,\hat{x}_{0\vert 0}, P_{0\vert 0},P_{0\vert 0}^{\infty}, \{\bfc_{s,i}\}_{i=k+1}^n, \{T_{s,i}\}_{i=k+1}^n, \{Q_{s,i}\}_{i=k+1}^n, \hat{\lambda}_0, \{\sigma_{\varepsilon, w_{i}}^2\}_{i=1}^n) \leftarrow $
-    $(\{T_{s,t},Q_{s,t},\bfc_{s,t}\}_{t=k+1}^n,\{\sigma_{\varepsilon,w_t}^2\}_{t=1}^n,\bfz,\hat{\lambda}_n)\leftarrow \mathrm{initialize}(k,\rho,D^{(x,k)},\bfy,\bfw,\bfc)$ [\textbf{Algorithm} \ref{alg:algo1-0}] \;
-
-    $(\{\hat{\bfx}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k) \leftarrow \mathrm{initial\_diffuse}(\bfy,\bfz,\{\sigma_{\varepsilon,w_t}^2\}_{t=1}^k, T_{s,k+1},Q_{s,k+1})$ [\textbf{Algorithm} \ref{alg:algo1-1}] \;
+    %Initialize transition matrices $\{T_{s,t},Q_{s,t},\bfc_{s,t}\}_{t=k+1}^n,\{\sigma_{\varepsilon,w_t}^2\}_{t=1}^n,\bfz,\hat{\lambda}_n$\; %\leftarrow \mathrm{initialize}(k,\rho,D^{(x,k)},\bfy,\bfw,\bfc)$ \; %[\textbf{Algorithm} \ref{alg:algo1-0}] \;
+    \For{$t\leftarrow 1$ \KwTo $k$}{
+        $\bfa_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty} \leftarrow \mathrm{initial\_diffuse}(y_t,\bfz,\resvar, T_{s,t},Q_{s,t})$[\textbf{Algorithm} \ref{alg:initial-diffuse}] \;
+    }
     
     \For{$t\leftarrow k+1$ \KwTo $n$}{
-        $\hat{\bfx}_{t\vert t-1} \leftarrow T_{s,t} \hat{\bfx}_{t-1\vert t-1} + \bfc_{s,t}$ \;
-        $P_{t\vert t-1} \leftarrow T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}$ \;
+        $\bfa_{t\vert t-1} \leftarrow T_{s,t} \bfa_{t-1\vert t-1} + \bfc_{s,t}$ (one-step ahead predictor) \;
+        $P_{t\vert t-1} \leftarrow T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}$ (predictor variance) \;
         \BlankLine
-        $v_t \leftarrow y_t - \bfz^{\top} \hat{\bfx}_{t\vert t-1}; K_t \leftarrow P_{t\vert t-1}\bfz; f_t \leftarrow \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ \;
+        $v_t \leftarrow y_t - \bfz^{\top} \bfa_{t\vert t-1}$ (prediction error) \;
+        $f_t \leftarrow \bfz^{\top} P_{t\vert t-1}\bfz + \resvar$ (variance of the prediction error) \;
+        $K_t \leftarrow  \frac{1}{f_t} P_{t\vert t-1}\bfz$ (Kalman gain) \;
         \BlankLine
-        $\hat{\bfx}_{t\vert t} \leftarrow \hat{\bfx}_{t\vert t-1} + \frac{1}{f_t}K_t v_t$ \;
-        $P_{t\vert t} \leftarrow \lr{I - \frac{1}{f_t}K_t \bfz^{\top}} P_{t\vert t-1}$ \;
+        $\bfa_{t\vert t} \leftarrow \bfa_{t\vert t-1} + K_t v_t$ (updated/filtered estimator) \;
+        $P_{t\vert t} \leftarrow \lr{I - K_t \bfz^{\top}} P_{t\vert t-1}$ (updated variance) \;
     }
     
     %$\mathrm{state\_smoothing}$ in \textbf{Algorithm} \ref{alg:algo1-3} \;
     \For{$t\leftarrow n$ \KwTo $k+1$}{
-        $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t$ \;
-        $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t$ \;
+        $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,:)} \hat{\lambda}_t$\footnotemark \;
+        $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfz + \lr{I - K_t \bfz^{\top}}^{\top} \hat{\lambda}_t$ \;
         $\hat{\lambda}_{t-1} \leftarrow \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t}$ \;
     }
     
-    $(\hat{\theta}_k,\cdots,\hat{\theta}_1) \leftarrow \mathrm{initial\_state\_smoothing}(\{\hat{\bfx}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k,\hat{\lambda}_{k},\tilde{\lambda}_{k+1})$ [\textbf{Algorithm} \ref{alg:algo1-2}] \;
-          
-    \caption{Kalman filter algorithm for state-space model in \eqref{eq:scaled-state-space}}\label{alg:algo1}
-\end{algorithm}\DecMargin{1em}
+    \For{$t\leftarrow k$ \KwTo $1$}{
+        $\hat{\theta}_t \leftarrow \mathrm{initial\_state\_smoothing}(\bfa_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty},\hat{\lambda}_{t},\tilde{\lambda}_{t+1})$ [\textbf{Algorithm} \ref{alg:initial-smooth}] \;
+    } 
 
-The functions for diffuse initialization and initial state smoothing are explained in Section \ref{sec:diffuse} below. We defer the initialization to Appendix \ref{sec:algo}.
+    \Return $\bftheta$ \;
 
-\subsection{Diffuse initialization and initial state smoothing}
-\label{sec:diffuse}
-
-Assume the prior knowledge on the states is zero mean, $a_{1\vert 0} = 0$ and $P_{1\vert 0} := \kappa P^{\infty}_1 + P^{\ast}_1$ consists of two parts, with $\kappa \to\infty$, $P^{\infty}_1 = I_k$, and $P^{\ast}_1 = \boldsymbol{0}$. So that $P_{1\vert 0}$ has infinity variances and covariances on and between all initial states. We perform the diffuse initialization to learn the variance-covariance matrix of the states for a few steps. 
-For here $P^{\infty}_1 = I_k$, where $k$ is the order of the divided difference matrix, $D^{(k)}$, so that we expect the diffuse initialization will take $k$ iterates to learn $P^{\ast}$ and diminish $P^{\infty}$ to zero.
-% explain why the diffuse initialization requires k steps
-
-In diffuse initialization, for $t=1,\cdots,k$, define the Kalman gain as $K_t = \kappa K_t^{\infty} + K_t^{\ast}$ and relevant parameters $f_t = \kappa f_t^{\infty} + f_t^{\ast}$ accordingly. The algorithm is in Algorithm \ref{alg:algo1-1}. 
-
-\begin{algorithm}
-  \SetKwInOut{Initialization}{Initialization}
-  \Initialization{$\hat{x}_{0\vert 0} = \boldsymbol{0}_{k\times 1}, P_{0\vert 0} = \boldsymbol{0}_{k\times k}, P_{0\vert 0}^{\infty} = I_k$.}
-  \For{$t \leftarrow 1$ \KwTo $k$}{
-        $\hat{\bfx}_{t\vert t-1} \leftarrow T_{s,k+1} \hat{\bfx}_{t-1\vert t-1}$ \;
-        $P_{t\vert t-1} \leftarrow T_{s,k+1} P_{t-1\vert t-1} (T_{s,k+1})^\top + Q_{s,k+1}$ \;
-        $P_{t\vert t-1}^{\infty} \leftarrow T_{s,k+1} P^{\infty}_{t-1\vert t-1} (T_{s,k+1})^{\top}$ \;
-        \BlankLine
-        $v_t \leftarrow y_t - \bfz^{\top} \hat{x}_{t\vert t-1}; K^{\ast}_t \leftarrow P_{t\vert t-1}\bfz; 
-            f_t^{\ast} \leftarrow \bfz^{\top}K^{\ast}_t + \sigma_{\varepsilon, w_{t}}^2$ \;
-        $K_t^{\infty} \leftarrow P^{\infty}_{t\vert t-1} \bfz; f_t^{\infty} \leftarrow \bfz^{\top} K^{\infty}_t$ \;
-        \BlankLine
-        $\hat{\bfx}_{t\vert t} \leftarrow \hat{\bfx}_{t\vert t-1} + \frac{v_t}{f^{\infty}_t} K_t^{\infty}$ \;
-        $P_{t\vert t}^{\infty} \leftarrow P_{t\vert t-1}^{\infty} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\infty})^{\top}$ \;
-        $P_{t\vert t} \leftarrow P_{t\vert t-1} - \frac{1}{f_t^{\infty}} K_t^{\infty} (K_t^{\ast})^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast} (K_t^{\infty})^{\top} + \frac{1}{(f_t^{\infty})^2} K_t^{\infty} (K_t^{\infty})^{\top}$ \;
-    }
-  \caption{$\mathrm{initial\_diffuse}(\bfy,\bfz,\sigma_{\varepsilon,w_t}^2,T_{s,k+1},Q_{s,k+1})$}\label{alg:algo1-1}
-\end{algorithm}\DecMargin{1em}
-
-The backward smoothing of the initial states is in Algorithm \ref{alg:algo1-2}.
-
-\begin{algorithm}
-  \For{$t \leftarrow k$ \KwTo $1$}{
-    $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t - P^{\infty}_{t\vert t, (1,.)}\tilde{\lambda}_{t+1}$ \;
-    $L_t^{(0)} \leftarrow \lr{I_k - \frac{1}{f^{\infty}_t} K^{\infty}_t \bfz^{\top}} T_{s,k+1}$ \;
-    $L_t^{(1)} \leftarrow \lr{\frac{f_t^{\ast}}{(f_t^{\infty})^2} K_t^{\infty} \bfz^{\top} - \frac{1}{f_t^{\infty}} K_t^{\ast}\bfz^{\top}}T_{s,k+1}$ \;
-    $\tilde{\lambda}_t \leftarrow \frac{v_t}{f_t^{\infty}}(T_{s,k+1})^{\top} + (L_t^{(0)})^{\top}\tilde{\lambda}_{t+1} + (L_t^{(1)})^{\top}\hat{\lambda}_{t}$ \;
-    $\hat{\lambda}_{t-1} \leftarrow \lr{L_t^{(0)}}^{\top} \hat{\lambda}_{t}$ \;
-    $\hat{\lambda}_n = \boldsymbol{0}$ \;
-  }
-  \caption{$\mathrm{initial\_state\_smoothing(\{\hat{x}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty}\}_{t=1}^k,\hat{\lambda}_{k},\tilde{\lambda}_{k+1})}$} \label{alg:algo1-2}
-\end{algorithm}\DecMargin{1em}
-
-%\subsubsection*{Simplify for evenly spaced signals}
+    \caption{\textrm{KFS}: The diffuse Kalman filtering and smoothing algorithm for state-space model in \eqref{eq:scaled-state-model}} \label{alg:kf-algo}
+\end{algorithm}
+\DecMargin{1em}
+\footnotetext{$\hat{\bfx}_{t\vert t, 1}$ is the first component of the state vector $\hat{\bfx}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of $P_{t\vert t}$.}
 
 
+\subsubsection{The forward Kalman filter propagation and backward smoothing}
+\label{sec:kf-smoother}
 
-\section{More application in trend filtering-related problems}
-
-\subsection{Trend filtering with exponential-family loss on lattices} %4.1
-
-% define the problem and the linear system
-
-
-\subsubsection{Application in reproduction time estimation for infectious diseases} %trend filtering with weighted Poisson loss
-
-%The trend filtering with Poisson loss solves the following estimator 
-%\begin{equation} 
-%  \widehat{\theta}_{\mathrm{PTF}}
-%  = \Argmin{\theta\in\bbR^n} \exp(\theta) - \bfy^\top \theta + \lambda 
-%  \snorm{D^{(k+1)} \theta}_1,
-%\end{equation}
-%There is no closed-form solution for this objective, and we iteratively solve the 
-%approximated problem by replacing the Poisson loss by its second-order Taylor expansion 
-%until the original objective converges to its global minimum. 
-
-The application in instantaneous reproduction number estimation proposed by \cite{liu2024rtestim}, called \texttt{rtestim}, is defined as 
-\begin{equation} \label{eq:rt-ptf}
-  \widehat{\theta}_{\mathrm{\calR_t}} 
-  = \Argmin{\theta\in\bbR^n} \eta^\top \exp(\theta) - \bfy^\top \theta + \lambda 
-  \snorm{D^{(k+1)} \theta}_1,
-\end{equation}
-where $\eta$ represents the total infectiousness of past incidence. 
-
-%\subsubsection*{Proximal Newton method with specialized ADMM}
-The problem can be solved by the proximal Newton method with specialized ADMM \citep{ramdas2016fast,parikh2014proximal}.
-Define the auxiliary variable $\bfz:= D^{(k)}\theta$. 
-At the $(j+1)\th$ Newton step, the scaled augmented Lagrangian is 
-$$\mathcal{L}_{\lambda, \rho}(\theta, \bfz, \bfu) = \fr{2}
-\norm{\theta - \bfy^{j}}_{W^j}^2 + \lambda \norm{D^{(1)}\bfz}_1 +
-\frac{\rho}{2} \norm{D^{(k)}\theta - \bfz + \bfu}^2 - \frac{\rho}{2}
-\norm{\bfu}^2, $$
-where $\bfy$ is the centred variable at Newton's iterate $j$, 
-$W^j$ is a diagonal matrix with the recomputed weights at 
-Newton's iterate $j$ on the diagonal, $\rho$ is a scaled dual parameter, 
-$\bfu$ is the dual variable. 
-%The scaled augmented Lagrangian for the Poisson trend filtering is identical 
-%to the one of Gaussian trend filtering if we hide the Newton's iterate number 
-%in the Poisson trend filtering by denoting $\bfy:=\bfy^j, W:=W^j$. 
-%For both trend filtering problems, ADMM solves the following subproblems 
-%sequentially at iteration $l+1$ given $l$, 
-%\begin{equation}
-%  \begin{split}
-%    \theta^{l+1} &:= \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
-%    \frac{\rho}{2} \norm{D^{(k)} \theta - \bfz^l + \bfu^l}_2^2, \\
-%    \bfz^{l+1} &:= \Argmin{\bfz} \frac{\lambda}{\rho} \norm{D^{(1)} \bfz}_1 +
-%    \fr{2} \norm{D^{(k)} \theta^{l+1} - \bfz + \bfu^l}_2^2, \\
-%    \bfu^{l+1} &\leftarrow \bfu^l + D^{(k)} \theta^{l+1} - \bfz^{l+1}.
-%  \end{split}
-%\end{equation}
-For notational simplicity, we hide the iterate number $l$ and let $\bfc := \bfz - \bfu$. 
-Applying ADMM, the $\theta$-step can be written as 
-\begin{equation}
-  \hat{\theta} := \Argmin{\theta} \fr{2} \norm{\theta - \bfy}_{W}^2 + 
-\frac{\rho}{2} \norm{D^{(k)} \theta - \bfc}_2^2, 
-\end{equation}
-which is equivalent to the linear system: 
-\begin{equation}
-	\lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}} \hat{\theta} = W \bfy + \rho \lr{D^{(k)}}^{\top} \bfc.
-\end{equation}
-% Numerical instability of matrix inversion in $\theta$ step: 
-%However, for large-scale data, the matrix inversion solves the inverse of a large banded matrix, which is numerically unstable. 
-
-
-\subsection{Trend filtering on binary trees} %4.2
-
-
-
-
-\subsection{Discrete-time natural trend filtering} %4.3
-
-The discrete-time natural trend filtering differs from the original trend filtering problem by the boundary constraints. It eliminates the edge problem in the original trend filtering estimator, where the edges can yield unrealistically extreme curvature, by penalizing the ends of estimators with a lower-degree curvature. The natural trend filtering estimator is defined following \cite{tibshirani2022divided} as
+% forward filter
+The Kalman filter forward propagation updates distributions of predicted states at time points $t\geq k+1$, given the knowledge of $\bfx_{k\vert k} \sim N(a_{k\vert k}, P_{k\vert k})$ and the observation. 
+At time point $t$, Kalman filter updates the one-step ahead predictor $a_{t\vert t-1}$ and the variance $P_{t\vert t-1}$ of states $x_{t\vert t-1}$ given the state transition equation. 
+Given the distribution of updated states $x_{t\vert t-1}$, the prediction error, the corresponding variance, and the Kalman gain are respectively
 \begin{equation}
   \begin{split}
-    \hat{\theta}_{\mathrm{NTF}} &= \Argmin{\theta\in\bbR^n} \fr{2} \norm{y - \theta}_2^2 + \lambda \norm{D^{(k+1)}\theta}_1, \\
-    \text{subject to } \theta_{1:m} &= \bbP^m_1 \theta_{(m+1):(k+1)} \\
-    \theta_{(n+m-1):n} &= \bbP^m_2 \theta_{(n-k):(n-m)},
+    v_{t} &= y_{t} - \bfz^{\top} a_{t\vert t-1}, \\
+    f_t &= \bfz^{\top} P_{t\vert t-1} \bfz + \resvar, \\
+    K_t &= P_{t|t-1} \bfz / f_t.
   \end{split}
 \end{equation}
-for odd $k = 2m-1 \geq 1$ and $\bbP^m_1, \bbP_2^m \in\bbR^{m\times m}$ are projection matrices to the curve boundaries (the first and last $m$ coordinates) from their neighborhoods (the second $m$ and second-to-last $m$ points).
+It is the fraction of prior variance over the varianece of prediction error, which determines how much weight the new observation should have when updating the predicted states. 
 
-% An equivalent way to write the problem is
-% integrate the restrictions to D mat with bands from lower order to fill the first and last few rows (k rows in total)
-
-
-
-
-\subsection{Additive models with trend filtering} %4.4
-
-Given signals $y\in\bbR^n$ and covariates $X = (X_1,\cdots,X_n)\in\bbR^n$
-The additive trend filtering model \citep{sadhanala2017additive} solves the following problem: 
-\begin{equation} \label{eq:atf}
-  \begin{split}
-    & \hat{\theta}_{\mathrm{ATF}} = \Argmin{\theta_j \in\bbR^n} \fr{2} \norm{y - \bar{y}\mathds{1} - \sum_{j=1}^d \theta_j}_2^2 + \lambda \sum_{j=1}^d \norm{D^{(X_j, k+1)}S_j \theta_j }_1, \\
-    & \text{subject to } \mathds{1}^{\top} \theta_j = 0, j=1,\cdots,d,
-  \end{split}
-\end{equation}
-where $S_j\in\bbR^{n\times n}$ is a permutation matrix such that $S_jX_j = (X_j^{(1)},\cdots,X_j^{(n)})$ is an order statistic for each $j=1,\cdots,d$, where $X_j^{(1)} < \cdots < X_j^{(n)}$.
-
-The parallel backfitting algorithm \citep{sadhanala2017additive} for \eqref{eq:atf} solves a univariate trend filtering problem for each covariate $j$ per iterate $t$ given $\theta_j^{(t-1)}$ and the dual variable $u_0^{(t)}$, 
+Given the updated states, the predicted states are computed as
 \begin{equation}
   \begin{split}
-    \theta_j^{(t)} &= \rho \mathrm{TF}_{\lambda}(u_0^{(t)} + \theta_j^{(t-1)}/\rho, X_j), \\
-    &= \Argmin{\theta_j} \fr{2} \norm{u_0^{(t)} + \theta_j^{(t-1)}/\rho - \theta_j}_2^2 + \norm{D^{(X_j, k+1)}\theta}_1, 
+    a_{t\vert t} &= a_{t\vert t-1} + K_{t} v_{t}, \\
+    P_{t\vert t} &= (I_{k+1} - K_{t} \bfz^{\top}) P_{t\vert t-1}.
   \end{split}
 \end{equation}
-where the $\theta$ step is a linear system that can also be solved by the proposed Kalman filter algorithm. 
+The prediction error represents the innovation of the new observation from the predicted states. 
+If the prediction is accurate, the updated states stays close to the prediction due to a small prediction error. 
+If the prediction is inaccurate, Kalman gain ensures an adaptive update of state estimate through balancing the contribution of the past prediction and the new observation. 
+The update is shifted towards the new observation with a high Kalman gain, while the updates can barely adjust the prediction with a low Kalman gain. 
+The Kalman gain mechanism is fundamentally equivalent to the Bayesian posterior update using the prior and likelihood. Both processes aim to optimally produce an updated estimate combining existing knowledge with new information. 
 
+% backward smoother: the modified Bryson-Frazier (MBF) smoother
+We apply the modified Bryson-Frazier (MBF) smoother in the backward smoothing step \citep{martin2013modified}. It refines state estimates by incorporating future observations at all time points upon Kalman filter estimates, which only use past and current data. 
+Standard smoothing algorithms, e.g., the Rauch-Tung-Striebel (RTS) smoother, require storing all Kalman filter covariance matrices, which can be memory-indensive, and computing inverse of the covariance matrices, which can be computationally expensive. The MBF smoother is more computationally efficient, space efficient, and numerically stable compared to standard smoothers, especially for large-scale data or ill-conditioned problems, by avoiding direct storage of full covariance matrices and matrix inverse (for univariate signals) during the backward pass. 
+% explain the general idea of MBF and define the auxiliary variables
+MBF smoother optimizes the propagation of uncertainty through cross-covariance matrices between filtered and smoothed state vectors, which avoids matric inverse and computes numerically robust smoothed state estimtaes. 
+%MBF smoother works in general by introducing two auxiliary variables, $\hat{\lambda}_t$ and $\tilde{\lambda}_t$. 
+Detailed derivation is deferred to Appendix \ref{sec:append-lemma}. 
 
+% initial diffuse
+The diffuse initialization, also called as diffuse Kalman filter, is a modification of the standard Kalman filter that handles situations where there is no prior information about the initialstates or twhen the initial uncertainty is infinite (or abitrarily large and finite). 
+We assume there is no prior knowledge on the expectations and variance-covariance matrices of the states, and start from the mutually independent initial states with zero means and infinite variances. 
+Denote the initial states as $\bfx_{0}$ with mean $a_{0} = 0$ and variance-covariance matrix $P_{0} := \kappa P^{\infty}_{0} + P^{\ast}_{0}$ consisting of two parts with $\kappa \to\infty$, $P^{\infty}_0 = I_{k+1}$, and $P^{\ast}_0 = \bfo_{k+1}$. 
+It usually takes $k+1$ steps, which is usually the same as (not greater than) the dimension of the state vector, to learn the distribution of states before regular Kalman filter recursion, i.e., to learn the variance-covariance matrix of states $P^{\ast}$ and to diminish initial assumption $P^{\infty}$ to zero. 
 
+The diffuse initialization operates the same recursion steps as the regular Kalman filter. The only difference is all variables can be separated into two parts: the infinite uncertainty including $\kappa$ to diffuse and the finite uncertainty to learn from the observations. 
+Let the Kalman gain be $K_t := \kappa K_t^{\infty} + K_t^{\ast}$ and the variance of prediction error be $f_t := \kappa f_t^{\infty} + f_t^{\ast}$ for the diffused time points $t\leq k+1$. 
+The diffuse part $\kappa K_t^{\infty}$ of Kalman gain addresses the infinite uncertainty in the initial state, and the proper part $K_t^{\ast}$ addresses the finite uncertainty. 
+A higher diffuse part of Kalman gain gives a higher weight to the new observations given the prediction. 
+The diffuse part of Kalman gain dominates the uncertainty update at the early stage, so that the early observations have a strong influence in the learning process. While as observations are learned it diminishes and the proper part of Kalman gain starts to play a role. 
 
-\subsection{Discrete-time Bohlmann-Whittaker filtering} %4.5
+% initial state smoothing
+After all observations are learned, we refine the state estimates in the backward smoothing given future observations. The MBF smoother is applied to the initial states in the backward recursion. 
+More details of the diffuse initialization and initial state smoothing derivation is deferred to Appendix \ref{sec:append-lemma}.
+The pseudo-code of diffuse initialization and backward smoothing of the initial states can be found in Algorithms \ref{alg:initial-diffuse} and \ref{alg:initial-smooth} in Appendix \ref{sec:append-algo}.
 
-Linear state-space model with scaled predicted states without mean adjustment can be directly applied to solve the discrete-time (weighted) Bohlmann-Whittaker (BW) filtering defined as
+\subsection{The general algorithmic framework}
+
+For the sequential data structures, we now provide the entire ADMM framework to solve the trend filtering problem of unweighted signals with equispaced design on lines in \eqref{eq:tf} in Algorithm \ref{alg:admm-tf} in Appendix \ref{sec:append-algo}, where there are three main subproblems to solve iteratively: the $\theta$ step, the auxiliary variable step, and the dual variable step. 
+The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which can be solved by the diffuse Kalman filtering and smoothing algorithm in Algorithm \ref{alg:kf-algo}. 
+The auxiliary variable update solves a LASSO problem that can be solved by the constant-time soft-thresholding algorithm. Define the soft-thresholding function as 
 \begin{equation}
-    \begin{split}
-        \hat{\theta}_{\mathrm{BW}} = \Argmin{\theta\in\bbR^n} \norm{y-\theta}_2^2 + \lambda \norm{\bbD^{(k+1)}_n \theta}_2^2, 
-    \end{split}
+  \mathrm{Soft}(., \tau) := \mathrm{sign}(.)\cdot \max(\abs{.} - \tau, \bfo)
 \end{equation}
-where $\bbD^{(k+1)}_n\in \bbR^{(n-k-1)\times n}$ is the $(k+1)$st order divided difference matrix following \cite{tibshirani2022divided}. It differs from the trend filtering problem by the penalty term. Instead of $\ell_1$ norm, it uses the $\ell_2$ norm. 
+given $\tau$.
 
-It can be directly solved by the state-space model: 
-\begin{equation} 
-  \begin{split}
-    \bfx_{t} &= T_{s,t} \bfx_{t-1} + \boldsymbol{\eta}_{s,t}, \quad \boldsymbol{\eta}_{s,t} \sim N(\boldsymbol{0}, Q_{s,t}) \\
-    y_{t} &= \bfz^{\top} \bfx_{t} + \varepsilon_{w,t},\quad 
-    \varepsilon_{w,t} \sim N(0, \sigma_{\varepsilon, w_t}^2),
-  \end{split}
-\end{equation}
-which is same as \eqref{eq:scaled-state-space} except the mean adjustment is not necessary. 
+Alternatively, a specialized ADMM framework \citep{ramdas2016fast} can be applied with a modified auxiliary variable definition $\bfa :=\Dk \theta$, which results in a different auxiliary step---first-order trend filtering. The specialized ADMM yields a faster convergence rate, since each ADMM iterate provides a greater improvement on the estimates compared to the standard ADMM \citep{ramdas2016fast}. The specialized ADMM framework is described in Algorithm \ref{alg:admm-tf-spec} in Appendix \ref{sec:append-algo}. 
 
-
-
-
-
-
-% TBA 
-%\subsection{Trend filtering on general trees or acyclic graphs}
-%
-%For an undirected tree $G=(V, E)$ with nodes $V=\{v_1,\cdots,v_n\}$ and undirected edges $E=\{e_1,\cdots, e_m\}$, and observations %on nodes $\bfy=(y_1,\cdots,y_n)^\top \in\bbR^n$, we can retrieve each path from root to a child using depth-first search (DFS) %traversal algorithm. 
-
-%The difference for general trees from acyclic graphs is that a general tree has a hierarchical structure and a single root. 
-
-%\cite{wang2016trend} proposed the trend filtering on general graphs defined as
-%\begin{equation}
-%  \hat{\theta}_{\mathrm{GTF}} = \Argmin{\theta\in\bbR^n} \fr{2}\norm{\bfy - \theta}_2^2 + \lambda \norm{\Delta^{(k+1)}\theta}_1, 
-%\end{equation}
-%where $\Delta^{(k+1)}$ is the $(k+1)$st graphical operator defined recursively as
-%\begin{equation}
-%  \begin{split}
-%    \Delta^{(k+1)} = \begin{cases}
-%      (\Delta^{(1)})^{\top} \Delta^{(k)} & \text{ for odd } k, \\
-%      \Delta^{(1)}\Delta{(k)} & \text{ for even } k.
-%    \end{cases}
-%  \end{split}
-%\end{equation}
-%The first order graphical difference operator yields the penalty $\norm{\Delta^{(1)} \theta}_1 = \sum_{(i,j)\in E}|\theta_i - \theta_j|$. 
-%The $\theta$-step in the fast ADMM algorithm proposed by \cite{wang2016trend} solves 
-%\begin{equation}
-%  \begin{split}
-%    \hat{\theta} = \Argmin{\theta\in\bbR^n} \norm{\bfy-\theta}_2^2 + \rho \norm{L^q\theta + \bfc}_2^2, 
-%  \end{split}
-%\end{equation}
-%where $L = D^{\top} D$ is the graph Laplacian matrix and $L^q$ has order $q=k/2$ for even $k=2,4,\cdots$ and $q=(k+1)/2$ for odd $k=1,3,\cdots$. 
-%We can rewrite the graph trend filter problem as state-space models, but the state vector will be of length $n$. 
-%We define a tree in a similar way that the corresponding state vector is of a constant dimension that's relatively small compared to signal length. 
-
-
-% dp \cite{kolmogorov2016total} for k=0 on trees
-
+For path-based structures with shared nodes, consensus ADMM is applied. The consensus ADMM framework is described in Algorithm \ref{alg:admm-tf-consensus} in Appendix \ref{sec:append-algo}.
