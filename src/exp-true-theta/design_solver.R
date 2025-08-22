@@ -28,7 +28,7 @@ linear_system_solver <- function(data, instance, linear_solver = c("qr", "kf", "
   rm(mb)
   gc() # release memory
   
-  ## Compute metrics
+  # Compute metrics
   diff <- theta_est - theta
   sq_err <- sum(diff * diff)
   abs_err <- abs(diff)
@@ -44,11 +44,7 @@ linear_system_solver <- function(data, instance, linear_solver = c("qr", "kf", "
   mae_deriv <- sum(abs(diff(theta) - diff(theta_est))) / length(theta)
   prop_err <- sum(abs_err < tol) / length(theta)
 
-  #err <- sqrt(sum((theta_est - theta)^2)) / sqrt(length(theta))
-  #rel_err <- sqrt(sum((theta_est - theta)^2)) / sqrt(sum(theta^2))
-  #abserr <- sqrt(sum(abs(theta_est - theta)) / length(theta))
-
-  ## Return results
+  # Return results
   list(
     runtime = mean_runtime,
     Rel_SMSE = rel_smse,
@@ -60,10 +56,4 @@ linear_system_solver <- function(data, instance, linear_solver = c("qr", "kf", "
     MAE_Derivative = mae_deriv,
     Proportion_Error = prop_err
   )
-  #list(
-  #  runtime = mean_runtime,
-  #  RErr = rel_err,
-  #  Err = err,
-  #  AbsErr= abserr
-  #)
 }

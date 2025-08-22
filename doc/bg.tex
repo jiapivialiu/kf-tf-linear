@@ -138,13 +138,11 @@ For lower-order scenarios, there are exact and direct algorithms, which are both
 
 Our research extends the studies that solve the spline smoothing using the KF algorithm. 
 The KF algorithm was first proposed by \cite{thiele1880om} in the context of astronomical geodesy, which was not widely recognized within the statistics community until \cite{lauritzen1981time} reformulated it from a statistical point of view a century later, and proposed separately by \cite{kalman1960new,kalman1961new} in linear-filtering non-stationary signals excited by white noises. 
-KF algorithm has been widely used in the different scenarios, e.g., \citet{}. 
-
+%KF algorithm has been widely used in the different scenarios, e.g., \citet{}. 
 \cite{wahba1978improper} first interpreted the spline smoothing as a stochastic process. 
 \cite{weinert1980stochastic,wecker1983signal, kohn1987new,eubank2003adaptive} solved the spline smoothing using the stochastic process, and proposed to use the KF solver with different backward recursion smoothers. 
 %Cubic smoothing splines, a penalized least squared problem with a roughness penalty on the second derivative of parameters, was laid by \cite{Reinsch1967}. 
-With the observation of the connection between the continuous-time and the discrete-time spline smoothing \citep{whittaker1922new,schoenberg1964spline,tibshirani2022divided}, we extend the previous work of solving spline smoothing using KF solver to the discrete-time spline smoothing problem. 
-Specifically, we study the equivalence between the discrete-time spline smoothing with divided difference regularization and the linear state-space model. This equivalence allows us to leverage KF algorithm to solve the objective of interest in \eqref{eq:general-obj} efficiently. 
+%Existing implementation of KF can solve large problem sizes efficiently, e.g., \citet{} in Fortran. 
 
 Consider the spline smoothing problem defined as:
 \begin{equation}
@@ -164,15 +162,16 @@ This problem can be equivalently formulated as a linear state-space model:
 \end{equation}
 where $\sigma^2$ and $\tau^2$ are the variances of the observation noise and the state noise, respectively, and $\lambda = \tau^2 / \sigma^2$.
 
+\subsubsection{Connection between the state-space models and the linear system with divided difference}
+
+With the observation of the connection between the continuous-time and the discrete-time spline smoothing \citep{whittaker1922new,schoenberg1964spline,tibshirani2022divided}, we extend the previous application of KF for solving the smoothing splines on (the tensor product of) equispaced design points to the discrete-time spline smoothing with unequally spaced design. 
+Specifically, we study the equivalence between the discrete-time spline smoothing with divided difference regularization and the linear state-space model. This equivalence allows us to leverage KF algorithm to solve the objective of interest in \eqref{eq:general-obj} efficiently. 
 
 In discrete-time spline smoothing, the objective is to minimize the sum of squared residuals and a penalty term involving the second-order finite differences of the smoothing function. This can be approximated by a state-space model where the observation equation relates the observed data to the state variable, and the state equation imposes a smoothness constraint through finite differences.
 
-By establishing this connection, we can apply the algorithms for linear state-space models, such as the Kalman filter, to solve spline smoothing problems. 
-This approach avoids inverting large matrices directly, but updates low-dimensional covariance matrices via recursive equations. 
+By establishing this connection, we can apply the algorithms for linear state-space models to solve spline smoothing problems. 
+This approach avoids inverting large matrices directly, and instead updates low-dimensional covariance matrices of state vectors recursively. 
 Thus, it provides a computationally efficient and numerically stable method for obtaining smooth estimates of the underlying signal, especially for higher-order trend filtering where traditional methods may struggle with ill-conditioning.
-
-
-\subsubsection{Connect the state-space models with the linear system with divided difference}
 
 Consider the estimator of $\bftheta$ is a vector of its evaluation at the design points $x=(x_1,\dots,x_n)$.
 The equivalence between minimizing the following objective 

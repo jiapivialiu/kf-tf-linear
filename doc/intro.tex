@@ -64,11 +64,11 @@ It is equivalent to the following linear system
     \lr{I_n + n\lambda \lr{\Dtr}^{\top} \Dtr} \htheta_{\mathrm{BW}} = \bfy,
 \end{equation}
 which is of the form $A \bftheta = \bfb$ with a closed-form solution $\htheta = A^{-1} \bfb$ and a sparse (banded), symmetric positive definite system matrix $A$. 
-Figure \ref{fig:motivating} shows how the BW estimates vary with tuning parameters on averaged daily temperature data in the "KAMLOOPS A" station in British Columbia in Canada in 2024.
+Figure \ref{fig:motivating} shows how the BW estimates vary with tuning parameters on averaged daily temperature data in the ``KAMLOOPS A'' station in British Columbia in Canada in 2024.
 \begin{figure}
     \centering
     \includegraphics[width=0.99\textwidth]{fig/temp-motivating.pdf}
-    \caption{BW filter estimates with various smoothness. Averaged daily temperature signals are displayed in the gray dots. BW filter estimates with 50 tuning parameters ($\lambda\in[0.163, 1627.778]$ equispaced in a log scale) are shown in the colorful curves. Smaller tuning parameters correspond to lighter colors.}
+    \caption{BW filter estimates with various smoothness. Averaged daily temperature signals are displayed in the gray dots. BW filter estimates with 50 tuning parameters ($\lambda\in(0, 1628)$ equispaced in a log scale) are shown in the colorful curves. Smaller tuning parameters correspond to lighter colors.}
     \label{fig:motivating}
 \end{figure}
 

@@ -9,8 +9,9 @@ Estimating time-varying instantaneous reproduction number is a critical task in 
 \begin{equation} \label{eq:rt-ptf}
   \widehat{\theta}_{\mathrm{\calR_t}} 
   = \Argmin{\theta\in\bbR^n} \eta^\top \exp(\theta) - \bfy^\top \theta + \lambda 
-  \snorm{D^{(k+1)} \theta}_1. 
+  \snorm{D^{(k+1)} \theta}_1,
 \end{equation}
+where $\eta$ is the total past infectiousness depending on past incidence and reproduction number.
 
 The problem can be efficiently solved by the proximal Newton method with the specialized ADMM \citep{parikh2014proximal,ramdas2016fast,liu2024rtestim}. 
 Define the auxiliary variable $\bfz:= D^{(k)}\theta$. 
