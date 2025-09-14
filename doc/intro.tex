@@ -32,7 +32,8 @@ The proposed algorithm is based on Kalman filter (KF) \citep{thiele1880om,kalman
 The KF algorithm is particularly well-suited for solving the linear systems with banded divided difference matrices, as it can efficiently leverage the banded structure through the state transition in the state-space models. %\citep{sarkka2013bayesian}
 The numeric stability of the KF algorithm is achieved by manipulating the covariance matrices of the state estimates, dealing with much lower dimensions compared to the dimension of the original linear system matrix. 
 The proposed algorithm is implemented in the \texttt{glmgen/trendfilter} GitHub repository wrapped up as an R package. 
-The implementation is designed to be efficient and scalable, allowing it to handle large-scale problems with high-order divided difference regularization in a numerically stable manner, even in the presence of ill-conditioning, while maintaining high computational efficiency.
+Other efficient implementations of KF include the R package \texttt{FKF} implementation in C \citep{FKF2024} and the Fortran script by \citet{hpfilt}. 
+Our implementation is designed to be efficient and scalable, allowing it to handle large-scale problems with high-order divided difference regularization in a numerically stable manner, even in the presence of ill-conditioning, while maintaining high computational efficiency.
 
 % brief experimental results
 We compare the proposed solver with the sparse QR and Cholesky decomposition in terms of numeric accuracy and computational time in synthetic experiments, and find that our solver more accurately recovers the ``true'' patterns of the underlying parameters in more ``extremely'' ill-conditioned scenarios than the other solvers with efficient computation maintained. 
