@@ -1,0 +1,41 @@
+\documentclass{article}
+\input{doc/header/header}
+\input{doc/header/defs}
+
+\title{Accurate and efficient algorithm for linear systems with high-order divided difference regularization}
+%An efficient Kalman filter algorithm for linear systems on divided difference parameters} % on line-based data structures
+\author{Jiaping Liu, Addison Hu, Ryan Tibshirani, Daniel McDonald}
+\date{September 14, 2025}
+
+\begin{document}
+\maketitle
+
+\section*{}
+
+Efficiently and reliably solving large, often sparse and ill-conditioned linear systems is a cornerstone of scientific computing—powering simulation, optimization, and machine learning—yet remains challenging due to scale, numerical stability, and structure-exploitation demands.
+This manuscript proposed a novel algorithm for solving linear systems with high-order divided difference regularization on any path-like data structures. 
+The method leverages the banded structure of divided differences to achieve both accuracy and computational efficiency by avoiding high-dimensional ill-conditioned matrix inverse. 
+We demonstrate the effectiveness of our approach through methodological development and empirical evaluation on synthetic and real-world datasets. Results indicate that our algorithm overall outperforms existing methods in speed and accuracy, making it a practical tool for precise, numerically stable analysis.
+
+
+\newpage
+
+\input{doc/intro}
+\input{doc/bg}
+\input{doc/method}
+\input{doc/exp}
+\input{doc/data}
+\input{doc/disc}
+
+
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{ref/rss}
+\bibliography{ref/tf_cited}
+
+\appendix
+
+\input{doc/appendix_A}
+\input{doc/appendix_B}
+\input{doc/appendix_C}
+
+\end{document}
