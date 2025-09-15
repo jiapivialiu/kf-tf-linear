@@ -1,0 +1,118 @@
+\section{Introduction}
+
+% divided difference regularization
+Regularization on divided difference is a technique to enforce polynomial smoothness over parameters. 
+The divided difference (also called as discrete derivative) operator is constructed as a banded matrix, where the higher-order divided difference yields the larger bandwidth. 
+Divided difference regularization is widely used in penalized regression splines with least squares loss or exponential-family loss, for example, $\ell_1$ trend filter \citep{steidl2006splines,kim2009ell_1,tibshirani2014adaptive}, Bohlmann-Whittaker (BW) filter \citep{bohlmann1899ein,whittaker1922new,tibshirani2022divided}, exponential-family trend filtering on lattices \citep{sadhanala2024exponential}, and trend filtering with weighted Poisson loss \citep{liu2024rtestim}. 
+% property 1: computational efficiency
+The banded structure of divided difference operator facilitates computational and storage efficiency. 
+While there are many generic solvers for convex optimization problems, specialized algorithms can solve specific problems more efficiently, e.g., the dynamic programming algorithm proposed by \cite{johnson2013dynamic} and the specialized alternating direction method of multipliers (ADMM) proposed by \cite{ramdas2016fast}, which yield faster convergence and reduced time complexity than the generic solvers. 
+% property 2: flexibility
+The divided difference operator is flexible to capture various degrees of polynomial smoothness by setting an arbitrary order of divided difference, making it a powerful and flexible tool to filter out the time-varying, spatial, or spatio-temporal evolutions in data. 
+% applications 
+The trend filtering regularization has been applied to locally adaptive sequential signal denoising in various domains; for example, spectroscopic and time-domain analyses \citep{politsch2020trend}, network traffic prediction \citep{xia2020trend}, and adaptive signal denoising for financial time series forecasting \citep{park2020improved}. 
+Other applications of the divided difference penalty include adaptive image interpolation \citep{sanchez2019new} and gradient-domain image processing \citep{perez2023poisson}. 
+
+% the scope of objectives
+In this manuscript, we study a specialized algorithm for the linear system with divided difference regularization on path-like structures--—lines, hierarchical (root-to-leaf tree) paths, and high-dimensional grid paths, e.g., stock prices, protein sequences, phylogenetic trees, GPS trajectories, and MRI/CT scan pixels. 
+This algorithm is able to solve a series of convex optimization problems with divided difference regularization, which share a general objective that will be defined in Section \eqref{sec:general-obj}. 
+% existing methods
+The linear system with the well-conditioned, sparse (band-limited) matrices can be computed accurately and efficiently using the existing algorithms, for example, factorization-based solvers (e.g., QR decomposition and Cholesky decomposition), iterative solvers (e.g., Krylov subspace methods such as conjugate gradient), specialized banded solvers (e.g., Thomas algorithms for tridiagonal matrices), and etc. 
+% limitation of existing methods 
+However, the linear system matrix can be ill-conditioned for unequally spaced temporal data collected over a long period, for example, signals may be densely clustered in a small time intervals while sparse in others. This leads to small time differences between signals observed at consecutive timestamps despite a large overall time span of the signal sequence. This causes the constructed divided difference matrix to be ill-conditioned, which can lead to significant numerical instability in the solution of the linear system. 
+Compared to alternatives, factorization-based solvers (e.g., QR, Cholesky) provide deterministic and exact solutions up to floating-point error. For banded matrices, specialized factorization routines exploit the nonzero band structure, reducing time and memory costs from cubic in $n$ to roughly $O(nb^2)$, where $b$ is the bandwidth. 
+In cases of narrow bands relative to $n$, this is nearly linear in practice.
+Sparse QR factorization, implemented via orthogonal transformations, is more numerically robust than Cholesky and is the natural choice for least squares and rectangular system. However, it typically requires more time and memory usage than Cholesky on the same sparsity pattern due to additional fill-in and storage of Householder vectors \citep{golub2013matrix,davis2011spqr}.
+In practice, with a good fill-reducing elimination ordering (i.e., a proper permutation of rows and columns of a sparse matrix in row reduction that minimizes the amount of fill-in during the factorization process) and a well-conditioned symmetric positive definite (SPD) matrix, sparse Cholesky is often the fastest and most memory-efficient direct solver. However, it can fail in the extreme cases of ill-conditioning, leading to significant numerical errors or even failure to converge \citep{davis2006direct,higham2002accuracy}. 
+
+% proposed solver
+We propose a solver for the linear systems with divided difference regularization that significantly alleviates the numeric instability in ill-conditioned scenarios while maintaining high computational efficiency. 
+% proposed solver and advantages: to be modified 
+The proposed algorithm is based on Kalman filter (KF) \citep{thiele1880om,kalman1960new,kalman1961new}, which is a recursive algorithm that estimates the state of a dynamic system from a series of noisy measurements. 
+The KF algorithm is particularly well-suited for solving the linear systems with banded divided difference matrices, as it can efficiently leverage the banded structure through the state transition in the state-space models. %\citep{sarkka2013bayesian}
+The numeric stability of the KF algorithm is achieved by manipulating the covariance matrices of the state estimates, dealing with much lower dimensions compared to the dimension of the original linear system matrix. 
+The proposed algorithm is implemented in the \texttt{glmgen/trendfilter} GitHub repository wrapped up as an R package. 
+Other efficient implementations of KF include the R package \texttt{FKF} implementation in C \citep{FKF2024} and the Fortran script by \citet{hpfilt}. 
+Our implementation is designed to be efficient and scalable, allowing it to handle large-scale problems with high-order divided difference regularization in a numerically stable manner, even in the presence of ill-conditioning, while maintaining high computational efficiency.
+
+% brief experimental results
+We compare the proposed solver with the sparse QR and Cholesky decomposition in terms of numeric accuracy and computational time in synthetic experiments, and find that our solver more accurately recovers the ``true'' patterns of the underlying parameters in more ``extremely'' ill-conditioned scenarios than the other solvers with efficient computation maintained. 
+Interesting findings in the existing works show close connection between KF and the classical matrix factorizations. 
+The recursive KF update of the state covariance can be interpreted as maintaining a Cholesky factorization of the symmetric positive definite covariance matrix \citep{kohn1989fast}, and the forward and back-substitution steps of the Cholesky decomposition are equivalent to the forward filtering and backward smoothing steps of KF \citep{eubank2002equivalence}.
+The computation of the Kalman gain corresponds to applying orthogonal transformations akin to those used in QR factorization \citep{urrea2021kalman}.
+
+% scope of the manuscript
+Coupled with the proximal algorithms and alternating direction method of multipliers (ADMM) \citep{parikh2014proximal,boyd2011distributed}, the proposed linear system solver is capable to solve a wide range of convex optimization problems with divided difference regularization on path-like data structures under a general algorithmic framework discussed in Section \ref{sec:algo}. 
+The following motivating example in Section \ref{sec:example} illustrates a typical objective we aim to solve in the manuscript. 
+The general scope of objectives will be defined shortly in Section \ref{sec:general-obj}. 
+
+\subsection{A motivating example}
+\label{sec:example}
+
+We consider the BW filter as a motivating example. 
+There have been researches for decades on the problem given different name in various domains, for example, \citet{bohlmann1899ein,whittaker1922new} proposed the problem separately in 1899 and 1922, \citet{tibshirani2022divided} later named the problem after their names as ``Bohlmann-Whittaker filter''. Other researches include that \citet{hodrick1997postwar} proposed Hodrick-Prescott (HP) filter to extract the trend in econometric time series, whose relationship to penalized spline smoothing was demonstrated by \citet{paige2010hodrick}, and it is a special case of the BW filter with second-order divided difference regularization. 
+
+% define the problem
+We denote the problem as BW filter in this manuscript. This problem has a closed-form solution and can be rewritten as a linear system. 
+Here is the definition of the $(k+1)$st-order BW filter on parameters $\bftheta$ \citep{tibshirani2022divided}: 
+\begin{equation}\label{eq:bw}
+    \begin{split}
+        \htheta_{\mathrm{BW}} = \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \norm{\Dkk\bftheta}_2^2, 
+    \end{split}
+\end{equation}
+where $\bfy\in\bbR^n$ are the signals observed at equispaced design points $x=(x_1,\dots,x_n)$, and $\lambda>0$ is the tuning parameter (or hyperparameter) balancing goodness of fit and smoothness penalty. 
+For $k=0,1,2,\dots$, divided difference operator of the $(k+1)$st order is a banded matrix defined as $\Dkk\in\bbR^{(n-k-1)\times n}$ whose nonzero band is ${k+1\choose \ast}$ with alternating signs for $\ast={0,\dots,k+1}$.
+
+The third-order divided difference operator $\Dtr\in\bbR^{(n-3)\times n}$ has non-zero band $(-1,3,-3,1)$ resulting in piecewise quadratic trend filtering estimates. 
+It is equivalent to the following linear system 
+\begin{equation}
+    \lr{I_n + n\lambda \lr{\Dtr}^{\top} \Dtr} \htheta_{\mathrm{BW}} = \bfy,
+\end{equation}
+which is of the form $A \bftheta = \bfb$ with a closed-form solution $\htheta = A^{-1} \bfb$ and a sparse (banded), symmetric positive definite system matrix $A$. 
+Figure \ref{fig:motivating} shows how the BW estimates vary with tuning parameters on averaged daily temperature data in the ``KAMLOOPS A'' station in British Columbia in Canada in 2024.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\textwidth]{fig/temp-motivating.pdf}
+    \caption{BW filter estimates with various smoothness. Averaged daily temperature signals are displayed in the gray dots. BW filter estimates with 50 tuning parameters ($\lambda\in(0, 1628)$ equispaced in a log scale) are shown in the colorful curves. Smaller tuning parameters correspond to lighter colors.}
+    \label{fig:motivating}
+\end{figure}
+
+\subsection{Generalized optimization objective}
+\label{sec:general-obj}
+
+The general optimization objective of interest with divided difference regularization is formulated in \eqref{eq:general-obj} as follows. 
+It is adaptive to various path-like data structures beyond univariate sequential data. 
+The flexibility of high-order divided difference and norm types allows for the modeling of various degrees of polynomial smoothness with different types of regularization. 
+The loss function in \eqref{eq:general-obj} can be versatile to handle different types of data fidelity beyond the least squares loss.
+Given observed data $\bfy \in \bbR^n$, we aim to estimate the underlying parameters $\bftheta \in \bbR^n$ by solving the minimization problem: 
+\begin{equation} \label{eq:general-obj}
+    \htheta = \Argmin{\bftheta} g_{\bfy}(\bftheta) + \sum_{j=1}^J \lambda_j \norm{D^{(\bfx_j,k_j+1)}\bftheta_j + c_j}_{p_j}^{q_j}, 
+\end{equation}
+where $\bftheta\in\bbR^n$ is a vector of all parameters of interest, 
+$\bftheta_j\in\bbR^{n_j},n_j\leq n$ is a vector of parameters on path $j$, 
+$\lambda_j > 0$ is a tuning parameter balancing the goodness of fit and the $j$-th smoothness penalty, 
+$c_j\in\bbR^{n_j}$ introduces the mean adjustment on the divided difference of parameters on path $j$, $j=1,\dots,J$.
+
+For path $j=1,\dots,J$, $D^{(\bfx_j,k_j+1)}$ is the $(k_j+1)$st-order divided difference operator regularizing the sequential smoothness of $\bftheta_j$ along path $j$ on arbitrary design points $\bfx_j=(x_{j,1},\dots,x_{j,n_j})$. 
+Define the $(k+1)$st-order univariate divided difference operator with arbitrary design $\bfx$ recursively as 
+$$D^{(\bfx, k+1)} := D^{(1)} X^k D^{(\bfx,k)}$$ 
+with $X^k = \diag\lr{\frac{k}{x_{k+1}-x_1}, \frac{k}{x_{k+2}-x_2}, \cdots, \frac{k}{x_{n}-x_{n-k}}}$ and the leading matrix $D^{(1)} \in \{-1,0,1\}^{(n-k-1)\times(n-k)}$. 
+
+The loss function and regularization term are expanded as follows: 
+\begin{itemize}
+    \item $g_{\bfy}(\bftheta)$ is a loss function that measures the data fidelity of the estimate of $\bftheta$ given the observed data $\bfy$. It can be any closed, proper convex, and continuously differentiable function. For example, the mean squared loss or Gaussian loss $\frac{1}{2n}\sum_{i=1}^n\lr{y_i-\theta_i}^2$, the Poisson loss $\frac{1}{n}\sum_{i=1}^n -y_i \theta_i + \exp(\theta_i)$, and logarithmic loss $\frac{1}{n}\sum_{i=1}^n - \lr{y_i \log(\theta_i) + (1-y_i)\log(1-\theta_i)}$ are all feasible choices. Low-rank design matrix $X\in \bbR^{n \times m}$ can also be included in the mean squared loss, i.e., $\frac{1}{2n}\norm{\bfy - X\bftheta}_2^2$.
+    \item $\norm{\cdot}_{p_j}^{q_j}$ denotes a norm (or quasi-norm) that can be used to impose different types of regularization, such as $\ell_1$, $\ell_2$, or $\ell_\infty$ norms. The parameter $p_j$ specifies the type of norm used, where $p_j=1$ corresponds to the $\ell_1$ norm and $p_j=2$ corresponds to the $\ell_2$ norm. The parameter $q_j$ specifies the power to which the norm is raised, allowing for additional flexibility in the regularization. For example, setting $q_j=2$ would correspond to squaring the norm, which can be useful for certain types of smoothness constraints. The frequently used ones are $(p_j, q_j) = (1,1)$, $(2,1)$, and $(2,2)$.
+    \item The divided difference regularization is applied to each path for path-like data structures. For example, for hierarchical trees, the divided difference operator can be applied to each branch of the tree, enabling the modeling of smooth transitions along the hierarchical levels. For images, smoothness constraints to be imposed in both horizontal and vertical directions for the two-dimensional pixel grids. There can be a mean or bias adjustment vector used to center the divided differences of parameters. 
+    \item Data can be unevenly spaced, i.e., with unequal edge length between chain, tree, or lattice nodes. The divided difference operator will be adjusted by data locations $\bfx_j$ accordingly, denoted by $D^{(\bfx_j, k_j+1)}$ for a single path $j=1,\dots,J$. 
+\end{itemize}
+
+
+\subsection{Main contributions}
+
+The main contributions of this manuscript are as follows:
+\begin{itemize}
+    \item We propose a novel Kalman filter-based algorithm to solve linear systems arising from nonparametric regression problems regularized by divided differences on general path-like data structures.
+    \item For the numerically challenging problems with unevenly space data collected from long time spans but dense clusters, the Kalman filter algorithm provides a numerically stable solution to the linear system, addressing the challenges of traditional matrix inversion methods. 
+    \item The proposed algorithm leverages the banded structure of the divided difference matrices to achieve linear-time computational complexity, offering significant improvements in efficiency. 
+    \item We provide empirical results to validate the accuracy and computational efficiency of the proposed algorithm on trend filtering, highlighting its potential for broader applications in optimization problems with high-order divided difference regularization. 
+\end{itemize}
