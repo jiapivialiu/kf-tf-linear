@@ -1,0 +1,62 @@
+\section{Application on real-life temporal or spatial evolution}
+\label{sec:data}
+
+In this section, we will discuss the applications to path-like structured data, such as time series and multi-dimensional (lattices) data. 
+
+\subsection{Time-varying reproduction number estimation in Covid-19 pandemic}
+
+Estimating time-varying instantaneous reproduction number is a critical task in exploring the transmissibility of infectious diseases. Consider the problem proposed by \cite{liu2024rtestim}, which retrospectively estimates the instantaneous reproduction number from the incidence. The objective is defined as a penalized Poisson loss with trend filtering penalty: 
+\begin{equation} \label{eq:rt-ptf}
+  \widehat{\theta}_{\mathrm{\calR_t}} 
+  = \Argmin{\theta\in\bbR^n} \eta^\top \exp(\theta) - \bfy^\top \theta + \lambda 
+  \snorm{D^{(k+1)} \theta}_1,
+\end{equation}
+where $\eta$ is the total past infectiousness depending on past incidence and reproduction number.
+
+The problem can be efficiently solved by the proximal Newton method with the specialized ADMM \citep{parikh2014proximal,ramdas2016fast,liu2024rtestim}. 
+Define the auxiliary variable $\bfz:= D^{(k)}\theta$. 
+At the $(i_t+1)\st$ Newton's iterate, given $\bfy^{i_t}$ $W^{i_t}$, and the mean adjustment $\bfc^{i_t} := \bfz^{i_t} + \bfu^{i_t}$, 
+the $\theta$-step can be written as 
+\begin{equation}
+  {\theta}^{i_t+1} := \Argmin{\theta} \fr{2} \norm{\theta - \bfy^{i_t}}_{W^{i_t}}^2 + \frac{\rho}{2} \norm{D^{(k)} \theta - \bfc^{i_t}}_2^2, 
+\end{equation}
+where $\bfy^{i_t}$ is the centred variable, $W^{i_t}$ is a diagonal matrix with the recomputed weights on the diagonal, $\rho$ is a scaled dual hyperparameter, and $\bfu^{i_t}$ is the dual variable at Newton's iterate $i_t$. 
+For notational simplicity, we hide the iteration index $i_t$. The $\theta$-step is equivalent to the linear system: 
+\begin{equation} \label{eq:rt-ls}
+	\lr{W + \rho \lr{D^{(k)}}^{\top} D^{(k)}} \hat{\theta} = W \bfy + \rho \lr{D^{(k)}}^{\top} \bfc.
+\end{equation}
+Solving the linear system using the KF algorithm, we can obtain the solution of the objective in \eqref{eq:rt-ptf} efficiently. 
+
+A real-data example of Covid-19 reproduction number estimation in British Columbia from March 2020 to June 2024 is displayed in Figure \ref{fig:rt-covid}. The colorful curves correspond to different values of the regularization hyperparameter $\lambda$ (gradually increasing from red to blue). The dashed line indicating the critical threshold of $\calR_t = 1$, where $\calR_t > 1$ represents that each infection on average causes more than one secondary cases, so the infection is growing, and vice versa. 
+The results demonstrate the effectiveness of our approach in capturing the temporal evolution of the reproduction number while preserving local variations.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\textwidth]{fig/bc-covid.png}
+    \caption{Covid-19 reproduction number estimation in British Columbia, Canada, from Mar 2020 to Jun 2024. The different colors (transforming from red to blue) represent different values of the regularization hyperparameter $\lambda$ (gradually increasing). The dashed line indicates the critical threshold of $\calR_t = 1$.}
+    \label{fig:rt-covid}
+\end{figure}
+
+\subsection{Spatial temperature evolution in Canada}
+
+Exploring the spatial evolution of temperature or precipitation is crucial for understanding how climate change varies unevenly across regions. Such insights improve climate models, guide adaptation and mitigation strategies, and inform public health and agricultural planning \citep{portmann2009spatial,bonsal2001characteristics,tierney2022spatial}. Such insights improve climate models, guide adaptation and mitigation strategies, and inform public health and agricultural planning \citep{seguin2008human,challinor2014meta}. 
+
+Consider the problem of estimating smooth spatial temperature fields from irregularly distributed weather station observations across Canada. We formulate this as a penalized least squares problem on lattices and apply trend filtering penalty along spatial paths. 
+Given the collected temperature data $\bfy \in \mathbb{R}^n$ designed on a lattice (reformatted using the locations of the weather observation stations) of $m_1$ rows and $m_2$ columns with $m_1 \times m_2=n$, define $\bftheta \in \mathbb{R}^n$ be the parameters and $\bftheta_{j}$ be the parameter vector on the $j\th$ spatial path. For a lattice of $m_1$ rows and $m_2$ columns, there can be $m_1+m_2$ path. Consider same order on each path, consider the following problem to uncover the spatial evolution of temperature average:
+\begin{equation} \label{eq:temp-ptf}
+  \widehat{\theta}_{\mathrm{temp}} 
+  = \Argmin{\theta\in\bbR^n} \fr{2} \norm{\bfy - \theta}_2^2 + \lambda \sum_{j=1}^{m_1+m_2}
+  \snorm{D^{(k+1)} \bftheta_j}_1, 
+\end{equation}
+for $m_1=m_2$, $D^{(k+1)}$ has same dimension $(n_j-k-1)\times n_j$ on each path with path length $n_j$, $j=1,...,m_1+m_2$ and $\lambda$ is the tuning parameter on spatial smoothness.  
+
+Similar as solving Equation \eqref{eq:rt-ptf}, the ADMM subproblem of the primal variables on each path can be expressed as a linear system and solved similarly as in Equation \eqref{eq:rt-ls}. 
+Solving these linear systems using the KF algorithm enables efficient computation of the spatial temperature field in \eqref{eq:temp-ptf}, particularly when the geographical paths exhibit irregular spacing or varying data density. A real-data example of spatial temperature estimation across Canada on October 1, 2010, is displayed in Figure \ref{fig:temp-grid}, demonstrating the method's ability to capture smooth spatial temperature gradients while preserving local variations.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\textwidth]{fig/can-temp-grid.png}
+    \caption{Spatial temperature distribution across Canada on October 1, 2010. The smooth temperature field is estimated using trend filtering regularization with $k=2$ order divided differences along spatial paths with a fixed spatial smoothness. Colors represent temperature values in degrees Celsius, with warmer regions shown in yellow and cooler regions in blue.}
+    \label{fig:temp-grid}
+\end{figure}
+
+The method can be easily adapted to the spatial evolution of other environmental variables, such as precipitation, humidity, or air quality indices. By adjusting the loss function and regularization terms, we can also capture different aspects of spatial variability and trends in these variables whose distributions may be non-Gaussian or asymmetric, or exhibit heavy tails. 
