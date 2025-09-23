@@ -43,7 +43,7 @@ where $\mathds{1}$ is the indicator function.
 % Problematic behavior of QR and Cholesky in ill-conditioned systems
 When $\bfx$ is highly nonuniform, very small spacings can render $D^\top D$ severely ill-conditioned. Sparse Cholesky may lose significant digits as conditioning worsens and lacks pivoting in the SPD setting, reducing robustness near rank-deficiency. While sparse QR accumulates numeric error in more fill-in and pivoting, and can incur higher time and memory costs on the same sparsity pattern compared to sparse Cholesky. Our KF-based solver maintains numerical stability by propagating low-dimensional covariance factors in a state-space formulation, preserving positive definiteness and mitigating roundoff amplification in ill-conditioned regimes. 
 
-An example of the problematic behavior of sparse QR and Cholesky in ill-conditioned systems is shown in Figure \ref{fig:exp-example}, where the matrix conditioning number $\kappa$, defined as the ratio of the largest to smallest nonzero singular value of the linear system matrix, is $1.881\times 10^{34}$, which is extremely large. The left panels show the estimates of three linear system solvers with the true signals in black dots throughout the entire domain, while the right panels zoom in the first 1000 estimated signals. The KF solver provides stable estimates across the entire domain, while sparse QR and Cholesky suffer from significant errors in the nonuniform regions.
+An example of the problematic behavior of sparse QR and Cholesky in ill-conditioned systems is shown in \cref{fig:exp-example}, where the matrix conditioning number $\kappa$, defined as the ratio of the largest to smallest nonzero singular value of the linear system matrix, is $1.881\times 10^{34}$, which is extremely large. The left panels show the estimates of three linear system solvers with the true signals in black dots throughout the entire domain, while the right panels zoom in the first 1000 estimated signals. The KF solver provides stable estimates across the entire domain, while sparse QR and Cholesky suffer from significant errors in the nonuniform regions.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig/exp-example.pdf}
@@ -57,7 +57,7 @@ However, the accuracy metrics can be unreliable in some cases where sparse Chole
 Therefore, to avoid measuring the accuracy of the solvers on ``incorrect'' estimates and leading to misleading results, we only demonstrate the accuracy metrics on the experiments where the PCE is considered high enough (above 50\%). We fix the error tolerance to be $\mathrm{t}=0.01$. 
 
 We find that, for $k=4,5$, the PCE of sparse Cholesky and QR are close to 0 for all 30 replicates, so we will focus on $k=2,3$ for the accuracy comparison in the following discussion. 
-The detailed results of PCE per instance are reported in Appendix \ref{sec:exp-acc}.
+The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 
 \subsection{Accuracy comparison}
 

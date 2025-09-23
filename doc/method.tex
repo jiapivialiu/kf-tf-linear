@@ -158,19 +158,20 @@ Denote the state vector at time $i$ given observed signals up until time $j$ as 
 The forward Kalman filter propagation operates in two main steps recursively: prediction and update. 
 The prediction step predicts $\bfx_{t\vert t-1}$ using state transition given $\bfx_{t-1\vert t-1}$, and the update step updates the posterior of states $\bfx_{t\vert t}$ given the prior $\bfx_{t\vert t-1}\sim N(a_{t\vert t-1}, P_{t\vert t-1})$ and the likelihood $y_t\vert \bfx_{t\vert t-1}\sim N(\bfz^{\top}\bfx_{t\vert t-1}, \resvar)$. 
 % backward 
-The forward Kalman filter propagation is followed by a backward smoothing to find the estimated states; see Section \ref{sec:kf-smoother}. 
+The forward Kalman filter propagation is followed by a backward smoothing to find the estimated states; see \cref{sec:kf-smoother}. 
 The Kalman filter depends on the knowledge of the prior states $\bfx_{k\vert k} \sim N(a_{k\vert k}, P_{k\vert k})$. 
 
 % pseudo-code
-Pseudo-code of the entire algorithm solving the sparse linear system in \eqref{eq:tf-linear}, or equivalently the state-space model in \eqref{eq:scaled-state-model}, can be found in Algorithm \ref{alg:kf-algo}. 
+Pseudo-code of the entire algorithm solving the sparse linear system in \eqref{eq:tf-linear}, or equivalently the state-space model in \eqref{eq:scaled-state-model}, can be found in \cref{alg:kf-algo}. 
 % initial diffuse and smoothing
-When the prior information is unknown, an initial diffuse needs to be applied to learn from the first few observed signals, and the initial smoothing is needed to compute the estimates backward given all observations are involved. Details will be discussed in Section \ref{sec:initial}. 
+When the prior information is unknown, an initial diffuse needs to be applied to learn from the first few observed signals, and the initial smoothing is needed to compute the estimates backward given all observations are involved. Details will be discussed in \cref{sec:initial}. 
 % more in appendix
-Detailed derivation of the algorithms of forward filter, backward smoothing, and the diffuse and smoothing of initial states are deferred to Appendix \ref{sec:append-lemma}, and algorithms are deferred to Appendix \ref{sec:append-algo}. 
+Detailed derivation of the algorithms of forward filter, backward smoothing, and the diffuse and smoothing of initial states are deferred to \cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:append-algo}. 
 
 
 \IncMargin{1em}
 \begin{algorithm} 
+  \caption{\textrm{KFS}: The diffuse Kalman filtering and smoothing algorithm for state-space model in \eqref{eq:scaled-state-model}} \label{alg:kf-algo}
     \SetKwData{Left}{left}\SetKwData{This}{this}\SetKwData{Up}{up}
     \SetKwFunction{Union}{Union}\SetKwFunction{FindCompress}{FindCompress}
     \SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
@@ -208,8 +209,6 @@ Detailed derivation of the algorithms of forward filter, backward smoothing, and
     } 
 
     \Return $\bftheta$ \;
-
-    \caption{\textrm{KFS}: The diffuse Kalman filtering and smoothing algorithm for state-space model in \eqref{eq:scaled-state-model}} \label{alg:kf-algo}
 \end{algorithm}
 \DecMargin{1em}
 \footnotetext{$\hat{\bfx}_{t\vert t, 1}$ is the first component of the state vector $\hat{\bfx}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of $P_{t\vert t}$.}
@@ -250,7 +249,7 @@ Standard smoothing algorithms, e.g., the Rauch-Tung-Striebel (RTS) smoother, req
 % explain the general idea of MBF and define the auxiliary variables
 MBF smoother optimizes the propagation of uncertainty through cross-covariance matrices between filtered and smoothed state vectors, which avoids matric inverse and computes numerically robust smoothed state estimtaes. 
 %MBF smoother works in general by introducing two auxiliary variables, $\hat{\lambda}_t$ and $\tilde{\lambda}_t$. 
-Detailed derivation is deferred to Appendix \ref{sec:append-lemma}. 
+Detailed derivation is deferred to \cref{sec:append-lemma}. 
 
 % initial diffuse
 The diffuse initialization, also called as diffuse Kalman filter, is a modification of the standard Kalman filter that handles situations where there is no prior information about the initialstates or twhen the initial uncertainty is infinite (or abitrarily large and finite). 
@@ -266,19 +265,21 @@ The diffuse part of Kalman gain dominates the uncertainty update at the early st
 
 % initial state smoothing
 After all observations are learned, we refine the state estimates in the backward smoothing given future observations. The MBF smoother is applied to the initial states in the backward recursion. 
-More details of the diffuse initialization and initial state smoothing derivation is deferred to Appendix \ref{sec:append-lemma}.
-The pseudo-code of diffuse initialization and backward smoothing of the initial states can be found in Algorithms \ref{alg:initial-diffuse} and \ref{alg:initial-smooth} in Appendix \ref{sec:append-algo}.
+More details of the diffuse initialization and initial state smoothing derivation is deferred to \cref{sec:append-lemma}.
+The pseudo-code of diffuse initialization and backward smoothing of the initial
+states can be found in \cref{alg:initial-diffuse, alg:initial-smooth}
+in \cref{sec:append-algo}.
 
 \subsection{The general algorithmic framework}
 
-For the sequential data structures, we now provide the entire ADMM framework to solve the trend filtering problem of unweighted signals with equispaced design on lines in \eqref{eq:tf} in Algorithm \ref{alg:admm-tf} in Appendix \ref{sec:append-algo}, where there are three main subproblems to solve iteratively: the $\theta$ step, the auxiliary variable step, and the dual variable step. 
-The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which can be solved by the diffuse Kalman filtering and smoothing algorithm in Algorithm \ref{alg:kf-algo}. 
+For the sequential data structures, we now provide the entire ADMM framework to solve the trend filtering problem of unweighted signals with equispaced design on lines in \eqref{eq:tf} in \cref{alg:admm-tf} in  \cref{sec:append-algo}, where there are three main subproblems to solve iteratively: the $\theta$ step, the auxiliary variable step, and the dual variable step. 
+The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which can be solved by the diffuse Kalman filtering and smoothing algorithm in \cref{alg:kf-algo}. 
 The auxiliary variable update solves a LASSO problem that can be solved by the constant-time soft-thresholding algorithm. Define the soft-thresholding function as 
 \begin{equation}
   \mathrm{Soft}(., \tau) := \mathrm{sign}(.)\cdot \max(\abs{.} - \tau, \bfo)
 \end{equation}
 given $\tau$.
 
-Alternatively, a specialized ADMM framework \citep{ramdas2016fast} can be applied with a modified auxiliary variable definition $\bfa :=\Dk \theta$, which results in a different auxiliary step---first-order trend filtering. The specialized ADMM yields a faster convergence rate, since each ADMM iterate provides a greater improvement on the estimates compared to the standard ADMM \citep{ramdas2016fast}. The specialized ADMM framework is described in Algorithm \ref{alg:admm-tf-spec} in Appendix \ref{sec:append-algo}. 
+Alternatively, a specialized ADMM framework \citep{ramdas2016fast} can be applied with a modified auxiliary variable definition $\bfa :=\Dk \theta$, which results in a different auxiliary step---first-order trend filtering. The specialized ADMM yields a faster convergence rate, since each ADMM iterate provides a greater improvement on the estimates compared to the standard ADMM \citep{ramdas2016fast}. The specialized ADMM framework is described in \cref{alg:admm-tf-spec} in \cref{sec:append-algo}. 
 
-For path-based structures with shared nodes, consensus ADMM is applied. The consensus ADMM framework is described in Algorithm \ref{alg:admm-tf-consensus} in Appendix \ref{sec:append-algo}.
+For path-based structures with shared nodes, consensus ADMM is applied. The consensus ADMM framework is described in \cref{alg:admm-tf-consensus} in  \cref{sec:append-algo}.
