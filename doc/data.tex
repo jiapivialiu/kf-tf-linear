@@ -27,11 +27,11 @@ For notational simplicity, we hide the iteration index $i_t$. The $\theta$-step 
 \end{equation}
 Solving the linear system using the KF algorithm, we can obtain the solution of the objective in \eqref{eq:rt-ptf} efficiently. 
 
-A real-data example of Covid-19 reproduction number estimation in British Columbia from March 2020 to June 2024 is displayed in Figure \ref{fig:rt-covid}. The colorful curves correspond to different values of the regularization hyperparameter $\lambda$ (gradually increasing from red to blue). The dashed line indicating the critical threshold of $\calR_t = 1$, where $\calR_t > 1$ represents that each infection on average causes more than one secondary cases, so the infection is growing, and vice versa. 
+A real-data example of Covid-19 reproduction number estimation in British Columbia from March 2020 to June 2024 is displayed in \cref{fig:rt-covid}. The colorful curves correspond to different values of the regularization hyperparameter $\lambda$ (gradually increasing from red to blue). The dashed line indicating the critical threshold of $\calR_t = 1$, where $\calR_t > 1$ represents that each infection on average causes more than one secondary cases, so the infection is growing, and vice versa. 
 The results demonstrate the effectiveness of our approach in capturing the temporal evolution of the reproduction number while preserving local variations.
 \begin{figure}
     \centering
-    \includegraphics[width=0.99\textwidth]{fig/bc-covid.png}
+    \includegraphics[width=0.9\textwidth]{fig/bc-covid.pdf}
     \caption{Covid-19 reproduction number estimation in British Columbia, Canada, from Mar 2020 to Jun 2024. The different colors (transforming from red to blue) represent different values of the regularization hyperparameter $\lambda$ (gradually increasing). The dashed line indicates the critical threshold of $\calR_t = 1$.}
     \label{fig:rt-covid}
 \end{figure}
@@ -50,7 +50,7 @@ Given the collected temperature data $\bfy \in \mathbb{R}^n$ designed on a latti
 for $m_1=m_2$, $D^{(k+1)}$ has same dimension $(n_j-k-1)\times n_j$ on each path with path length $n_j$, $j=1,...,m_1+m_2$ and $\lambda$ is the tuning parameter on spatial smoothness.  
 
 Similar as solving Equation \eqref{eq:rt-ptf}, the ADMM subproblem of the primal variables on each path can be expressed as a linear system and solved similarly as in Equation \eqref{eq:rt-ls}. 
-Solving these linear systems using the KF algorithm enables efficient computation of the spatial temperature field in \eqref{eq:temp-ptf}, particularly when the geographical paths exhibit irregular spacing or varying data density. A real-data example of spatial temperature estimation across Canada on October 1, 2010, is displayed in Figure \ref{fig:temp-grid}, demonstrating the method's ability to capture smooth spatial temperature gradients while preserving local variations.
+Solving these linear systems using the KF algorithm enables efficient computation of the spatial temperature field in \eqref{eq:temp-ptf}, particularly when the geographical paths exhibit irregular spacing or varying data density. A real-data example of spatial temperature estimation across Canada on October 1, 2010, is displayed in \cref{fig:temp-grid}, demonstrating the method's ability to capture smooth spatial temperature gradients while preserving local variations.
 
 \begin{figure}
     \centering

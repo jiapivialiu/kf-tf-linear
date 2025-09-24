@@ -24,11 +24,11 @@ where $D$ is the $k$th divided-difference matrix evaluated at $\bfx$ and fix $\l
 
 \subsection{Evaluation metrics}
 
-Let $\hat{\bftheta}$ denote the estimated signal. The numeric accuracy of solvers is evaluated by squared root of mean squared error (SMSE), relative SMSE, squared root of mean absolute error (SMAE), and relative SMAE comparing the estimated signal $\hat{\bftheta}$ with the true signal $\bftheta$ defined as follows:
+Let $\hat{\bftheta}$ denote the estimated signal. The numeric accuracy of solvers is evaluated by root of mean squared error (RMSE), relative SMSE, squared root of mean absolute error (SMAE), and relative SMAE comparing the estimated signal $\hat{\bftheta}$ with the true signal $\bftheta$ defined as follows:
 \begin{equation}
   \begin{split}
     \text{SMSE} &= \sqrt{\sum_{i=1}^n (\hat{\theta}_i-\theta_i)^2}, \quad
-    \text{Relative SMSE} = \frac{\text{SMSE}}{\sqrt{\sum_{i=1}^n \theta_i^2}}, \\
+    \text{SMSE} = \frac{\text{SMSE}}{\sqrt{\sum_{i=1}^n \theta_i^2}}, \\
     \text{SMAE} &= \sqrt{\sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert}, \quad
     \text{Relative SMAE} = \frac{\text{SMAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
   \end{split}
@@ -46,7 +46,7 @@ When $\bfx$ is highly nonuniform, very small spacings can render $D^\top D$ seve
 An example of the problematic behavior of sparse QR and Cholesky in ill-conditioned systems is shown in \cref{fig:exp-example}, where the matrix conditioning number $\kappa$, defined as the ratio of the largest to smallest nonzero singular value of the linear system matrix, is $1.881\times 10^{34}$, which is extremely large. The left panels show the estimates of three linear system solvers with the true signals in black dots throughout the entire domain, while the right panels zoom in the first 1000 estimated signals. The KF solver provides stable estimates across the entire domain, while sparse QR and Cholesky suffer from significant errors in the nonuniform regions.
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig/exp-example.pdf}
+  \includegraphics[width=0.9\linewidth]{fig/exp-example.pdf}
   \caption{Estimates for $k=5$ with $10^4$ signals and sparsity design scale $60\%$. The left panels display the estimates of three linear system solvers with the true signals in black dots throughout the entire domain. The right panels zoom in the first 1000 estimated signals.}
   \label{fig:exp-example}
 \end{figure}
@@ -62,11 +62,11 @@ The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 \subsection{Accuracy comparison}
 
 We compare SMSE, Relative SMSE, SMAE, and Relative SMAE of experiments with over half correct estimation across all solvers per instance of the combinations of $n$, $k$, and \texttt{design\_scale}. 
-Relative SMSE across all problem sizes are displayed in Figure \ref{fig:acc-per-k} for $k=2,3$ across 20 problem sizes. Other metrics provide similar comparisons and are deferred to Appendix \ref{sec:exp-acc}. 
+Relative SMSE across all problem sizes are displayed in \cref{fig:acc-per-k} for $k=2,3$ across 20 problem sizes. Other metrics provide similar comparisons and are deferred to \cref{sec:exp-acc}. 
 The median relative SMSE of all design scales over 30 replicates are displayed as dots, with the standard errors shown as error bars.
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig/accuracy-k.pdf}
+  \includegraphics[width=0.9\linewidth]{fig/accuracy-k.pdf}
   \caption{Relative SMSE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Mean relative SMSE of all design scales over 30 replicates are displayed as dots, and the corresponding standard errors are displayed as error bars. Both axes are on logarithmic scale.}
   \label{fig:acc-per-k}
 \end{figure}
@@ -77,10 +77,10 @@ The KF solver consistently achieves the lowest relative SMSE across all problem 
 \subsection{Running time comparison}
 
 We report mean microbenchmark runtime (3 repetitions per job) per solver per instance. 
-Figure \ref{fig:time-k} displays the median runtime of all design scales over 30 replicates as dots, with first and third quartiles shown as error bars. Both axes are on logarithmic scale. The KF solver is consistently the fastest across all problem sizes and orders $k=2,3$, with sparse Cholesky being second fastest and sparse QR being slowest. The KF solver scales near-linearly in $n$ in practice, while sparse Cholesky and QR exhibit superlinear scaling due to fill-in and pivoting overheads.
+\cref{fig:time-k} displays the median runtime of all design scales over 30 replicates as dots, with first and third quartiles shown as error bars. Both axes are on logarithmic scale. The KF solver is consistently the fastest across all problem sizes and orders $k=2,3$, with sparse Cholesky being second fastest and sparse QR being slowest. The KF solver scales near-linearly in $n$ in practice, while sparse Cholesky and QR exhibit superlinear scaling due to fill-in and pivoting overheads.
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig/runtime-k.pdf}
+  \includegraphics[width=0.9\linewidth]{fig/runtime-k.pdf}
   \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. Median runtime of all design scales over 30 replicates are displayed as dots, , and the corresponding 3 times standard errors are displayed as error bars. Both axes are on logarithmic scale.}
   \label{fig:time-k}
 \end{figure}
