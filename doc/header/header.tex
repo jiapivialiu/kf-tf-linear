@@ -37,12 +37,17 @@
 \usepackage{arydshln}
 
 % theory
-\newtheorem{lemma}{Lemma}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
 
 % algorithms
-\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
-%\usepackage{algorithm}
+%\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\renewcommand{\algorithmiccomment}[1]{\hfill $\rhd$ #1}
 %\usepackage{algpseudocode}
 \usepackage{chngcntr} % For resetting counters
 % Number algorithms within sections: 1.1, 2.1, etc.
@@ -82,7 +87,7 @@
 \usepackage[colorlinks,linkcolor=RefColor,citecolor=RefColor,urlcolor=RefColor]{hyperref}
 
 % Load cleveref after hyperref
-\usepackage[capitalise,sort,compress,noabbrev]{cleveref}
+\usepackage[capitalise,sort&compress,noabbrev]{cleveref}
 \usepackage{autonum} % DJM: only numbers referenced equations
 
 % Configure cross-reference formats

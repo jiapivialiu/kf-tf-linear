@@ -2,7 +2,7 @@
 \input{doc/header/header}
 \input{doc/header/defs}
 
-\title{Accurate and efficient algorithm for linear systems with high-order divided difference regularization}
+\title{A stable algorithm for smoothness-regularized non-parametric regression}
 %An efficient Kalman filter algorithm for linear systems on divided difference parameters} % on line-based data structures
 \author[a,1]{Jiaping Liu}
 % \author[b]{Addison J.\ Hu}
@@ -20,8 +20,8 @@
 
 
 Smoothing splines are a natural and convenient method for nonparametric
-regression. By leveraging the representer theorem, the infinite-dimensional
-optimization problem that penalizes smoothness by integrated squared
+regression. Using the representer theorem, the infinite-dimensional
+optimization problem that penalizes smoothness with respect to integrated squared
 derivatives, can be reduced to a finite-dimensional problem. Furthermore, the
 solution is then computable in closed form by solving a banded linear system.
 Previous work has suggested using a Kalman-filter-type algorithm as a alternative to
@@ -46,8 +46,8 @@ effectiveness of our approach through synthetic and real-world datasets.
 
 
 \input{doc/intro}
-\input{doc/bg}
-\input{doc/method}
+\input{doc/admm}
+\input{doc/kalman}
 \input{doc/exp}
 \input{doc/data}
 \input{doc/disc}

@@ -1,89 +1,156 @@
 \section{Experimental results of the modified Kalman filter algorithm}
 \label{sec:exp}
 
+In this section, we directly evaluate the use of the Kalman filter algorithm for
+solving linear systems as given in the optimization problem in
+\cref{eq:general-kf-quadratic-sol}. 
+
 \subsection{Experimental design}
 
-We evaluate three linear system solvers on synthetic one-dimensional path problems with divided-difference regularization: sparse QR, sparse Cholesky, and our modified diffuse Kalman filter (KF) solver. 
-All solvers are invoked through a common \texttt{R} interface in the GitHub repository \texttt{jiapivialiu/trendfilter} with solvers implemented in \texttt{C++}. We use the existing implementation of sparse QR and sparse Cholesky in \texttt{Eigen} and implement the modified diffuse KF solver using the \texttt{Eigen} library for matrix operations. The solvers are compared in terms of numeric accuracy and computational time on a grid of problem instances. 
-Experiments are run on a MacBook Pro with an Apple M1 Pro chip, 32GB RAM, and macOS 14.0. 
+We evaluate three linear system solvers on synthetic one-dimensional problems
+with divided-difference regularization: sparse QR, sparse Cholesky, and our
+modified diffuse Kalman filter (KF) solver. All solvers are invoked through a
+common \texttt{R} interface with solvers implemented in \texttt{C++}. We
+use the existing implementation of sparse QR and sparse Cholesky in
+\texttt{Eigen} and implement the modified diffuse KF solver using the
+\texttt{Eigen} library for matrix operations. The solvers are compared in terms
+of numeric accuracy and computational time on a grid of problem instances.
+Experiments are run on a MacBook Pro with an Apple M1 Pro chip, 32GB RAM, and
+macOS 14.0. \djmcomment{Are you really running 14.0?}
 
 \paragraph{Data generation.}
-For each instance, we generate a design vector $\bfx \in \mathbb{R}^n$ and a ground-truth signal $\bftheta \in \mathbb{R}^n$. 
-The sparsity of design vector $\bfx$ is controlled by a parameter \texttt{design\_scale} that determines the nonuniformity of the spacing between design points. With certain design scale $p\%$, the design points are clustered in two subintervals containing same number of signals that are generated randomly from the first and last $(1-p\%)/2$ subintervals of the domain. When $\texttt{design\_scale}=0$ we use evenly spaced $\bfx$ from the entire domain.
-The specific experiment parameters are controlled by the following variables:
+We create a design vector $\bfx \in \mathbb{R}^n$ and a ground-truth signal
+$\bftheta \in \mathbb{R}^n$. The locations of the design vector $\bfx$ is
+controlled by a parameter $p$ that determines the nonuniformity of the spacing
+between points. For $p \in (0,\ 1)$, $n/2$ locations are sampled uniformly
+between 1 and $np/2$ with the remaining $n/2$ locations sampled between
+$(1-p)n/2$ and $n$. In this way, the locations will be clustered into two
+subintervals containing same number of locations, with a modifiable gap in
+between. This directly investigates the major source of instability in the
+linear system: high variation in the spacing of locations. Note that the same
+effect would occur if $\bfW$ in \cref{eq:general-kf-quadratic} had very high
+variance but the spacing of points was regular (adjusting for $\lambda$). For
+$p=0$ we use evenly spaced locations $\bfx=(1,\dots,n)^\top$. 
+
+We examine the impact of this spacing for a variety of choices of $n$, and
+orders of the divided difference matrix $k$. The specific experiment parameters
+are as follows:
 \begin{itemize}
-  \item Signal length $n \in [10^3,10^5]$ with 20 equispaced values on logarithmic scale.
-  \item Divided-difference order $k \in \{2,3,4,5\}$.
-  \item Design dispersion parameter, i.e., design scale, has 5 distinct options, between 50\% and 80\%, equally spaced on a logarithmic scale.
+  \item signal length $n \in [10^3,\ 10^5]$ with 20 equispaced values on logarithmic scale;
+  \item divided-difference order $k \in \{2,3,4,5\}$; and
+  \item design dispersion parameter $p$ with 5 distinct options, between 50\% and 80\%, equally spaced on a logarithmic scale.
 \end{itemize}
-The true signal is a sinusoid $\theta_i=\sin(c\,x_i)+c_0$ (script default $c=500/(\pi n)$, $c_0=10$). We set uniform weights and form the signals
+The true signal is a sinusoid: $\bftheta=\sin(c\, \bfx)+c_0$ where $c=500/(\pi
+n)$, and $c_0=10$. We use identity weights and create $\bfy$ with
 $$
-\mathbf{y} =(I_n+ \lambda D^\top D) \bftheta,
+\mathbf{y} =(I_n + (\Dk_\bfx)^\top \Dk_\bfx) \bftheta.
 $$
-where $D$ is the $k$th divided-difference matrix evaluated at $\bfx$ and fix $\lambda=1$. Each instance is repeated 30 times.
+This experimental design is a full factorial, with the sampling process repeated
+30 times for each condition.
 
 \subsection{Evaluation metrics}
 
-Let $\hat{\bftheta}$ denote the estimated signal. The numeric accuracy of solvers is evaluated by root of mean squared error (RMSE), relative SMSE, squared root of mean absolute error (SMAE), and relative SMAE comparing the estimated signal $\hat{\bftheta}$ with the true signal $\bftheta$ defined as follows:
+Let $\hat{\bftheta}$ denote the estimated signal. The numeric accuracy of each solver is evaluated by mean squared error (MSE), relative MSE, mean absolute error (MAE), and relative MAE comparing the estimated signal $\hat{\bftheta}$ with the true signal $\bftheta$ defined as follows:
 \begin{equation}
   \begin{split}
-    \text{SMSE} &= \sqrt{\sum_{i=1}^n (\hat{\theta}_i-\theta_i)^2}, \quad
-    \text{SMSE} = \frac{\text{SMSE}}{\sqrt{\sum_{i=1}^n \theta_i^2}}, \\
-    \text{SMAE} &= \sqrt{\sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert}, \quad
-    \text{Relative SMAE} = \frac{\text{SMAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
+    \text{MSE} &= \sum_{i=1}^n (\hat{\theta}_i-\theta_i)^2, \quad
+    \text{Relative MSE} = \frac{\text{MSE}}{\sqrt{\sum_{i=1}^n \theta_i^2}}, \\
+    \text{MAE} &= \sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert, \quad
+    \text{Relative MAE} = \frac{\text{SMAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
   \end{split}
 \end{equation}
-We also measure the proportion of correct estimation (PCE). The estimated signal is considered ``correct'' if it is within the tolerance of the true signal, i.e., $\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}$ for all $i=1,\dots,n$. Define the proportion of correct estimation as the number of ``correct'' estimates divided by the total number of estimated signals: 
+We also measure the proportion of correct estimation (PCE). The estimated signal is considered ``correct'' if it is within a tolerance of the true signal, i.e., $\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}$ for all $i=1,\dots,n$. Define the proportion of correct estimation as the number of ``correct'' estimates divided by the total number of locations: 
 \begin{equation}
-  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \mathds{1}_{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}},
+  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}\right\}.
 \end{equation}
-where $\mathds{1}$ is the indicator function. 
-%We fix $\mathrm{t}=0.01$.
 
 % Problematic behavior of QR and Cholesky in ill-conditioned systems
-When $\bfx$ is highly nonuniform, very small spacings can render $D^\top D$ severely ill-conditioned. Sparse Cholesky may lose significant digits as conditioning worsens and lacks pivoting in the SPD setting, reducing robustness near rank-deficiency. While sparse QR accumulates numeric error in more fill-in and pivoting, and can incur higher time and memory costs on the same sparsity pattern compared to sparse Cholesky. Our KF-based solver maintains numerical stability by propagating low-dimensional covariance factors in a state-space formulation, preserving positive definiteness and mitigating roundoff amplification in ill-conditioned regimes. 
+When $\bfx$ is highly nonuniform, high variance spacing can render
+$(\Dk_\bfx)^\top \Dk_\bfx$ severely ill-conditioned. In these cases, the sparse
+Cholesky decomposition tends lose significant digits as conditioning worsens and
+lacks pivoting in the SPD setting, reducing robustness near rank-deficiency. On
+the other hand, sparse QR accumulates numeric error through fill-in and
+pivoting, and can incur higher time and memory costs on the same sparsity
+pattern compared to sparse Cholesky. Our KF-based solver maintains numerical
+stability by propagating low-dimensional covariance factors through the
+state-space formulation, preserving positive definiteness and mitigating
+round-off amplification in ill-conditioned regimes. 
 
-An example of the problematic behavior of sparse QR and Cholesky in ill-conditioned systems is shown in \cref{fig:exp-example}, where the matrix conditioning number $\kappa$, defined as the ratio of the largest to smallest nonzero singular value of the linear system matrix, is $1.881\times 10^{34}$, which is extremely large. The left panels show the estimates of three linear system solvers with the true signals in black dots throughout the entire domain, while the right panels zoom in the first 1000 estimated signals. The KF solver provides stable estimates across the entire domain, while sparse QR and Cholesky suffer from significant errors in the nonuniform regions.
+An example of the problematic behavior of sparse QR and Cholesky with
+ill-conditioned systems is shown in \cref{fig:exp-example}, where the matrix
+conditioning number $\kappa$, defined as the ratio of the largest to smallest
+nonzero singular value of the linear system matrix, is $1.881\times 10^{34}$.
+The left panels show example estimates for each linear
+system solver with $\bftheta$ shown in black dots throughout the entire domain,
+while the right panels zoom in the first 1000 locations. The KF solver
+provides stable estimates across the entire domain, while sparse QR and Cholesky
+suffer from significant errors in the nonuniform regions.
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.9\linewidth]{fig/exp-example.pdf}
-  \caption{Estimates for $k=5$ with $10^4$ signals and sparsity design scale $60\%$. The left panels display the estimates of three linear system solvers with the true signals in black dots throughout the entire domain. The right panels zoom in the first 1000 estimated signals.}
+  \includegraphics[width=0.9\linewidth]{fig/exp-example-djm.pdf}
+  \caption{Estimates of $\bftheta$ with $k=5$ with $n=10^4$ and design dispersion  $p=.6$. The top panels show the estimates for the three linear system solvers with the true signals in black dots throughout the entire domain. The bottom panels zoom in the first 500 locations. Note that the $y$-axis scales differ between the solvers and are spaced logarithmically.}
   \label{fig:exp-example}
 \end{figure}
-A large proportion of the estimates from sparse QR and Cholesky are outside the tolerance $\mathrm{t}=0.01$, while the KF solver provides stable estimates across the entire domain, with the proportion of correct estimation for KF, sparse Cholesky, and sparse QR to be $99.83\%$, $0.34\%$, and $0.03\%$ respectively. 
+For a tolerance of 0.01, a large proportion of the estimates from sparse QR and Cholesky are outside the tolerance, while the KF solver provides stable estimates across the entire domain, with the proportion of correct estimation for KF, sparse Cholesky, and sparse QR to be 99.83\%, 0.34\%, and 0.03\% respectively. 
 This example illustrates the numerical stability of the KF solver in ill-conditioned systems.
-
-However, the accuracy metrics can be unreliable in some cases where sparse Cholesky and QR malfunction, in the example above, the relative SMSE of sparse Cholesky is $0.755$, compared to $0.002$ of KF and $1572.4$ of sparse QR. 
-Therefore, to avoid measuring the accuracy of the solvers on ``incorrect'' estimates and leading to misleading results, we only demonstrate the accuracy metrics on the experiments where the PCE is considered high enough (above 50\%). We fix the error tolerance to be $\mathrm{t}=0.01$. 
-
-We find that, for $k=4,5$, the PCE of sparse Cholesky and QR are close to 0 for all 30 replicates, so we will focus on $k=2,3$ for the accuracy comparison in the following discussion. 
-The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 
 \subsection{Accuracy comparison}
 
-We compare SMSE, Relative SMSE, SMAE, and Relative SMAE of experiments with over half correct estimation across all solvers per instance of the combinations of $n$, $k$, and \texttt{design\_scale}. 
-Relative SMSE across all problem sizes are displayed in \cref{fig:acc-per-k} for $k=2,3$ across 20 problem sizes. Other metrics provide similar comparisons and are deferred to \cref{sec:exp-acc}. 
-The median relative SMSE of all design scales over 30 replicates are displayed as dots, with the standard errors shown as error bars.
+Accuracy metrics alone can be unreliable in some cases where sparse Cholesky and
+QR malfunction. In the example above, while the Cholesky solution appear quite
+poor, the relative MSE of sparse Cholesky is 0.755, compared to 0.002 for KF and
+1572.4 for sparse QR. Therefore, to avoid erroneous conclusions about the
+accuracy of the solvers when the PCE is low, we only calculate the accuracy
+metrics on the subset of experiments where the PCE is greater than 50\%. We fix
+the error tolerance to be 0.01. Under this criterion, we find that, for $k=4,5$,
+the PCE of sparse Cholesky and QR are close to 0 for all 30 replicates, so we
+will focus on $k=2,3$ for the accuracy comparison in the following discussion.
+The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/accuracy-k.pdf}
-  \caption{Relative SMSE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Mean relative SMSE of all design scales over 30 replicates are displayed as dots, and the corresponding standard errors are displayed as error bars. Both axes are on logarithmic scale.}
+  \caption{Relative MSE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Mean relative MSE of all design scales over 30 replicates are displayed as dots, and the corresponding standard errors are displayed as error bars. Both axes are on logarithmic scale.}
   \label{fig:acc-per-k}
 \end{figure}
 
-As problem size increases, the relative SMSE of KF decreases, while the counterparts of sparse Cholesky and QR increase. 
-The KF solver consistently achieves the lowest relative SMSE across all problem sizes and orders $k=2,3$, with sparse Cholesky being second best and sparse QR being the worst. For simpler scenarios with $k=2$ and for small problem sizes with $k=3$, the variation of relative SMSE across design scales and across replicates of KF is the smallest, while sparse Cholesky and QR exhibit larger variation. For large problem sizes with $k=3$, the relatively larger variation in KF metrics is due to the summarized variation over all design scales, while the PCE of sparse Cholesky and QR are below 50\% for some design scales, so the accuracy metrics and their variation are excluded. 
+We compare MSE, Relative MSE, MAE, and Relative MAE for those experiments with
+more than 50\% PCE across all solvers for a design configuration.
+\cref{fig:acc-per-k} displays relative MSE, averaged over all design dispersions
+$p$ and replications with 50\% PCE, for all problem sizes $n$, and $k=2,3$.
+Other metrics show similar results and are deferred to \cref{sec:exp-acc}. The
+medians for each problem size are displayed as dots, with $\pm 1$ standard error
+shown as error bars. As problem size increases, the relative MSE of the KF
+decreases, while sparse Cholesky and QR increase. The KF
+solver consistently achieves the lowest relative MSE across all problem sizes
+and orders $k=2,3$, with sparse Cholesky being second best and sparse QR being
+the worst. For simpler scenarios with $k=2$ and for small problem sizes with
+$k=3$, the variation of relative SMSE across design scales and across replicates
+of KF is the smallest, while sparse Cholesky and QR exhibit larger variation.
+For large problem sizes with $k=3$, the relatively larger variation in KF
+MSE is due to summarizing variation over all design scales, while the PCE
+of sparse Cholesky and QR falls below 50\% for some of these configurations,
+resulting in decreased volatility. 
 
 \subsection{Running time comparison}
 
-We report mean microbenchmark runtime (3 repetitions per job) per solver per instance. 
-\cref{fig:time-k} displays the median runtime of all design scales over 30 replicates as dots, with first and third quartiles shown as error bars. Both axes are on logarithmic scale. The KF solver is consistently the fastest across all problem sizes and orders $k=2,3$, with sparse Cholesky being second fastest and sparse QR being slowest. The KF solver scales near-linearly in $n$ in practice, while sparse Cholesky and QR exhibit superlinear scaling due to fill-in and pivoting overheads.
+% We report mean runtime across 3 repetitions per job per solver per
+% instance. 
+\cref{fig:time-k} displays the median runtime of all design scales over 30
+replicates as dots, with $\pm 3$ standard errors shown as error bars. Both axes
+are on logarithmic scale. The Cholesky solver is consistently the fastest across
+all problem sizes and orders $k=2,3$, with KF being slightly slower but
+comparable, and sparse QR much slower. Both Cholesky and KF scale near-linearly
+in $n$ in practice, while sparse QR exhibits superlinear scaling due to fill-in
+and pivoting overhead. A potential reason for KF's slight disadvantage relative
+to Cholesky is that, in our implementation, we first construct a sparse divided
+difference matrix $\Dk_\bfx$ then select the nonzero entries. Modifications to
+avoid this intermediate matrix construction will result in speed gains. Sparse
+QR is easily the slowest, with runtimes orders of magnitude higher than both KF
+and sparse Cholesky on larger problems. Certain instances where there are no
+correct estimates have been excluded from the figure. 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/runtime-k.pdf}
-  \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. Median runtime of all design scales over 30 replicates are displayed as dots, , and the corresponding 3 times standard errors are displayed as error bars. Both axes are on logarithmic scale.}
+  \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. Median runtime of all design scales over 30 replicates are displayed as dots, and the corresponding 3 times standard errors are displayed as error bars. Both axes are on logarithmic scale.}
   \label{fig:time-k}
 \end{figure}
-
-Sparse Cholesky and KF are both roughly on a log-linear scale, while sparse QR is superlinear in $n$. The sparse Cholesky solver is consistently the fastest across all problem sizes and orders $k=2,3$, while KF is slightly slower but comparable. A potential reason is that in current implementation the construction of the transition matrix in KF involves constructing a sparse divided difference matrix and transforming it to a dense one with nonzero entries. Further modifications to avoid this intermediate step may speed up the KF solver. 
-Sparse QR is the slowest, with runtimes orders of magnitude higher than both KF and sparse Cholesky on larger problems. Certain instances where there are no correct estimates are excluded from the plot. 

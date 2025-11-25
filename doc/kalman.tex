@@ -1,0 +1,471 @@
+\subsection{The Kalman filter and linear systems of divided differences}
+\label{sec:algo}
+% main body of the proposed KF algorithm
+
+% To motivate solving general forms
+% of \cref{eq:fd-spline} using the Kalman filter rather than standard linear
+% system solvers, we first make explicit the connection between
+% \cref{eq:fd-spline,eq:kf-spline2}, provide a modified KF
+% that can be easily generalized to accommodate the unequally spaced and
+% weighted signals, and revisit the examples described in the previous section. 
+% The proposed KF algorithm leverages the banded structure of the divided difference matrices to efficiently compute numerically stable solutions of the linear systems, offering significant computational advantages over traditional methods. 
+
+The linear system of equations with well-conditioned banded matrices such as
+those in
+\cref{eq:spline-solution,eq:tfex-theta-step,eq:treeex-theta-step}
+can be solved accurately and efficiently using the existing algorithms such as
+QR and Cholesky factorizations, iterative solvers like Krylov subspace methods
+or conjugate gradient, and specialized banded solvers such as the Thomas
+algorithm for tridiagonal matrices \citep{golub2013matrix,davis2011spqr}. For
+banded matrices, specialized factorization routines exploit the nonzero band
+structure, reducing time and memory costs from $O(n^3)$ to roughly $O(nb^2)$,
+where $b$ is the bandwidth. In cases of narrow bands relative to $n$, this is
+nearly linear in practice. A sparse QR factorization, implemented via orthogonal
+transformations, is typically more numerically robust than Cholesky and is the
+natural choice for least squares and rectangular system. However, it typically
+requires more time and memory usage than Cholesky for the same sparsity pattern
+due to additional fill-in and storage of Householder vectors
+\citep{golub2013matrix}.
+
+However, in practice, the coefficient matrix of the linear system (e.g., $I_n +
+\lambda (D_\bfx^{(k)})^\top D_\bfx^{(k)}$ in \cref{eq:tfex-theta-step}) can be
+highly ill-conditioned. For example, when $\bfx$ is unequally spaced along a
+line, some regions may be densely clustered while others are sparse. Compared to
+alternatives, factorization-based solvers often provide deterministic and exact
+solutions up to floating-point error, and in practice, a good fill-reducing
+elimination ordering combined with a well-conditioned symmetric positive
+definite matrix means that sparse Cholesky is often the fastest and most
+memory-efficient direct solver. However, it can fail in the extreme cases of
+ill-conditioning, leading to significant numerical errors or even failure to
+converge \citep{davis2006direct,higham2002accuracy}. 
+
+
+In contrast, the Kalman filter can be used to solve symmetric banded systems,
+like those in \cref{eq:fd-spline,eq:tfex-theta-step,eq:treeex-theta-step},
+alleviating the numerical instability in ill-conditioned scenarios while
+maintaining high computational efficiency. The numerical stability of the KF
+algorithm is achieved by manipulating the covariance matrices of the state
+transition equation, again, dealing with much lower dimensions compared to the
+dimension of the original linear system matrix. 
+
+% The proposed algorithm is implemented in the \texttt{glmgen/trendfilter}
+% GitHub repository wrapped up as an R package. Other efficient implementations
+% of KF include the R package \texttt{FKF} implementation in C \citep{FKF2024}
+% and the Fortran script by \citet{hpfilt}. Our implementation is designed to be
+% efficient and scalable, allowing it to handle large-scale problems with
+% high-order divided difference regularization in a numerically stable manner,
+% even in the presence of ill-conditioning, while maintaining high computational
+% efficiency.
+
+
+\subsubsection{The state-space model} % a simple design with equaispaced, unweighted and univariate signals
+\label{sec:method-simple}
+
+Each of the optimization problems given in
+\cref{eq:fd-spline,eq:admm-quadratic,eq:tfex-theta-step,eq:treeex-theta-step}
+has the general form
+\begin{equation}
+  \label{eq:general-kf-quadratic}
+  \Argmin{\widetilde\bftheta} \snorm{\widetilde\bfy - \widetilde\bftheta}_\bfW^2 + 
+  \lambda\snorm{\Dk_\bfx \widetilde\bftheta - \bfc}_2^2,
+\end{equation}
+for $k\geq 1$, and appropriate choices of $\widetilde\bfy$,
+$\widetilde\bftheta$, $\bfW$, $\lambda$, $\gamma$, $\bfc$. Furthermore, the
+minimizer of \cref{eq:general-kf-quadratic} is given by the solution of the
+linear system
+\[
+\label{eq:general-kf-quadratic-sol}
+\Big(\bfW + \lambda (\Dk_\bfx)^\top \Dk_\bfx \Big)\widetilde\bftheta 
+= \bfW \widetilde{y} - \lambda (\Dk_\bfx)^\top \bfc.
+\]
+
+We will illustrate
+these choices specifically by revisiting
+\cref{ex:trend-filtering,ex:tree-laplacian,ex:rtestim,ex:fde} below. 
+
+To solve the linear system in \eqref{eq:general-kf-quadratic} using the
+Kalman filter, we first construct a linear state-space model such that the mean
+of its state process is equivalent to the minimizer of
+the linear system. For each index $t>k$, such a state-space model
+is given by 
+\begin{equation} 
+  \begin{aligned}
+    \label{eq:original-state-model}
+    g_{t} \bfvt_{t} &= \widetilde\bfM_{t-1} \bfvt_{t-1} + \widetilde\bfc_{t-1} + \bfe_1\widetilde\eta_{t-1},&\widetilde\eta_{t-1} &\sim N(0, \widetilde\sigma^2_{\tilde{\eta},t}) \\
+    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
+    \widetilde y_{t} &= \bfe_1^{\top} \bfvt_{t} + \varepsilon_{t}, &\varepsilon_{t} 
+    &\sim N(0, \resvart),
+  \end{aligned}
+\end{equation}
+where $\bfe_1 = (1, 0,\cdots, 0)^{\top}$, and the state and
+observation noise $\widetilde\eta_t$ and $\varepsilon_t$ are mutually and serially
+independent. For the general form in \eqref{eq:general-kf-quadratic}, the state
+vector at time $t>0$ is defined as $\bfvt_t = (\theta_t, \dots,
+\theta_{t-k-1})^{\top}$ and the transition matrix
+$\widetilde\bfM_t\in\reals^{k\times k}$ for $t>k$
+is
+\begin{equation}
+  \widetilde\bfM_{t} = \left(
+  \begin{array}{*{4}{c}}
+    -(\Dk_{\bfx})_{t-k,t-1} & -(\Dk_{\bfx})_{t-k,t-2} & \cdots & -(\Dk_{\bfx})_{t-k,t-k} \\
+    & & & 0 \\
+    & & & 0 \\
+    \multicolumn{3}{c}{\raisebox{\dimexpr\normalbaselineskip+.7\ht\strutbox-.5\height}[0pt][0pt]
+        {\scalebox{1.5}{$I_{k-1}$}}
+        } & \vdots\\
+    & & & 0 
+  \end{array}
+  \right).
+\end{equation}
+% hide weighted version here
+%$\bfeta_{t-1} = (\eta_{t-1}, 0, \cdots, 0)^\top$ is a vector of length $k$ with the first component $\eta_{t-1}\stackrel{iid}{\sim} N(0, \sigma^2_{\eta})$ for $t=k+1,\dots,n$,
+%$\bfz_t = (\sqrt{w}_t, 0,\cdots, 0)^{\top}$, Define $y_{w,t}\in\bbR$ is the squared root-weighted $t\th$ component of $\bfy$, i.e., the $t\th$ component of $W^{\fr{2}}\bfy$. 
+%
+Finally, observe that $g_t =
+(\Dk_{\bfx})_{t-k,t}$. To render this transition equation amenable to
+inference, we divide through by this scalar, resulting in the rescaled model 
+\begin{equation} 
+  \begin{aligned}
+    \label{eq:scaled-state-model}
+    \bfvt_{t} &= \bfM_{t-1} \bfvt_{t-1} + \bfc_{t-1} + \bfe_1\eta_{t-1},&\eta_{t-1} &\sim N(0, \sigma^2_{\eta,t}) \\
+    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
+    \widetilde y_{t} &= \bfe_1^{\top} \bfvt_{t} + \varepsilon_{t}, &\varepsilon_{t} 
+    &\sim N(0, \resvart),
+  \end{aligned}
+\end{equation}
+%$\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$, $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$,
+where $\bfc_{t} = \widetilde\bfc_{t-1}/g_{t}$ is the scaled mean adjustment, and
+$\eta_{t}= \widetilde\eta_{t-1}/g_t $ is the transition noise with variance
+$\sigma^2_{\eta,t} =  \sigma^2_{\tilde\eta} / g_{t}^2$. The scaled transition
+matrix from states $\bfvt_{t-1}$ to $\bfvt_t$ is 
+\begin{equation}
+  \bfM_{t} = \left(
+  \begin{array}{*{4}{c}}
+    -(\Dk_{\bfx})_{t-k,t-1}/g_t & -(\Dk_{\bfx})_{t-k,t-2}/g_t & \cdots & -(\Dk_{\bfx})_{t-k,t-k}/g_t \\
+    & & & 0 \\
+    & & & 0 \\
+    \multicolumn{3}{c}{\raisebox{\dimexpr\normalbaselineskip+.7\ht\strutbox-.5\height}[0pt][0pt]
+        {\scalebox{1.5}{$I_{k-1}$}}
+        } & \vdots\\
+    & & & 0 
+  \end{array}
+  \right).
+\end{equation}
+
+\begin{remark}
+In simple cases, when the locations $\bfx$ are evenly spaced, because $\Dkk$ has
+same nonzero band per row, the same scale and transition matrices are used for
+each time point $t\geq 1$. Thus, the state-space model in
+\eqref{eq:scaled-state-model} has time-invariant $\bfM = \bfM_t$ and $\eta_t$
+will be i.i.d.
+\end{remark}
+
+
+
+
+
+% take a closer
+% look at the transition between neighboring parameters in \eqref{eq:tf-linear}.
+% For example, for $k = 1$, minimizing the smoothness term in \eqref{eq:tf-linear}
+% is equivalent to solving 
+% \begin{equation}
+%   \begin{pmatrix}
+%     \Ddo_{1,1} & \Ddo_{1,2} & \Ddo_{1,3} &  &  & \\
+%      & \Ddo_{2,2} & \Ddo_{2,3} & \Ddo_{2,4} & & \\
+%      & & \vdots & \vdots & \vdots & \\
+%      & & & \Ddo_{n-2,n-2} & \Ddo_{n-2,n-1} & \Ddo_{n-2,n}
+%   \end{pmatrix} \begin{pmatrix}
+%     \theta_1 \\
+%     \theta_2 \\
+%     \vdots \\
+%     \theta_n
+%   \end{pmatrix} - \begin{pmatrix}
+%     c_{2} \\%k+1
+%     c_{3} \\
+%     \vdots \\
+%     c_{n-1}
+%   \end{pmatrix} = \begin{pmatrix}
+%     \eta_{2} \\
+%     \eta_{3} \\
+%     \vdots \\
+%     \eta_{n-1}
+%   \end{pmatrix},
+% \end{equation}
+% where $\Dkk_{i,j}$ is the component in the $i$-th row and $j$-th column of matrix $\Dkk$, $i=1,\dots,n-k-1,j=1,\dots,n$, and $\bfeta := \{\eta_t\}, \eta_t \stackrel{iid}{\sim} N(0,\sigma_{\eta}^2)$ given $\sigma_{\eta}^2$, $t=2,\dots,n-1$. 
+% Take the first row of $\Ddo$ as an example: $\Ddo_{1,1}\theta_1 + \Ddo_{1,2}\theta_2 + \Ddo_{1,3}\theta_3 = c_2$. Rearranging the terms gives $\Ddo_{1,3}\theta_3 = -\Ddo_{1,1}\theta_1 - \Ddo_{1,2}\theta_2 + c_2$. 
+
+% % for any t do:
+% Define the state vector as $\bfx_t := (\theta_t, \theta_{t-1})^{\top}$, $t=2,\dots,n$. The divided difference between neighboring parameters can then be written as the following state transition equation, at time point $t=3,\dots,n$, 
+% \begin{equation} \label{eq:state-eq}
+%   \begin{pmatrix}
+%     D^{(2)}_{t-2,t} & 0\\
+%     0 & 1
+%   \end{pmatrix}\ \bfx_t = \begin{pmatrix}
+%     - D^{(2)}_{t-2,t-1} & - D^{(2)}_{t-2,t-2} \\
+%     1 & 0
+%   \end{pmatrix} \bfx_{t-1} + \begin{pmatrix}
+%     c_{t-1} \\
+%     0 
+%   \end{pmatrix} + \begin{pmatrix}
+%     \eta_{t-1} \\
+%     0 
+%   \end{pmatrix}.
+% \end{equation}
+
+% % generalize to all degrees k
+% Let's now generalize the example in \eqref{eq:state-eq} to all degrees $k\geq 1$. 
+% For $t=0,\cdots,n$ including the diffuse for initial states, define the state vector as 
+% $\bfx_t := \lr{\theta_t, \theta_{t-1}, \cdots}^{\top} \in \bbR^{k+1}$ with $\theta_{\cdot}=0, \forall \cdot<1$ being uninformative. 
+% Let $\bfc_{t-1} := (c_{t-1}, 0, \cdots, 0)^{\top}$ and $\bfeta_{t-1} := (\eta_{t-1}, 0, \cdots, 0)^{\top}$ be vectors of length $k+1$ with only the first components nonzero.
+% % t>=k+2
+% For the regular iterate $t\geq k+2$, define the scale matrix of $\bfx_t$ as $S_t = \diag(s_t,1,\dots,1)$, which is a diagonal matrix with all $1$s on the diagonal except the first diagonal component $s_t := \Dkk_{t-k-1,t}$. 
+% %For equispaced designs, $s_t$ is constant for all $t$.
+% For $t\geq k+2$, define the transition matrix on $x_{t-1}$ for $t\geq k+1$ as 
+% \begin{equation}
+%   T_{t-1} := 
+%   \left(
+%   \begin{array}{ccc:cc}
+%       -\Dkk_{t-k-1,t-1} & -\Dkk_{t-k-1,t-2} & \cdots & -\Dkk_{t-k-1,t-k-1} \\
+%       \noalign{\vspace{2pt}}
+%       \hdashline
+%       \noalign{\vspace{2pt}}
+%        & I_k & & \bfo \\
+%   \end{array}
+% \right)
+% \in \bbR^{(k+1)\times (k+1)},
+% \end{equation}
+% where the first row contains the components from the divided difference matrix for the transition from previous $k+1$ parameters to the latest $\theta_t$ and the rows below is the augmented matrix of identity matrix and a vector of $0$s, i.e., $(I_k | \bfo)$ for the identical one-to-one correspondence on previous $k$ parameters. 
+% % t<k+2
+% For the diffuse iterate $1\leq t<k+2$, the matrices $S_t=S_{k+2}$ and $T_{t-1}=T_{k+1}$ take the same values as the first regular iterate at $t=k+2$. 
+
+% % equispaced design
+% For evenly spaced signals $\bfy$, the nonzero band of $\Dkk$ is same for each row, i.e., $\big\{{k+1\choose j}\big\}$ for $j=0,...,k+1$ with alternating ($\pm 1$) signs, so the scale and transition matrices can be simplified as stationary $S$ and $T$ that only depend on order $k+1$. 
+
+\setcounter{example}{0} % reset example counter
+\begin{example}[continued]
+The trend filter in
+\cref{eq:tfex-theta-step} is easily written as a state-space model. Taking, for concreteness, the 
+case of evenly-spaced $\bfx$ and $k=2$, we have
+\begin{equation} 
+  \begin{aligned}
+    \begin{pmatrix} \theta_t\\ \theta_{t-1} \end{pmatrix}
+    &= \begin{pmatrix}2 & -1\\1 & 0\end{pmatrix} 
+    \begin{pmatrix} \theta_{t-1}\\ \theta_{t-2} \end{pmatrix} 
+    + \begin{pmatrix}\alpha_{t-1}-u_{t-1}\\\alpha_{t-2} - u_{t-2}\end{pmatrix} + 
+    \bfe_1\eta_{t-1}, &\eta_{t-1} &\sim N(0, 1) \\
+    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
+    y_{t} &= 
+    \bfe_1^{\top} \begin{pmatrix} \theta_t\\ \theta_{t-1} \end{pmatrix} 
+    + \varepsilon_{t}, &\varepsilon_{t} 
+    &\sim N(0, n\rho).
+  \end{aligned}
+\end{equation}
+\end{example}
+
+\begin{example}[continued]
+The optimization in \cref{eq:rtestim-theta-step} is less straightforward due to
+the exponential family loss. However, the standard approach to solving such
+problems is proximal Newton which is equivalent to Fisher scoring, here. Writing
+out the Newton step leads to a weighted least squares approximation
+(up to a constant, see Appendix for details) of the likelihood
+$\ell_i(\theta_i) \approx w_i (\theta_i - \widetilde{y}_i)^2,$
+where $w_i = \eta_i \exp(\theta^{-}_i)$ and $\widetilde{y}_i = \theta^{-}_i - 1 + y_i/(\eta_i \exp(\theta^{-}_i))$, with $\theta^{-}_i$ being the current
+iterate. Therefore, for evenly spaced $\bfx$ and $k=3$, the state-space model
+for the Newton step is
+\begin{equation}
+  \begin{aligned}
+    \begin{pmatrix} \theta_t\\ \theta_{t-1}\\ \theta_{t-2} \end{pmatrix}
+    &= \begin{pmatrix}
+      3 & -3 & 1\\
+      1 & 0 & 0\\
+      0 & 1 & 0
+    \end{pmatrix} 
+    \begin{pmatrix} \theta_{t-1}\\ \theta_{t-2}\\ \theta_{t-3} \end{pmatrix} 
+    + \begin{pmatrix} \alpha_{t-1} - u_{t-1}\\ \alpha_{t-2} - u_{t-2}\\ 
+      \alpha_{t-3} - u_{t-3}\end{pmatrix} + 
+    \bfe_1\eta_{t-1}, &\eta_{t-1} &\sim N(0, 1) \\
+    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
+    \widetilde y_{t} &= 
+    \bfe_1^{\top} \begin{pmatrix} \theta_t\\ \theta_{t-1}\\ \theta_{t-2} \end{pmatrix} 
+    + \varepsilon_{t}, &\varepsilon_{t} 
+    &\sim N(0, \rho/w_t).
+  \end{aligned}
+\end{equation}
+\end{example}
+
+\begin{algorithm}[tb] 
+  \caption{Diffuse Kalman filtering and smoothing algorithm for
+  \cref{eq:scaled-state-model}.\label{alg:kf-algo}} 
+  \begin{algorithmic}[3]
+    
+    \STATE \textbf{Input:}``signal'' $\widetilde\bfy$; variances $\sigma^2_{\eta,t}$ and
+    $\resvart$; scaled mean adjustment $\bfc$; difference operator $\Dk_\bfx$.
+    \STATE \textbf{Output:} Solution $\hat{\bftheta}$.
+    \STATE \djmcomment{fix the notation here.}
+
+    \vspace{.5em}
+
+    \FOR{$t = 1,\dots, k$}
+      \STATE $\bfa_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty} \leftarrow
+        \texttt{initialize}(\widetilde{y}_t,\bfc,\sigma^2_{\eta,t}\resvart, \Dk_\bfx)$
+      \COMMENT{\textbf{Algorithm} \ref{alg:initial-diffuse}}
+    \ENDFOR
+    
+    \vspace{.5em}
+    
+    \FOR{$t = k+1, \dots, n$}
+    \STATE $\bfa_{t\vert t-1} \leftarrow T_{s,t} \bfa_{t-1\vert t-1} + \bfc_{s,t}$ \COMMENT{one-step ahead predictor}
+    \STATE $P_{t\vert t-1} \leftarrow T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}$ \COMMENT{predictor variance}
+    \STATE $v_t \leftarrow y_t - \bfz^{\top} \bfa_{t\vert t-1}$ \COMMENT{prediction error}
+    \STATE $f_t \leftarrow \bfz^{\top} P_{t\vert t-1}\bfz + \resvar$ \COMMENT{variance of the prediction error}
+    \STATE $K_t \leftarrow  \frac{1}{f_t} P_{t\vert t-1}\bfz$ \COMMENT{Kalman gain}
+    \STATE $\bfa_{t\vert t} \leftarrow \bfa_{t\vert t-1} + K_t v_t$ \COMMENT{updated /filtered estimator}
+    \STATE $P_{t\vert t} \leftarrow \lr{I - K_t \bfz^{\top}} P_{t\vert t-1}$ \COMMENT{updated variance}
+    \ENDFOR
+    
+    \vspace{.5em}
+    \STATE \djmcomment{Some initialization is missing here, I think.}
+    
+    %$\mathrm{state\_smoothing}$ in \textbf{Algorithm} \ref{alg:algo1-3} \;
+    \FOR{$t = n, \dots, k+1$}
+    \STATE $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,:)} \hat{\lambda}_t$\footnotemark
+    \STATE $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfz + \lr{I - K_t \bfz^{\top}}^{\top} \hat{\lambda}_t$
+    \STATE $\hat{\lambda}_{t-1} \leftarrow \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t}$ 
+    \ENDFOR
+
+    \vspace{.5em}
+    
+    \FOR{$t = k, \dots, 1$}
+    \STATE $\hat{\theta}_t \leftarrow \mathrm{initial\_state\_smoothing}(\bfa_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty},\hat{\lambda}_{t},\tilde{\lambda}_{t+1})$ \COMMENT{\textbf{Algorithm} \ref{alg:initial-smooth}}
+    \ENDFOR
+
+    \vspace{.5em}
+
+    \STATE \textbf{Return:} $\hat\bftheta$
+  \end{algorithmic}
+\end{algorithm}
+
+\footnotetext{$\hat{\bfx}_{t\vert t, 1}$ is the first component of the state
+vector $\hat{\bfx}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of
+$P_{t\vert t}$.}
+
+\Cref{ex:tree-laplacian,ex:fde} can be similarly expressed as state-space models; we omit the details for brevity.
+
+
+\subsubsection{The Kalman filter and backward smoothing}
+\label{sec:kf-smoother}
+
+% general idea of KF
+We now describe the Kalman filter algorithm \citep{kalman1961new}, backward
+smoothing algorithm, and initialization for solving the scaled state-space model
+in \cref{eq:scaled-state-model}. The Kalman filter algorithm recursively updates
+the posterior distribution of the hidden states $\vartheta_t$, using
+observations $\widetilde{y_t}$ where both the prior and the likelihood
+distributions are Gaussian, leading to a Gaussian posterior due to conjugacy. As
+such, the Kalman filter performs sequential updates of the mean and variance of
+the hidden states. Because all distributions involved are Gaussian, the
+posterior mean of the states coincides with the mode, which is the optimal
+solution to the linear system in \cref{eq:general-kf-quadratic}.
+
+% two main steps in forward KF
+Denote the posterior mean of the state vector at time $t$ given observed signals
+up until time $j\leq t$ by $\widetilde\bfvt_{t\vert j},$ $t,j= 0,\dots, n$
+with $\widetilde\bfvt_{0\vert 0}$ being a prior mean based on no
+observations, and the corresponding variance-covariance matrix as $\bfP_{t\vert
+j}$. The (forward) Kalman filter iterates two steps recursively: prediction and
+update. The first predicts the distribution of $\bfvt_{t}$ using the state
+transition and the mean $\widetilde\bfvt_{t-1\vert t-1}$ and variance
+$\bfP_{t-1\vert t-1}$ of the previous iterate,
+while the second updates that predictive distribution,
+$N(\widetilde\bfvt_{t\vert t-1}, \bfP_{t\vert t-1})$, to
+$N(\widetilde\bfvt_{t\vert t}, \bfP_{t\vert t})$ by incorporating the new
+observation $\widetilde y_t$.
+% backward 
+Upon reaching the final observation, the filter is followed by backward
+smoothing, incorporating future observations to produce estimates
+$\hat\bfvt_t$ of $\bfvt_t$ that depend on all available observations.
+
+% backward smoother: the modified Bryson-Frazier (MBF) smoother
+The standard filtering and smoothing steps track both the mean and variance, but
+because we are interested only in the mode conditional on all data, we can
+simplify some computations during the smoothing iterations. To this end, we
+apply the modified Bryson-Frazier (MBF) smoother \citep{martin2013modified}.
+Standard smoothing algorithms, e.g., the Rauch-Tung-Striebel smoother, require
+storing and inverting all the state covariances during filtering. The MBF
+smoother is more efficient for our purposes, where only (first element of) the
+mode $\hat\bfvt_t$ is necessary. \djmcomment{I don't understand the following. I
+think this connects to my comment in \cref{alg:kf-algo} as well.}
+% explain the general idea of MBF and define the auxiliary variables
+MBF smoother optimizes the propagation of uncertainty through cross-covariance matrices between filtered and smoothed state vectors, which avoids matric inverse and computes numerically robust smoothed state estimtaes. 
+%MBF smoother works in general by introducing two auxiliary variables, $\hat{\lambda}_t$ and $\tilde{\lambda}_t$. 
+Detailed derivation is deferred to \cref{sec:append-lemma}. 
+
+The procedure described so far only applies for $t>k$. To initialize the
+algorithm, while ensuring that the smoothed mean matches the solution to the
+quadratic program, requires diffuse initialization. 
+This is typically used when there
+is no prior information about the initial states. 
+Following the notation of \citet{DurbinKoopman2001}, and defining the
+non-informative prior as $\bfvt_1 \sim N(0,\inf I)$, reexpress the prior variance
+as a sum of two components, a diffuse part and a proper part, such that 
+$\bfP_{0} = \kappa \bfP^{\infty}_{0} + \bfP^{\ast}_{0}$
+where $\kappa \to\infty$, $\bfP^{\infty}_0 = I_{k}$, and
+$\bfP^{\ast}_0 = 0$. 
+Diffuse initialization then performs the same recursion as the regular Kalman
+filter, with the difference being that all other updates are similarly separated.
+A similar correction is required during the backward smoothing iteration, when
+$t\leq k$. 
+% More details of the diffuse initialization and initial state
+% smoothing derivation is deferred to \cref{sec:append-lemma}. The pseudo-code of
+% diffuse initialization and backward smoothing of the initial states can be found
+% in \cref{alg:initial-diffuse, alg:initial-smooth} in \cref{sec:append-algo}.
+
+Pseudo-code of the entire algorithm for solving the sparse linear system in
+\cref{eq:admm-quadratic}, or equivalently the state-space model in
+\cref{eq:scaled-state-model}, is given in \cref{alg:kf-algo}. 
+Detailed derivation of the algorithms of forward filter, backward smoothing, and
+the diffuse and smoothing of initial states are deferred to
+\cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:append-algo}. 
+
+
+
+% \begin{remark}{Theoretical considerations on ``slicing''}
+% % explain the difference and the advantage of using the latter one
+% Compared to typical presentations of the Kalman filter, we invert the the order of the observation and state equations in \eqref{eq:original-state-model}. In \eqref{eq:tf-state-space}, for time point $t$, there is a one-step forecasting on states at time $t+1$ given $t$; while in \eqref{eq:original-state-model}, we predict the states at $t$ given $t-1$ and then update the states given observation $y_t$. 
+% Therefore, the real update sequence is unchanged, but the computation at each time point is sliced in a different way. 
+% The reason for this ``slicing'' of tasks per iterate helps align the correct scale and transition multipliers $S_t,T_{t-1}$ of state vectors. 
+% \end{remark}
+
+Finally, we establish the equivalence between the state-space model in
+\cref{eq:scaled-state-model} and the linear system in in \cref{eq:admm-consensus-theta}.
+
+\begin{proposition}[Equivalence of the state-space model and the linear system in trend filtering]
+  The solution to the $\bfz$ step in \cref{eq:admm-consensus-theta} under
+  quadratic loss is equivalent to the expectation of the first element of the
+  transition parameter $\bfvt_t, \forall t$ in the linear state-space model with
+  mean adjustment and scaled transitions in \eqref{eq:scaled-state-model}.
+  \djmcomment{Will need to update this.}
+  \begin{proof}
+    See Appendix A.1.
+  \end{proof}
+\end{proposition}
+
+
+\subsection{The general algorithmic framework}
+
+\djmcomment{Modify this section for $h(\cdot)$. If it's quadratic, then this is
+easy. If it's L1, then we do Johnson's method or similar. If it's something
+differentiable, then we can do gradient descent or Newton's method. Or, we can
+use KF again!}
+
+For the sequential data structures, we now provide the entire ADMM framework to solve the trend filtering problem of unweighted signals with equispaced design on lines in \eqref{eq:tf} in \cref{alg:admm-tf} in  \cref{sec:append-algo}, where there are three main subproblems to solve iteratively: the $\theta$ step, the auxiliary variable step, and the dual variable step. 
+The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which can be solved by the diffuse Kalman filtering and smoothing algorithm in \cref{alg:kf-algo}. 
+The auxiliary variable update solves a LASSO problem that can be solved by the constant-time soft-thresholding algorithm. Define the soft-thresholding function as 
+\begin{equation}
+  \mathrm{Soft}(., \tau) := \mathrm{sign}(.)\cdot \max(\abs{.} - \tau, \bfo)
+\end{equation}
+given $\tau$.
+
+Alternatively, a specialized ADMM framework \citep{ramdas2016fast} can be applied with a modified auxiliary variable definition $\bfa :=\Dk \theta$, which results in a different auxiliary step---first-order trend filtering. The specialized ADMM yields a faster convergence rate, since each ADMM iterate provides a greater improvement on the estimates compared to the standard ADMM \citep{ramdas2016fast}. The specialized ADMM framework is described in \cref{alg:admm-tf-spec} in \cref{sec:append-algo}. 
+
+For path-based structures with shared nodes, consensus ADMM is applied. The consensus ADMM framework is described in \cref{alg:admm-tf-consensus} in  \cref{sec:append-algo}.

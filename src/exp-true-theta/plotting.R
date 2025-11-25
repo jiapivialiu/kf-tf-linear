@@ -142,18 +142,18 @@ ggsave(here::here("fig", "accuracy-k.pdf"), fig4, width = 7, height = 4)
 fig5 <- res_success %>%
   filter(k == "k = 2" | k == "k = 3") %>%
   group_by(len, k, linear_solver) %>%
-  summarise(med_runtime = mean(runtime),
-            runtime_low = mean(runtime) - 3 * sd(runtime) / sqrt(n()),
-            runtime_high = mean(runtime) + 3 * sd(runtime) / sqrt(n())
-            ) %>%
+  summarise(med_runtime = median(runtime),
+            runtime_low = quantile(runtime, .95),
+            runtime_high = quantile(runtime, .05)
+  ) %>%
   ggplot() +
-  geom_line(aes(x = len, y = med_runtime, color = linear_solver)) +
-  # geom_errorbar(aes(x = len, ymin = runtime_low, ymax = runtime_high, color = linear_solver), width = 0.1) +
+  geom_point(aes(x = len, y = med_runtime, color = linear_solver)) +
+  geom_errorbar(aes(x = len, ymin = runtime_low, ymax = runtime_high, color = linear_solver), width = 0.1) +
   scale_y_log10(labels = label_log(digits = 2)) +
   scale_x_log10(labels = label_log(digits = 2),
                 breaks = c(1e3, 1e4, 1e5, 1e6)) +
   facet_grid(~k, scales = "free") +
-  labs(y = "Average runtime (seconds)",x="Problem size", color="") +
+  labs(y = "Runtime (seconds)", x="# of observations", color="") +
   scale_colour_manual(values = cbPalette[-1]) +
   theme_bw() +
   theme(legend.position = "bottom", legend.key.width = unit(3, "picas"))
