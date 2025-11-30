@@ -2,27 +2,52 @@
 \input{doc/header/header}
 \input{doc/header/defs}
 
-\title{Accurate and efficient algorithm for linear systems with high-order divided difference regularization}
+\title{A stable algorithm for smoothness-regularized non-parametric regression}
 %An efficient Kalman filter algorithm for linear systems on divided difference parameters} % on line-based data structures
-\author{Jiaping Liu, Addison Hu, Ryan Tibshirani, Daniel McDonald}
-\date{September 14, 2025}
+\author[a,1]{Jiaping Liu}
+% \author[b]{Addison J.\ Hu}
+% \author[b]{Ryan J.\ Tibshirani}
+\author[a]{Daniel J.\ McDonald}
+
+\affil[a]{Department of Statistics, The University of British Columbia}
+%\affil[b]{Department of Sta, Indiana University}
+\date{Last updated: \today}
 
 \begin{document}
 \maketitle
 
-\section*{}
-
-Efficiently and reliably solving large, often sparse and ill-conditioned linear systems is a cornerstone of scientific computing—powering simulation, optimization, and machine learning—yet remains challenging due to scale, numerical stability, and structure-exploitation demands.
-This manuscript proposed a novel algorithm for solving linear systems with high-order divided difference regularization on any path-like data structures. 
-The method leverages the banded structure of divided differences to achieve both accuracy and computational efficiency by avoiding high-dimensional ill-conditioned matrix inverse. 
-We demonstrate the effectiveness of our approach through methodological development and empirical evaluation on synthetic and real-world datasets. Results indicate that our algorithm overall outperforms existing methods in speed and accuracy, making it a practical tool for precise, numerically stable analysis.
+\begin{abstract}
 
 
-\newpage
+Smoothing splines are a natural and convenient method for nonparametric
+regression. Using the representer theorem, the infinite-dimensional
+optimization problem that penalizes smoothness with respect to integrated squared
+derivatives, can be reduced to a finite-dimensional problem. Furthermore, the
+solution is then computable in closed form by solving a banded linear system.
+Previous work has suggested using a Kalman-filter-type algorithm as a alternative to
+the direct solution of the banded system. In this work, we modernize this
+approach in a few directions. First, we broaden the class of problems that can
+be solved in this way, encompassing additional data structures beyond simple
+paths, alternative loss functions beyond squared error, and sparsity-inducing
+penalties rather than only squared-$L^2$. Second, we demonstrate that the standard
+linear system solvers can be highly unstable on these problems, and that our
+Kalman filter implementation is far more stable, while still competitive in
+terms of speed. Finally, we provide a modern implementation of this algorithm,
+wrapping core \texttt{C++} code in user-friendly \texttt{R} functions. We demonstrate the
+effectiveness of our approach through synthetic and real-world datasets.
+
+\vspace{10pt}
+\noindent Keywords: fractals $|$ quavers $|$ carbonara
+
+\end{abstract}
+
+\footnotetext[1]{To whom correspondence should be
+  addressed. E-mail: \email{jiaping.liu@stat.ubc.ca}} 
+
 
 \input{doc/intro}
-\input{doc/bg}
-\input{doc/method}
+\input{doc/admm}
+\input{doc/kalman}
 \input{doc/exp}
 \input{doc/data}
 \input{doc/disc}

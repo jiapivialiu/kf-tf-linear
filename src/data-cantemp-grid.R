@@ -38,20 +38,20 @@ canada_map <- world %>% filter(region == "Canada")
 # Draw the data figure
 ggplot() +
   # Add temperature raster
-  geom_raster(data = temp1001, 
-              aes(x = longitude, y = latitude, fill = temperature), 
+  geom_raster(data = temp1001,
+              aes(x = longitude, y = latitude, fill = temperature),
               alpha = 0.8) +
   # Add Canada borders
-  geom_polygon(data = canada_map, 
-               aes(x = long, y = lat, group = group), 
-               fill = NA, color = "black", size = 0.2, alpha = 0.7) +
+  geom_polygon(data = canada_map,
+               aes(x = long, y = lat, group = group),
+               fill = NA, color = "black", linewidth = 0.2, alpha = 0.7) +
   # Color scale
   scale_fill_viridis_c(name = "Temperature\n(°C)", option = "plasma") +
   # Limit coordinates to Canada only
   coord_sf(xlim = c(-141.5, -52), ylim = c(41.5, 84)) +
   theme_void() +
   # Styling
-  theme_minimal() +
+  coord_map(projection = 'lambert', parameters=c(49,77)) +
   labs(
     #title = "Canada Temperature on October 01, 2010",
     x = "Longitude", y = "Latitude"
@@ -60,7 +60,7 @@ ggplot() +
     panel.background = element_rect(fill = "white"),
     plot.title = element_text(hjust = 0.5),
     legend.position = "bottom"
-  ) 
+  )
 
 # Fit TF estimates
 #remotes::install_github("dajmcdon/tflattices", subdir = "tflattices")
@@ -95,20 +95,20 @@ temp_res <- temp1001 %>%
 # visualize the smoothed temperature estimates
 ggplot() +
   # Add temperature raster
-  geom_raster(data = temp_res, 
-              aes(x = longitude, y = latitude, fill = smoothed_temperature), 
+  geom_tile(data = temp_res,
+              aes(x = longitude, y = latitude, fill = smoothed_temperature),
               alpha = 0.8) +
   # Add Canada borders
-  geom_polygon(data = canada_map, 
-               aes(x = long, y = lat, group = group), 
+  geom_polygon(data = canada_map,
+               aes(x = long, y = lat, group = group),
                fill = NA, color = "black", size = 0.2, alpha = 0.7) +
   # Color scale
-  scale_fill_viridis_c(name = "Temperature\n(°C)", option = "plasma") +
+  scale_fill_viridis_c(name = "Temperature (°C)", option = "plasma") +
   # Limit coordinates to Canada only
-  coord_sf(xlim = c(-141.5, -52), ylim = c(41.5, 84)) +
+  # coord_sf(xlim = c(-141.5, -52), ylim = c(41.5, 84)) +
   theme_void() +
   # Styling
-  theme_minimal() +
+  coord_map(projection = 'lambert', parameters=c(49,77)) +
   labs(
     #title = "Canada Temperature on October 01, 2010",
     x = "Longitude", y = "Latitude"
@@ -116,7 +116,8 @@ ggplot() +
   theme(
     panel.background = element_rect(fill = "white"),
     plot.title = element_text(hjust = 0.5),
-    legend.position = "bottom"
-  ) 
+    legend.position = "bottom",
+    legend.key.width = unit(3, "picas")
+  )
 
 ggsave("fig/can-temp-grid.png", width = 8, height = 6, dpi = 300)

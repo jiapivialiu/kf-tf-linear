@@ -40,8 +40,8 @@ example_dat <- data.table(
 
 # Display the estimates
 p1 <- example_dat %>%
-  pivot_longer(KF:QR, 
-               names_to = "linear_solver", 
+  pivot_longer(KF:QR,
+               names_to = "linear_solver",
                values_to = "theta") %>%
   group_by(linear_solver) %>%
   ggplot() +
@@ -49,14 +49,14 @@ p1 <- example_dat %>%
   geom_line(aes(x=x, y = theta, col=linear_solver)) +
   facet_grid(linear_solver ~ ., scales = "free") +
   scale_colour_manual(values = cbPalette[-1]) +
-  labs(y = "Estimates", color="Linear solver", x = "Design points") + 
+  labs(y = "Estimates", color="Linear solver", x = "Design points") +
   theme_bw() +
   theme(legend.position="none")
 
 # Display the first 1000 estimates
 p2 <- example_dat %>%
-  pivot_longer(KF:QR, 
-               names_to = "linear_solver", 
+  pivot_longer(KF:QR,
+               names_to = "linear_solver",
                values_to = "theta") %>%
   group_by(linear_solver) %>%
   filter(x<1000) %>%
@@ -65,20 +65,20 @@ p2 <- example_dat %>%
   geom_line(aes(x=x, y = theta, col=linear_solver)) +
   facet_grid(linear_solver ~ ., scales = "free") +
   scale_colour_manual(values = cbPalette[-1]) +
-  labs(y = "Estimates", color="Linear solver", x = "Design points") + 
+  labs(y = "Estimates", color="Linear solver", x = "Design points") +
   theme_bw() +
   theme(legend.position="none")
 
 # Figure 3
 p1_clean <- p1 + theme(strip.text.y = element_blank()) +
   scale_y_continuous(labels = label_log(digits = 2))
-p2_clean <- p2 + labs(y = NULL) 
-fig3 <- p1_clean + p2_clean 
+p2_clean <- p2 + labs(y = NULL)
+fig3 <- p1_clean + p2_clean
 print(fig3)
 # save as pdf
 ggsave(here::here("fig", "exp-example.pdf"), fig3, width = 10, height = 6)
 
-# Compute the `kappa` value 
+# Compute the `kappa` value
 #Dkx <- dspline::d_mat(k, dat$x, FALSE)
 #DtDkx <- Matrix::crossprod(Dkx)
 #w <- rep(1/len, len)
@@ -114,69 +114,70 @@ res_processed <- results %>%
 # Keep successful jobs (proportion of correct estimation > 50%) only
 res_success <- res_processed %>%
   filter(Proportion_Error > 0.5) %>% # filter out the cases where the error is too large
-  select(-Abs_Max_Success, -Proportion_Error) 
+  select(-Abs_Max_Success, -Proportion_Error)
 
 # Figure 4: visualize accuracy vs problem size per k=2,3 across all design scales
 fig4 <- res_success %>%
   filter(k == "k = 2" | k == "k = 3") %>%
   group_by(len, k, linear_solver) %>%
-  summarise(Rel_SMSE_med = mean(Rel_SMSE),
-            Rel_SMSE_low = mean(Rel_SMSE) - sd(Rel_SMSE) / sqrt(n()), 
-            Rel_SMSE_high = mean(Rel_SMSE) + sd(Rel_SMSE) / sqrt(n())) %>%
-  ggplot() + 
-  geom_point(aes(x = len, y = Rel_SMSE_med, color = linear_solver)) +
-  geom_errorbar(aes(x = len, ymin = Rel_SMSE_low, ymax = Rel_SMSE_high, color = linear_solver), width = 0.1) +
-  scale_y_log10(labels = label_log(digits = 2)) + 
+  summarise(MAE = median(SMAE^2) / len[1],
+            MAE_low = quantile(SMAE^2, .75) / len[1],
+            MAE_high = quantile(SMAE^2, .25) / len[1]
+  ) %>%
+  ggplot() +
+  geom_point(aes(x = len, y = MAE, color = linear_solver)) +
+  geom_errorbar(aes(x = len, ymin = MAE_low, ymax = MAE_high, color = linear_solver), width = 0.1) +
+  scale_y_log10(labels = label_log(digits = 2)) +
   scale_x_log10(labels = label_log(digits = 2),
-                breaks = log_breaks(n = 5)) +
-  facet_grid( ~ k, scale="free") +
-  labs(y = "Relative SMSE", x="Problem size", color="Linear system solver") +
-  scale_colour_manual(values = cbPalette[-1]) + 
-  theme_bw() + 
-  theme(legend.position = "bottom")
+                breaks = c(1e3, 1e4, 1e5)) +
+  facet_grid( ~ k, scales = "free_x") +
+  labs(y = "Mean absolute error", x="Problem size", color="") +
+  scale_colour_manual(values = cbPalette[-1]) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.key.width = unit(3, "picas"))
 print(fig4)
-ggsave(here::here("fig", "accuracy-k.pdf"), fig4, width = 10, height = 6)
+ggsave(here::here("fig", "accuracy-k.pdf"), fig4, width = 7, height = 4)
 
 # Figure 5: visualize runtime in seconds vs problem size per k=2,3 across all design scales
 fig5 <- res_success %>%
   filter(k == "k = 2" | k == "k = 3") %>%
   group_by(len, k, linear_solver) %>%
-  summarise(med_runtime = mean(runtime),
-            runtime_low = mean(runtime) - 3 * sd(runtime) / sqrt(n()),
-            runtime_high = mean(runtime) + 3 * sd(runtime) / sqrt(n()) 
-            ) %>%
-  ggplot() + 
+  summarise(med_runtime = median(runtime),
+            runtime_low = quantile(runtime, .95),
+            runtime_high = quantile(runtime, .05)
+  ) %>%
+  ggplot() +
   geom_point(aes(x = len, y = med_runtime, color = linear_solver)) +
   geom_errorbar(aes(x = len, ymin = runtime_low, ymax = runtime_high, color = linear_solver), width = 0.1) +
-  scale_y_log10(labels = label_log(digits = 2)) + 
+  scale_y_log10(labels = label_log(digits = 2)) +
   scale_x_log10(labels = label_log(digits = 2),
-                breaks = log_breaks(n = 5)) +
+                breaks = c(1e3, 1e4, 1e5, 1e6)) +
   facet_grid(~k, scales = "free") +
-  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") + 
-  scale_colour_manual(values = cbPalette[-1]) + 
+  labs(y = "Runtime (seconds)", x="# of observations", color="") +
+  scale_colour_manual(values = cbPalette[-1]) +
   theme_bw() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom", legend.key.width = unit(3, "picas"))
 print(fig5)
-ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
+ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 7, height = 4)
 
 
 ############## summarize the number of success ##############
 ## Summarise # of success per instance
 #res_processed %>%
 #  group_by(len, k, design_scale, linear_solver) %>%
-#  mutate(Success = (Proportion_Error > 0.5)) %>% 
+#  mutate(Success = (Proportion_Error > 0.5)) %>%
 #  summarise(Success = sum(Success) / n()) %>% # proportion of success across 30 replicates
 #  ggplot() +
 #  geom_point(aes(x = len, y = Success, color = linear_solver, shape=linear_solver)) +
 #  facet_grid(design_scale~k, scales = "free") +
 #  scale_x_continuous(
-#    trans = "log10",                 
+#    trans = "log10",
 #    breaks = 10^(1:5),
 #    labels = label_log(digits = 2)
 #  ) +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  labs(y="Proportion of Success over All Replicates", x="Problem size", 
-#       color = "Linear system solver", 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  labs(y="Proportion of Success over All Replicates", x="Problem size",
+#       color = "Linear system solver",
 #       shape = "Linear system solver") +
 #  theme_bw() +
 #  theme(legend.position="bottom")
@@ -184,19 +185,19 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 ## per k
 #res_processed %>%
 #  group_by(len, k, linear_solver) %>%
-#  mutate(Success = (Proportion_Error > 0.5)) %>% 
+#  mutate(Success = (Proportion_Error > 0.5)) %>%
 #  summarise(Success = sum(Success) / n()) %>% # proportion of success across 30 replicates
 #  ggplot() +
 #  geom_point(aes(x = len, y = Success, color = linear_solver, shape=linear_solver)) +
 #  facet_grid(~ k, scales = "free") +
 #  scale_x_continuous(
-#    trans = "log10",                 
+#    trans = "log10",
 #    breaks = 10^(1:5),
 #    labels = label_log(digits = 2)
 #  ) +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  labs(y="Proportion of Success over All Replicates", x="Problem size", 
-#       color = "Linear system solver", 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  labs(y="Proportion of Success over All Replicates", x="Problem size",
+#       color = "Linear system solver",
 #       shape = "Linear system solver") +
 #  theme_bw() +
 #  theme(legend.position="bottom")
@@ -204,19 +205,19 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 ## per design scale
 #res_processed %>%
 #  group_by(len, design_scale, linear_solver) %>%
-#  mutate(Success = (Proportion_Error > 0.5)) %>% 
+#  mutate(Success = (Proportion_Error > 0.5)) %>%
 #  summarise(Success = sum(Success) / n()) %>% # proportion of success over 30 replicates
 #  ggplot() +
 #  geom_point(aes(x = len, y = Success, color = linear_solver, shape=linear_solver)) +
 #  facet_wrap(~design_scale, scales = "free") +
 #  scale_x_continuous(
-#    trans = "log10",                 
+#    trans = "log10",
 #    breaks = 10^(1:5),
 #    labels = label_log(digits = 2)
 #  ) +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  labs(y="Proportion of Success over All Replicates", x="Problem size", 
-#       color = "Linear system solver", 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  labs(y="Proportion of Success over All Replicates", x="Problem size",
+#       color = "Linear system solver",
 #       shape = "Linear system solver") +
 #  theme_bw() +
 #  theme(legend.position="bottom")
@@ -228,16 +229,16 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(Rel_SMSE_med = median(Rel_SMSE),
 #            Rel_SMSE_low = quantile(Rel_SMSE, 0.25),
 #            Rel_SMSE_high = quantile(Rel_SMSE, 0.75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = Rel_SMSE_med, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = Rel_SMSE_low, ymax = Rel_SMSE_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_grid(design_scale ~ k, scale="free") +
 #  labs(y = "Relative SMSE", x="Problem size", color="Linear system solver") +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  theme_bw() + 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  theme_bw() +
 #  theme(legend.position = "bottom")
 #
 ## SMSE vs n for all k
@@ -246,16 +247,16 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(SMSE_med = median(SMSE),
 #            SMSE_low = quantile(SMSE, 0.25),
 #            SMSE_high = quantile(SMSE, 0.75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = SMSE_med, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = SMSE_low, ymax = SMSE_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_grid(design_scale ~ k, scale="free") +
 #  labs(y = "SMSE", x="Problem size", color="Linear system solver") +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  theme_bw() + 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  theme_bw() +
 #  theme(legend.position = "bottom")
 #
 ## Relative SMAE vs n for all k
@@ -264,16 +265,16 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(Rel_SMAE_med = median(Rel_SMAE),
 #            Rel_SMAE_low = quantile(Rel_SMAE, 0.25),
 #            Rel_SMAE_high = quantile(Rel_SMAE, 0.75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = Rel_SMAE_med, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = Rel_SMAE_low, ymax = Rel_SMAE_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_grid(design_scale ~ k, scale="free") +
 #  labs(y = "Relative SMAE", x="Problem size", color="Linear system solver") +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  theme_bw() + 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  theme_bw() +
 #  theme(legend.position = "bottom")
 #
 ## SMAE vs n for all k
@@ -282,16 +283,16 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(SMAE_med = median(SMAE),
 #            SMAE_low = quantile(SMAE, 0.25),
 #            SMAE_high = quantile(SMAE, 0.75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = SMAE_med, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = SMAE_low, ymax = SMAE_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_grid(design_scale ~ k, scale="free") +
 #  labs(y = "SMAE", x="Problem size", color="Linear system solver") +
-#  scale_colour_manual(values = cbPalette[-1]) + 
-#  theme_bw() + 
+#  scale_colour_manual(values = cbPalette[-1]) +
+#  theme_bw() +
 #  theme(legend.position = "bottom")
 #
 ############### visualize running time vs problem size ##############
@@ -301,15 +302,15 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(med_runtime = median(runtime),
 #            runtime_low = quantile(runtime, .25),
 #            runtime_high = quantile(runtime, .75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = med_runtime, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = runtime_low, ymax = runtime_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_grid(~k, scales = "free") +
-#  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") + 
-#  scale_colour_manual(values = cbPalette[-1]) + 
+#  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") +
+#  scale_colour_manual(values = cbPalette[-1]) +
 #  theme_bw() +
 #  theme(legend.position = "bottom")
 #
@@ -319,15 +320,15 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(med_runtime = median(runtime),
 #            runtime_low = quantile(runtime, .25),
 #            runtime_high = quantile(runtime, .75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = med_runtime, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = runtime_low, ymax = runtime_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_wrap(~design_scale, scales = "free") +
-#  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") + 
-#  scale_colour_manual(values = cbPalette[-1]) + 
+#  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") +
+#  scale_colour_manual(values = cbPalette[-1]) +
 #  theme_bw() +
 #  theme(legend.position = "bottom")
 #
@@ -337,14 +338,14 @@ ggsave(here::here("fig", "runtime-k.pdf"), fig5, width = 10, height = 6)
 #  summarise(med_runtime = median(runtime),
 #            runtime_low = quantile(runtime, .25),
 #            runtime_high = quantile(runtime, .75)) %>%
-#  ggplot() + 
+#  ggplot() +
 #  geom_point(aes(x = len, y = med_runtime, color = linear_solver)) +
 #  geom_errorbar(aes(x = len, ymin = runtime_low, ymax = runtime_high, color = linear_solver), width = 0.1) +
-#  scale_y_log10(labels = label_log(digits = 2)) + 
+#  scale_y_log10(labels = label_log(digits = 2)) +
 #  scale_x_log10(labels = label_log(digits = 2),
 #                breaks = log_breaks(n = 5)) +
 #  facet_grid(k~design_scale, scales = "free") +
-#  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") + 
-#  scale_colour_manual(values = cbPalette[-1]) + 
+#  labs(y = "Runtime in Seconds",x="Problem size", color="Linear system solver") +
+#  scale_colour_manual(values = cbPalette[-1]) +
 #  theme_bw() +
 #  theme(legend.position = "bottom")

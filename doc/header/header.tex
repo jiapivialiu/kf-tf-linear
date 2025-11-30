@@ -9,7 +9,7 @@
 
 % define math norms
 \usepackage{amsmath,amsthm,amssymb,amsfonts}
-\numberwithin{equation}{section}
+% \numberwithin{equation}{section}
 \usepackage{mathtools}
 %\DeclarePairedDelimiter\norm\lVert\rVert
 
@@ -37,17 +37,22 @@
 \usepackage{arydshln}
 
 % theory
-\newtheorem{lemma}{Lemma}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
 
 % algorithms
-\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
-%\usepackage{algorithm}
+%\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\renewcommand{\algorithmiccomment}[1]{\hfill $\rhd$ #1}
 %\usepackage{algpseudocode}
 \usepackage{chngcntr} % For resetting counters
 % Number algorithms within sections: 1.1, 2.1, etc.
-\renewcommand{\thealgocf}{\thesection.\arabic{algocf}}
-\counterwithin{algocf}{section}
+%\renewcommand{\thealgocf}{\thesection.\arabic{algocf}}
+%\counterwithin{algocf}{section}
 
 % tree nodes
 \usepackage{tikz}
@@ -65,9 +70,12 @@
 %\setlength{\headheight}{14.5pt}
 \usepackage{caption}
 \newcommand{\attn}[1]{\textcolor{red}{ATTN: #1}}
+\usepackage{authblk}
+
+
 
 % references
-\usepackage[authoryear,round,compress]{natbib} 
+\usepackage[authoryear,round,sort&compress]{natbib} 
 %\bibliographystyle{abbrvnat}
 %\usepackage[american]{babel}
 
@@ -79,12 +87,9 @@
 \usepackage[colorlinks,linkcolor=RefColor,citecolor=RefColor,urlcolor=RefColor]{hyperref}
 
 % Load cleveref after hyperref
-\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage[capitalise,sort&compress,noabbrev]{cleveref}
+\usepackage{autonum} % DJM: only numbers referenced equations
 
 % Configure cross-reference formats
-\crefname{equation}{equation}{equations}
-\crefname{figure}{figure}{figures}
-\crefname{table}{table}{tables}
-\crefname{section}{section}{sections}
-\crefname{appsec}{appendix}{appendices}
-\Crefname{appsec}{Appendix}{Appendices}
+% \crefname{appsec}{appendix}{appendices}
+% \Crefname{appsec}{Appendix}{Appendices}

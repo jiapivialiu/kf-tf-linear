@@ -1,6 +1,6 @@
 # Install and load the `weathercan` package
-#install.packages("weathercan", 
-#                 repos = c("https://ropensci.r-universe.dev", 
+#install.packages("weathercan",
+#                 repos = c("https://ropensci.r-universe.dev",
 #                           "https://cloud.r-project.org"))
 library(weathercan)
 library(tidyverse)
@@ -35,16 +35,15 @@ kf_est <- trendfilter:::linear_single_solve_test(2, y, w, x, lam, mn)
 # Display the BW-filtered trend
 data.table(temp_data, BW = kf_est) %>%
   ggplot() +
-  geom_point(aes(x = date, y = mean_temp)) + 
+  geom_point(aes(x = date, y = mean_temp)) +
   geom_line(aes(x = date, y = BW), col="orange") +
   labs(y = "Mean Daily Temperature (°C) at Station (KAMLOOPS A)", x="Date") +
-  theme_bw() + 
+  theme_bw() +
   theme(legend.position="none")
 
 # Set up tuning parameter grid
 lam_max <- trendfilter:::get_lambda_max(x, y, w, k)
-lam_seq <- exp(seq(log(lam_max), log(lam_max*1e-4), length.out=50))
-lam_seq <- unique(round(lam_seq, 3))
+lam_seq <- exp(seq(log(lam_max), log(lam_max * 1e-5), length.out = 20))
 kf_est_mat <- matrix(nrow=n, ncol=length(lam_seq))
 # Apply BW filter with tuning parameter grid
 for(i in 1:length(lam_seq)) {
@@ -62,18 +61,16 @@ data.table(kf_est_mat, temp_data) %>%
   ) %>%
   mutate(lambda = as.numeric(gsub("lam_", "", lambda))) %>%
   select(date, mean_temp, lambda, kf_est) %>%
-  ggplot(aes(x = date)) + 
-  geom_point(aes(y = mean_temp)) +
-  geom_line(aes(y = kf_est, color = lambda, group = lambda), size = 1) +
+  ggplot(aes(x = date)) +
+  geom_point(aes(y = mean_temp), shape = 20) +
+  geom_line(aes(y = kf_est, color = lambda, group = lambda), linewidth = 0.5, alpha = .5) +
   #scale_color_continuous(low = "lightblue", high = "darkblue", guide = "none") +
-  scale_color_continuous(low = "red", high = "blue", trans = "log10", 
-                         breaks = c(1, 1e2L, 1e3L, 1e4L, 1e5L, 1e6L), 
-                         labels = c(1, expression(10^2), expression(10^3), 
-                                    expression(10^4), expression(10^5),
-                                    expression(10^6)),
+  scale_color_continuous(low = "red", high = "blue", trans = "log10",
+                         breaks = c(.01, .1, 1, 10, 1e2L, 1e3L),
+                         labels = as.character(c(0.01, 0.1, 1, 10, 100, 1000)),
                          name = expression(lambda)) +
-  labs(y = "Mean Daily Temperature (°C) at Station (KAMLOOPS A)", 
+  labs(y = "Mean Daily Temperature (°C)\nat Station Kamloops A",
        x="Date") +
-  theme_bw() + 
-  theme(legend.position = "bottom")
-ggsave(here::here("fig", "temp-motivating.pdf"), width = 10, height = 6)
+  theme_bw() +
+  theme(legend.position = "bottom", legend.key.width = unit(.1, "npc"))
+ggsave(here::here("fig", "temp-motivating.pdf"), width = 8, height = 4)

@@ -125,11 +125,15 @@
 %   random variables: normal font, uppercase
 %   deterministic quantities: normal font, lowercase
 
+\newcommand{\email}[1]{\href{mailto:#1}{#1}}
+\renewcommand{\hat}{\widehat} % DJM: I find the regular hat hard to see
 \newcommand{\R}{\texttt{R}}
 \newcommand{\cpp}{\texttt{C++}}
 \def\bftheta{\boldsymbol{\theta}}
 \def\htheta{\hat{\bftheta}}
 \def\bfeta{\boldsymbol{\eta}}
+\def\bfalpha{\boldsymbol{\alpha}}
+\def\bfvt{\boldsymbol{\vartheta}}
 
 \def\sumt{\sum_{t=1}^n}
 \def\sumi{\sum_{i=1}^n}
@@ -142,9 +146,11 @@
 %\DeclareMathOperator*{\Lambert}{\mathrm{Lambert}_0}
 \DeclareMathOperator*{\diag}{diag}
 \DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\minimize}{minimize}
 \newcommand{\Argmin}[1]{\underset{#1}{\argmin\ }}
 \DeclareMathOperator*{\argmax}{argmax}
 \newcommand{\Argmax}[1]{\underset{#1}{\argmax\ }}
+\DeclareMathOperator{\subjto}{subject\,\,to}
 
 % binary relations
 \def\condind{{\perp\!\!\!\perp}} %independence/conditional independence
@@ -189,10 +195,12 @@
 \def\first{$1^{\textnormal{st}}$}
 \def\second{$2^{\textnormal{nd}}$}
 \def\third{$3^{\textnormal{rd}$}}
+\def\reals{\bbR}
 
 % misc
 \definecolor{customorange}{HTML}{D55E00}
 \definecolor{customblue}{HTML}{0072B2}
+\newcommand{\djmcomment}[1]{\textcolor{customorange}{[DJM: #1]}}
 % floor and ceiling
 \DeclarePairedDelimiter{\ceilpair}{\lceil}{\rceil}
 \DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}

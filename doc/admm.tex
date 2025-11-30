@@ -1,0 +1,352 @@
+\section{Methods}
+\label{sec:methods}
+
+In order to motivate the use of the Kalman filter for solving the linear systems
+like those in \cref{eq:spline-solution}, we first review the consensus
+alternating direction method of multipliers (ADMM) algorithm for solving
+\cref{eq:general-obj} that gives rise to these systems.
+
+\subsection{The general framework of consensus ADMM on paths}
+\label{sec:bg}
+
+
+While there are many direct solvers for specific forms of \cref{eq:general-obj},
+the presence of path structures can be computationally exploited using a
+particular choice of consensus ADMM decomposition. For $k>0$ in this context, we
+make two substitutions. The first introduces an auxiliary variable to duplicate
+the original parameter along each path. The second substitution follows
+\citet{ramdas2016fast} and expands $D^{(k+1)}_{\bfx_j} = D_\bfx^{(k)} D^{(1)}$.
+Recalling the definition of $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
+diagonal matrix with 1's in the entries corresponding to the indices selected by
+$\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
+\begin{equation}
+  \begin{aligned}
+    &\minimize_{\bftheta,\ \calA,\ \calZ} 
+    \sum_{j=1}^J \bfw^\top \bfS_j^\top \ell(\bfS^\top_j \bfz_{j}) + 
+    \sum_{j=1}^J \lambda_j   h_j(D^{(1)}\bfalpha_j)\\
+    &\text{subject to } \bfz_j = \bfS_j\bftheta,
+    \quad \bfalpha_j = D^{(k)}_{\bfx_j} \bfz_j, 
+    \quad j = 1, \ldots, J,
+  \end{aligned}
+\end{equation}
+where $\calA$ refers to the set $\{\bfalpha_1, \ldots, \bfalpha_J\}$, $\calZ =
+\{\bfz_1,\dots,\bfz_J\}$, and $\bfw^{-1} = \sum_j \mathbf{1}^\top \bfS^\top_j$.
+We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
+dimensions of the component vectors $\bfalpha_j$ and $\bfz_j$ vary with $j$.
+Examining the loss term (where it is evaluated component wise), we see that
+$\ell_i$ is evaluated at the $i\th$ entry of $\bftheta$ multiple times if $x_i$
+is included in multiple paths. To avoid multiple counting, the weights $w_i$
+compensate. By duplicating $\bftheta$, the optimization now partially decouples
+across paths. The augmented Lagrangian is
+\begin{align}
+  \calL_{\rho,\gamma}(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
+  \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top \ell(\bfS^\top_j \bfz_{j}) + 
+  \lambda_j   h_j(D^{(1)} \bfalpha)
+  + \frac{\rho}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho}{2}\snorm{\bfu_j}_2^2\right. \\
+   &\quad \left. +
+   \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2}\snorm{\bfv_j}_2^2\right],
+\end{align}
+After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\bftheta, \calA, \calZ,
+\bfu, \bfv)$ are then given by \djmcomment{We should write down the details in
+the appendix, and verify accuracy!}
+\begin{subequations}
+\label{eq:admm-consensus}
+\begin{align}
+\label{eq:admm-quadratic}
+\bfz_j^{+} &\leftarrow \Argmin{\bfz_j} 
+\bfw^\top \bfS_j^\top \ell(\bfS_j^\top\bfz_j) 
++ \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2
++ \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - \bfalpha_j + \bfu_j}_2^2, 
+\quad j = 1, \ldots, J,\\
+\label{eq:admm-penalty}
+\bfalpha_j^{+} &\leftarrow \Argmin{\bfalpha_j} 
+\lambda_j h_j(D^{(1)}\bfalpha_j) +  
+\frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j^{+} - \bfalpha_j + \bfu_j}_2^2, 
+\quad j = 1, \ldots, J,\\
+\label{eq:admm-dual-u}
+\bfu_j^{+} &\leftarrow \bfu_j + D_{\bfx_j}^{(k)}\bfz_j - \bfalpha_j^{+}, 
+\quad j = 1, \ldots, J,\\
+\label{eq:admm-consensus-theta}
+\bftheta^{+} &\leftarrow \sum_{j} \bfw^\top \bfS^\top_j 
+\left(\bfz_j^+ - \gamma^{-1}\bfv_j\right),\\
+\label{eq:admm-dual-vv} 
+\bfv_j^{+} &\leftarrow \bfv_j + \gamma(\bfS_j\bftheta^{+} - \bfz_j^{+}), 
+\quad j = 1, \ldots, J.
+\end{align}
+\end{subequations}
+This sequence of updates has a number of appealing features. First, other than
+the $\bftheta$-step, which is simply a weighted mean, all updates decouple
+across paths and can be computed in parallel. Second, the $\bfz$ step involves
+the component-wise loss function $\ell$, a component-wise quadratic term, and a
+quadratic term involving $D_{\bfx_j}^{(k)}$. This is the update to which we will
+apply the Kalman filter in the next section. Third, the $\bfalpha$ step
+involves only the proximal operator of $h_j$ (composed with $D^{(1)}$) and a
+quadratic term, which is straightforward to compute for many choices of $h_j$.
+Finally, the dual updates for $\bfu$ and $\bfv$ are simple vector additions.
+We will close this section by illustrating the above framework on a few
+different scenarios, chosen to highlight these features.
+
+% Let $\bftheta\in\bbR^n$ be the primal variables and $\bfa_j$ be the auxiliary
+% variable for the vector of primary parameter $\bftheta_j$ on path $j$ of
+% length $n_j$. The scaled augmented Lagrangian function of the penalized least
+% squares objective with $J$ $\ell_p$ norms (on $J$ linear paths without mean
+% adjustments) by consensus ADMM is: 
+%
+% \begin{equation} \calL_{\bfy,\lambda,\rho}(\bftheta, \bfa,\bfu) = \norm{\bfy -
+%   \bftheta}_2^2 + \sum_{j=1}^J \lr{\lambda \norm{\Dkk \bfa_j}_p +
+%   \frac{\rho}{2} \norm{\bfa_j - \bftheta_j + \bfu_j}_2^2 - \frac{\rho}{2}
+%   \norm{\bfu_j}_2^2 }. \end{equation}
+%
+% where $\bfa_j, \bfu_j$ are the auxiliary and dual variables along the nodes on
+% path $j$ for primal parameters $\bftheta_j$. %? p factor on loss? The
+% consensus ADMM algorithm then solves the following subproblems sequentially
+% and iteratively. 
+%
+% Given iterate $i_t$, \begin{equation} \begin{split} \bftheta^{i_t+1} &:=
+% \Argmin{\bftheta} \norm{\bfy - \bftheta}_2^2 + \frac{\rho}{2} \sum_{j=1}^J
+% \norm{\bfa_j^{i_t} - \bftheta_j + \bfu_j^{i_t}}_2^2, \\
+%     \bfa_j^{i_t+1} &:= \Argmin{\bfa_j} \lambda \norm{\Dkk \bfa_j}_p +
+%     \frac{\rho}{2} \norm{\bfa_j - \bftheta_j^{i_t+1} + \bfu_j^{i_t}}_2^2 \quad
+%     \forall j\in 1,\dots, J, \\
+%     \bfu_j^{i_t+1} &\leftarrow \bfu_{j}^{i_t} + \bfa_j^{i_t+1} -
+%   \bftheta_j^{i_t+1} \quad \forall j\in 1,\dots, J, \end{split} \end{equation}
+%   where $J$ auxiliary steps or dual updates can be run in parallel. The
+%   process runs until convergence of the objective is achieved. 
+%
+% Generally, the loss function can be extended to any closed, proper convex, and
+% continuously differentiable function that defines the distance between the
+% observed data and the parameters of interest. The general objective can be
+% solved using proximal algorithms \citep{parikh2014proximal}, e.g., proximal
+% Newton method \citep{FukushimaQi1996}, or linearized ADMM
+% \citep{yang2013linearized}.
+
+
+
+% \subsection{Consensus ADMM on path-like data structures} \label{sec:admm} In
+% trees or grid graphs where nodes are shared by multiple paths, ADMM decomposes
+% the complex problem with multiple paths that are tricky to solve at once into
+% separate solvable subproblems of single paths for efficient computation.
+% Therefore, additional equality constraints on shared nodes are necessary for
+% the global convergence. Consensus ADMM provides a feasible solution by
+% defining auxiliary replicates to the shared nodes and introducing equality
+% constraint between them \citep{bertsekas1989parallel,boyd2011distributed}.
+% Specifically, for multiple paths, it defines an auxiliary replicate of the
+% parameter on the shared node for each path passing by the node, and introduces
+% the consensus constraint between the primary parameter and each auxiliary
+% replicate. 
+
+\begin{example}
+  \label{ex:trend-filtering}
+Consider the example of trend filtering \citep{tibshirani2014adaptive}, which
+combines Gaussian loss with a penalty using the $\ell_1$ norm of the
+$(k+1)\st$-order divided difference of the parameter:
+\begin{equation}\label{eq:tf}
+\htheta = \Argmin{\bftheta} \fr{2n} \snorm{\bfy - \bftheta}_2^2 
++ \lambda \snorm{\Dkk_{\bfx}\bftheta}_1. 
+\end{equation}
+This clearly has the form of \cref{eq:general-obj} with $J=1$, $\ell_i(\theta_i)
+= (y_i - \theta_i)^2 / (2n)$, and $h_1(\cdot) = \snorm{\cdot}_1$. This optimization
+problem may be solved using a variety of algorithms such as the primal-dual
+interior point algorithm proposed in \citep{kim2009ell_1} or using a general
+purpose convex solver such as \texttt{CVXR} \citep{cvxr2020}. Because $J=1$,
+there is no need to introduce auxiliary variables to duplicate $\bftheta$, and
+we can avoid the $\bftheta$ and $\bfv$ steps in 
+\cref{eq:admm-consensus-theta,eq:admm-dual-vv}. 
+Therefore, we have $w_i = 1$ and $\bfS^\top\bfz =
+\bfS\bftheta=\bftheta$. The result is exactly the ADMM algorithm proposed by
+\citet{ramdas2016fast}. In particular, \cref{eq:admm-quadratic}, rewritten in the single
+variable $\bftheta$, becomes
+\begin{equation}
+  \label{eq:tfex-theta-step}
+  \bftheta^{+} \leftarrow \Argmin{\bftheta}
+  \frac{1}{2n}\sum_{i=1}^n (y_i - \theta_i)^2 + 
+  \frac{\rho}{2}\sum_{i = k+1}^n 
+  \Big((\Dk_{\bfx}\bftheta)_i - \alpha_i + u_i\Big)^2.
+  % \Big(I_n + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big)^{-1}
+  % \Big(\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu)\Big).
+\end{equation}
+This is easily seen to be an unconstrained quadratic program with the closed
+form solution
+\begin{equation}
+  \Big(I_n + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big)^{-1}
+  \Big(\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu)\Big).
+\end{equation}
+However, \cref{eq:tfex-theta-step} is also equivalent to a linear Gaussian
+state-space model with mean adjustment, and therefore, it may be optimized using
+the Kalman filter, as we will demonstrate in the next section.
+\end{example}
+
+\begin{example}
+  \label{ex:rtestim}
+The instantaneous reproduction number, $R_t$, is a key
+quantity for understanding infectious disease dynamics. This quantity relates the
+number of secondary infections at time $t$ relative to all preceding primary
+infections, and values larger than 1 indicate epidemic growth, while values less
+than 1 indicate decline. While a number of statistical methods exist for
+estimating $R_t$ from incidence data
+\citep{cori2013new,abbott2020estimating,parag2021improved}, the method of
+\citet{liu2024rtestim} uses a Poisson loss with smoothness penalty that fits
+into the framework of \cref{eq:general-obj}. Specifically, given infection
+counts $\bfy$, the estimator $\hat{R}$ is defined as
+\begin{equation}
+  \hat{R} = \Argmin{\bftheta} \sum_{i=1}^n \eta_i \exp(\theta_i) - y_i \theta_i
+  + \lambda \snorm{D^{(k+1)} \bftheta}_1,
+\end{equation}
+where total infectiousness $\bfeta = \bfg * \bfy$ for a given delay
+distribution $\bfg$, and $*$ denotes convolution. Similar to the trend filtering
+example, this has $J=1$, $\ell_i(\theta_i) = \eta_i \exp(\theta_i) - y_i
+\theta_i$, and $h_1(\cdot) = \snorm{\cdot}_1$. Unlike the previous example,
+the loss function is not quadratic, so \cref{eq:admm-quadratic} rewritten
+in the single variable $\bftheta$, becomes
+\begin{equation}
+  \label{eq:rtestim-theta-step}
+  \bftheta^{+} \leftarrow \Argmin{\bftheta}
+  \sum_{i=1}^n \eta_i \exp(\theta_i) - y_i \theta_i
+  + \frac{\rho}{2}\sum_{i = k+1}^n 
+  \Big((\Dk_{\bfx}\bftheta)_i - \alpha_i + u_i\Big)^2.
+\end{equation}
+\end{example}
+
+
+\begin{figure}[tb] 
+  \centering
+  \begin{tikzpicture}[level distance=1cm, sibling distance=1.5cm,every node/.style={circle, draw, minimum size=0.8cm, inner sep=0pt}]
+  
+    % First tree (left)
+    \node {1}
+      child {node {2} 
+        child {node {3}}
+        child [missing]
+      }
+      child {node {4}
+        child {node {5}}
+        child {node {6}}
+      };
+  
+    % Second section: Two separate trees
+    \begin{scope}[xshift=5cm]
+      \node (root1) at (0,0) {1}
+        child {node {2}
+          child {node {3}}
+          child [missing]
+        }
+        child [missing];
+      % Second root and right subtree
+      \node[dashed] (root2) at (2,0) {1}
+        child [missing]
+        child {node (child41) {4} 
+          child {node {5}}
+          child [missing]
+        };
+      \node[dashed] (root3) at (4,0) {1}
+        child [missing]
+        child {node[dashed] (child42) {4} 
+          child [missing]
+          child {node {6}}
+        };
+      % Connect the two roots
+      \draw[dashed] (root1) -- (root2);
+      \draw[dashed] (root2) -- (root3);
+      \draw[dashed] (child41) -- (child42);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{An example tree \textit{(left)} and its decomposition into paths \textit{(right)}.} \label{fig:toy-tree}
+\end{figure}
+
+
+\begin{example}
+  \label{ex:tree-laplacian}
+\Cref{fig:toy-tree} shows a small example of the sort of decomposition along
+paths envisioned by our methods. 
+Given an observed signal vector $\bfy$ on the nodes of the nodes of a tree,
+corrupted with Gaussian noise, the first-order Laplacian smoothing problem
+\citep{WangSharpnack2016,smola2003kernels} can be defined as: 
+\begin{equation}
+  \begin{split}
+    \htheta := \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \bftheta^\top \bfL \bftheta,
+  \end{split}
+\end{equation}
+where $\bftheta^\top \bfL \bftheta = \sum_{i\sim j} (\theta_i - \theta_j)^2$.
+That is $\bfL$ is the graph Laplacian matrix of the tree, and the sum is over
+neighbors in the tree. In contrast to \cref{ex:trend-filtering}, because the
+penalty involves only first differences, we can avoid introducing the auxiliary
+variable $\calA$ and the $\bfa$ and $\bfu$ steps in
+\cref{eq:admm-penalty,eq:admm-dual-u}. The augmented Lagrangian then reduces to
+\begin{equation}
+  \begin{split}
+    \calL_{\lambda,\rho}(\bftheta,\calZ,\bfv) 
+    = \frac{1}{2n}\sum_{j=1}^J \bfw^\top \bfS_j^\top \ell(\bfS_j^\top \bfz_j) 
+    + \frac{\lambda}{2} \sum_{j=1}^J \snorm{\Dun \bfz_j}_2^2 
+    + \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfv_j}_2^2,
+  \end{split}
+\end{equation}
+where $J$ is the number of paths in the tree decomposition ($J=3$ in
+\cref{fig:toy-tree}). The $\bfz$ step in \cref{eq:admm-quadratic}, after
+some simplification, can be written as
+\begin{equation}
+  \label{eq:treeex-theta-step}
+  \bfz_j^{+} \leftarrow 
+  % \Big(\bfW_j + \gamma I + \lambda (\Dun)^\top \Dun\Big)^{-1}
+  % \Big(\bfW_j \bfS_j \bfy + \gamma(\bfS_j\bftheta - \bfv_j)\Big),
+  % \Argmin{\bfz_j} 
+  % \frac{1}{2}(\bfS_j\bfy - \bfz_j)^\top \bfS_j\bfw\bfw^\top\bfS_j^\top 
+  % (\bfS_j\bfy - \bfz_j) 
+  % + \frac{\lambda}{2} \bfz_j^\top (\Dun)^\top \Dun \bfz_j
+  % + \frac{\gamma}{2}(\bfz_j - \bfS_j\bftheta + \bfv_j)^\top(\bfz_j 
+  % - \bfS_j\bftheta + \bfv_j),
+  \Argmin{\bfz_j}
+  \sum_{k=1}^{m_j}\widetilde w_{j,k}(\widetilde y_k - z_{j,k})^2
+  + \lambda \sum_{k = 2}^{m_j}(\Dun \bfz_j)^2_k +
+   \gamma\sum_{k = 1}^{m_j}\big(z_{j,k} - (\bfS_j\bftheta)_k + v_{j,k}\big)^2,
+\end{equation}  
+where $\widetilde\bfw_{j} = \diag(\bfS_j\bfw\bfw^\top\bfS_j^\top)$ are the  weights
+for path $j$ and $\widetilde\bfy = \bfS_j\bfy$.
+\end{example}
+
+\begin{example}
+  \label{ex:fde}
+\djmcomment{Fused density estimation on geometric networks \citep{BassettSharpnack2018}}
+\end{example}
+
+
+\begin{example}
+\djmcomment{A non-example?}
+\end{example}
+
+\begin{remark}
+  There are often multiple ways to decompose a problem like
+  \cref{eq:general-obj} into paths or updates. For example, in
+  \cref{fig:toy-tree}, we could have chosen to decompose the tree into the two
+  paths (3,2,1,4,6) and (5,4). Similarly, it is not necessarily advantageous to
+  decompose $\Dkk = \Dk\Dun$, and \cref{ex:tree-laplacian} does not. Different
+  decompositions will lead to different sequences of updates in
+  \cref{eq:admm-consensus} and hence different computational efficiency.
+  Especially useful are those decompositions that ``orthogonalize''
+  \cref{eq:admm-quadratic,eq:admm-penalty} as well as those that lead to
+  ``simple'' (e.g., closed-form or $O(n)$) updates in \cref{eq:admm-penalty}.
+  Investigations of decompositions for specific problems have appeared
+  frequently in the literature, but are complementary to our focus on solving the
+  linear systems that arise.
+\end{remark}
+
+In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian,ex:fde}, one of
+the updates is given by the solution to a linear system involving a difference
+matrix plus a diagonal, along with a mean adjustment. In the next section, we
+show how these linear systems may be solved efficiently using the Kalman filter.
+
+% \subsubsection{The linear system in trend filtering}
+
+% For notational simplicity, we hide the iterate number $i_t$ and let $\bfc := \bfa + \bfu$, 
+% the $\bftheta$ step can be rewritten as 
+% \begin{equation} \label{eq:tf-linear}
+%   \htheta = \Argmin{\bftheta} \fr{2n} \norm{\bfy-\bftheta}_2^2 + \frac{\rho}{2} \norm{\Dkk \bftheta - \bfc}_2^2.
+% \end{equation}
+% The $\bftheta$ step has a closed-form solution: 
+% \begin{equation}
+% 	\htheta \leftarrow \lr{I_n + n\rho \Dkkt \Dkk}^{-1}\lr{\bfy + n\rho \Dkkt \bfc},
+% \end{equation}
+% which is a linear system. The linear system matrix $A:=I_n + n\rho \Dkkt \Dkk$ is sparse (banded) and symmetric positive definite. 
+% For unquispaced design points, the matrix $A$ is ill-conditioned, especially for high-order divided difference regularization.
+% This ill-conditioning arises from the growing sensitivity of higher-order differences to small perturbations in data, leading to significant numerical errors in computation. 
+
+% For lower-order scenarios, there are exact and direct algorithms, which are both computationally efficient and numerically stable. For example, the $k=0$ case can be solved by dynamic programming \citet{johnson2013dynamic} and the taut string method \citep{condat2013direct}, the $k=1$ scenario can be solved by the Thomas (tridiagonal matrix) algorithm. We will focus on the $k\geq 2$ cases, where the linear system is ill-conditioned and the direct algorithms are not applicable.
