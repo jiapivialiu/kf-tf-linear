@@ -15,22 +15,23 @@ the presence of path structures can be computationally exploited using a
 particular choice of consensus ADMM decomposition. For $k>0$ in this context, we
 make two substitutions. The first introduces an auxiliary variable to duplicate
 the original parameter along each path. The second substitution follows
-\citet{ramdas2016fast} and expands $D^{(k+1)}_{\bfx_j} = D_\bfx^{(k)} D^{(1)}$.
+\citet{ramdas2016fast} and expands $D^{(k+1)}_{\bfx_j} = D_{\bfx_j}^{(k)} D^{(1)}$.
 Recalling the definition of $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
 diagonal matrix with 1's in the entries corresponding to the indices selected by
 $\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
 \begin{equation}
   \begin{aligned}
     &\minimize_{\bftheta,\ \calA,\ \calZ} 
-    \sum_{j=1}^J \bfw^\top \bfS_j^\top \ell(\bfS^\top_j \bfz_{j}) + 
-    \sum_{j=1}^J \lambda_j   h_j(D^{(1)}\bfalpha_j)\\
+    \sum_{j=1}^J \bfw_j^\top \bfS_j^\top \bfS_j\ell(\bfS^\top_j \bfz_{j}) + 
+    \sum_{j=1}^J \lambda_j h_j(D^{(1)}\bfalpha_j)\\
     &\text{subject to } \bfz_j = \bfS_j\bftheta,
     \quad \bfalpha_j = D^{(k)}_{\bfx_j} \bfz_j, 
     \quad j = 1, \ldots, J,
   \end{aligned}
 \end{equation}
 where $\calA$ refers to the set $\{\bfalpha_1, \ldots, \bfalpha_J\}$, $\calZ =
-\{\bfz_1,\dots,\bfz_J\}$, and $\bfw^{-1} = \sum_j \mathbf{1}^\top \bfS^\top_j$.
+\{\bfz_1,\dots,\bfz_J\}$, and 
+$\bfw_j = (\sum_{j=1}^J \bfS_j^\top \bfS_j)^{-1} \bfS_j^\top \bfS_j \onevec$.
 We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
 dimensions of the component vectors $\bfalpha_j$ and $\bfz_j$ vary with $j$.
 Examining the loss term (where it is evaluated component wise), we see that
@@ -40,37 +41,35 @@ compensate. By duplicating $\bftheta$, the optimization now partially decouples
 across paths. The augmented Lagrangian is
 \begin{align}
   \calL_{\rho,\gamma}(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
-  \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top \ell(\bfS^\top_j \bfz_{j}) + 
+  \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
   \lambda_j   h_j(D^{(1)} \bfalpha)
   + \frac{\rho}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho}{2}\snorm{\bfu_j}_2^2\right. \\
    &\quad \left. +
    \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2}\snorm{\bfv_j}_2^2\right],
 \end{align}
 After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\bftheta, \calA, \calZ,
-\bfu, \bfv)$ are then given by \djmcomment{We should write down the details in
-the appendix, and verify accuracy!}
+\bfu, \bfv)$ are then given by 
 \begin{subequations}
 \label{eq:admm-consensus}
 \begin{align}
 \label{eq:admm-quadratic}
 \bfz_j^{+} &\leftarrow \Argmin{\bfz_j} 
-\bfw^\top \bfS_j^\top \ell(\bfS_j^\top\bfz_j) 
+\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
 + \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2
-+ \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - \bfalpha_j + \bfu_j}_2^2, 
++ \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2, 
 \quad j = 1, \ldots, J,\\
 \label{eq:admm-penalty}
 \bfalpha_j^{+} &\leftarrow \Argmin{\bfalpha_j} 
 \lambda_j h_j(D^{(1)}\bfalpha_j) +  
-\frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j^{+} - \bfalpha_j + \bfu_j}_2^2, 
+\frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j^{+} - (\bfalpha_j + \bfu_j)}_2^2, 
 \quad j = 1, \ldots, J,\\
 \label{eq:admm-dual-u}
-\bfu_j^{+} &\leftarrow \bfu_j + D_{\bfx_j}^{(k)}\bfz_j - \bfalpha_j^{+}, 
+\bfu_j^{+} &\leftarrow \bfu_j + \bfalpha_j^{+} - D^{(k)}_{\bfx_j}\bfz_j^{+},
 \quad j = 1, \ldots, J,\\
 \label{eq:admm-consensus-theta}
-\bftheta^{+} &\leftarrow \sum_{j} \bfw^\top \bfS^\top_j 
-\left(\bfz_j^+ - \gamma^{-1}\bfv_j\right),\\
+\bftheta^{+} &\leftarrow \big(\sum_{j=1}^J \bfS_j^\top \bfS_j \big)^{-1} \sum_{j=1}^J \bfS_j^\top (\bfz_j^{+} + \bfv_j), \\
 \label{eq:admm-dual-vv} 
-\bfv_j^{+} &\leftarrow \bfv_j + \gamma(\bfS_j\bftheta^{+} - \bfz_j^{+}), 
+\bfv_j^{+} &\leftarrow \bfv_j + \bfz_j^{+} - \bfS_j\bftheta^{+},
 \quad j = 1, \ldots, J.
 \end{align}
 \end{subequations}
@@ -83,6 +82,7 @@ apply the Kalman filter in the next section. Third, the $\bfalpha$ step
 involves only the proximal operator of $h_j$ (composed with $D^{(1)}$) and a
 quadratic term, which is straightforward to compute for many choices of $h_j$.
 Finally, the dual updates for $\bfu$ and $\bfv$ are simple vector additions.
+The detailed derivations of these updates will be provided in the Appendix \ref{sec:admm-deriv}.
 We will close this section by illustrating the above framework on a few
 different scenarios, chosen to highlight these features.
 
@@ -141,11 +141,11 @@ Consider the example of trend filtering \citep{tibshirani2014adaptive}, which
 combines Gaussian loss with a penalty using the $\ell_1$ norm of the
 $(k+1)\st$-order divided difference of the parameter:
 \begin{equation}\label{eq:tf}
-\htheta = \Argmin{\bftheta} \fr{2n} \snorm{\bfy - \bftheta}_2^2 
+\htheta = \Argmin{\bftheta} \fr{2} \snorm{\bfy - \bftheta}_2^2 
 + \lambda \snorm{\Dkk_{\bfx}\bftheta}_1. 
 \end{equation}
 This clearly has the form of \cref{eq:general-obj} with $J=1$, $\ell_i(\theta_i)
-= (y_i - \theta_i)^2 / (2n)$, and $h_1(\cdot) = \snorm{\cdot}_1$. This optimization
+= (y_i - \theta_i)^2 / 2$, and $h_1(\cdot) = \snorm{\cdot}_1$. This optimization
 problem may be solved using a variety of algorithms such as the primal-dual
 interior point algorithm proposed in \citep{kim2009ell_1} or using a general
 purpose convex solver such as \texttt{CVXR} \citep{cvxr2020}. Because $J=1$,
@@ -153,15 +153,15 @@ there is no need to introduce auxiliary variables to duplicate $\bftheta$, and
 we can avoid the $\bftheta$ and $\bfv$ steps in 
 \cref{eq:admm-consensus-theta,eq:admm-dual-vv}. 
 Therefore, we have $w_i = 1$ and $\bfS^\top\bfz =
-\bfS\bftheta=\bftheta$. The result is exactly the ADMM algorithm proposed by
+\bfS^\top\bfS\bftheta=\bftheta$. The result is exactly the ADMM algorithm proposed by
 \citet{ramdas2016fast}. In particular, \cref{eq:admm-quadratic}, rewritten in the single
 variable $\bftheta$, becomes
 \begin{equation}
   \label{eq:tfex-theta-step}
   \bftheta^{+} \leftarrow \Argmin{\bftheta}
-  \frac{1}{2n}\sum_{i=1}^n (y_i - \theta_i)^2 + 
+  \frac{1}{2}\sum_{i=1}^n (y_i - \theta_i)^2 + 
   \frac{\rho}{2}\sum_{i = k+1}^n 
-  \Big((\Dk_{\bfx}\bftheta)_i - \alpha_i + u_i\Big)^2.
+  \Big(\alpha_i - (\Dk_{\bfx}\bftheta)_i + u_i\Big)^2.
   % \Big(I_n + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big)^{-1}
   % \Big(\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu)\Big).
 \end{equation}
@@ -258,7 +258,7 @@ in the single variable $\bftheta$, becomes
   \label{ex:tree-laplacian}
 \Cref{fig:toy-tree} shows a small example of the sort of decomposition along
 paths envisioned by our methods. 
-Given an observed signal vector $\bfy$ on the nodes of the nodes of a tree,
+Given an observed signal vector $\bfy$ on the nodes of a tree,
 corrupted with Gaussian noise, the first-order Laplacian smoothing problem
 \citep{WangSharpnack2016,smola2003kernels} can be defined as: 
 \begin{equation}
@@ -271,11 +271,11 @@ That is $\bfL$ is the graph Laplacian matrix of the tree, and the sum is over
 neighbors in the tree. In contrast to \cref{ex:trend-filtering}, because the
 penalty involves only first differences, we can avoid introducing the auxiliary
 variable $\calA$ and the $\bfa$ and $\bfu$ steps in
-\cref{eq:admm-penalty,eq:admm-dual-u}. The augmented Lagrangian then reduces to
+\cref{eq:admm-penalty,eq:admm-dual-u}. The scaled augmented Lagrangian then reduces to
 \begin{equation}
   \begin{split}
     \calL_{\lambda,\rho}(\bftheta,\calZ,\bfv) 
-    = \frac{1}{2n}\sum_{j=1}^J \bfw^\top \bfS_j^\top \ell(\bfS_j^\top \bfz_j) 
+    = \frac{1}{2n}\sum_{j=1}^J \bfw_j^\top \bfS_j^\top \ell(\bfS_j^\top \bfz_j) 
     + \frac{\lambda}{2} \sum_{j=1}^J \snorm{\Dun \bfz_j}_2^2 
     + \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfv_j}_2^2,
   \end{split}
@@ -295,12 +295,12 @@ some simplification, can be written as
   % + \frac{\gamma}{2}(\bfz_j - \bfS_j\bftheta + \bfv_j)^\top(\bfz_j 
   % - \bfS_j\bftheta + \bfv_j),
   \Argmin{\bfz_j}
-  \sum_{k=1}^{m_j}\widetilde w_{j,k}(\widetilde y_k - z_{j,k})^2
+  \frac{1}{n}\sum_{k=1}^{m_j}\widetilde w_{j,k}(\widetilde y_k - z_{j,k})^2
   + \lambda \sum_{k = 2}^{m_j}(\Dun \bfz_j)^2_k +
    \gamma\sum_{k = 1}^{m_j}\big(z_{j,k} - (\bfS_j\bftheta)_k + v_{j,k}\big)^2,
 \end{equation}  
-where $\widetilde\bfw_{j} = \diag(\bfS_j\bfw\bfw^\top\bfS_j^\top)$ are the  weights
-for path $j$ and $\widetilde\bfy = \bfS_j\bfy$.
+where $\widetilde\bfw_{j} = \diag(\bfS_j{\bfw_j^{\frac{1}{2}}}(\bfS_j{\bfw_j^{\frac{1}{2}}})^\top)$ are the weights
+for path $j$ and $\widetilde\bfy = \bfS_j\bfy$, where $\bfw_j^{\frac{1}{2}}$ is elementwise.
 \end{example}
 
 \begin{example}
