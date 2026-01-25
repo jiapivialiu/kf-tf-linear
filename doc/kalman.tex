@@ -70,13 +70,13 @@ has the general form
   \lambda\snorm{\Dk_\bfx \widetilde\bftheta - \bfc}_2^2,
 \end{equation}
 for $k\geq 1$, and appropriate choices of $\widetilde\bfy$,
-$\widetilde\bftheta$, $\bfW$, $\lambda$, $\gamma$, $\bfc$. Furthermore, the
+$\widetilde\bftheta$, $\bfW$, $\lambda$, $\bfc$. Furthermore, the
 minimizer of \cref{eq:general-kf-quadratic} is given by the solution of the
 linear system
 \[
 \label{eq:general-kf-quadratic-sol}
 \Big(\bfW + \lambda (\Dk_\bfx)^\top \Dk_\bfx \Big)\widetilde\bftheta 
-= \bfW \widetilde{y} - \lambda (\Dk_\bfx)^\top \bfc.
+= 2\bfW \widetilde{y} + 2\lambda (\Dk_\bfx)^\top \bfc.
 \]
 
 We will illustrate
@@ -300,54 +300,53 @@ for the Newton step is
     
     \STATE \textbf{Input:}``signal'' $\widetilde\bfy$; variances $\sigma^2_{\eta,t}$ and
     $\resvart$; scaled mean adjustment $\bfc$; difference operator $\Dk_\bfx$.
-    \STATE \textbf{Output:} Solution $\hat{\bftheta}$.
-    \STATE \djmcomment{fix the notation here.}
+    \STATE \textbf{Output:} Solution $\hat{\bfvt}$.
 
     \vspace{.5em}
 
     \FOR{$t = 1,\dots, k$}
-      \STATE $\bfa_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty} \leftarrow
-        \texttt{initialize}(\widetilde{y}_t,\bfc,\sigma^2_{\eta,t}\resvart, \Dk_\bfx)$
+      \STATE $\tilde{\bfvt}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty} \leftarrow
+        \texttt{initialize}(\widetilde\bfy,\bfc,\sigma^2_{\eta,t}, \resvart, \Dk_\bfx)$
       \COMMENT{\textbf{Algorithm} \ref{alg:initial-diffuse}}
     \ENDFOR
     
     \vspace{.5em}
     
     \FOR{$t = k+1, \dots, n$}
-    \STATE $\bfa_{t\vert t-1} \leftarrow T_{s,t} \bfa_{t-1\vert t-1} + \bfc_{s,t}$ \COMMENT{one-step ahead predictor}
-    \STATE $P_{t\vert t-1} \leftarrow T_{s,t} P_{t-1\vert t-1} \lr{T_{s,t}}^{\top} + Q_{s,t}$ \COMMENT{predictor variance}
-    \STATE $v_t \leftarrow y_t - \bfz^{\top} \bfa_{t\vert t-1}$ \COMMENT{prediction error}
-    \STATE $f_t \leftarrow \bfz^{\top} P_{t\vert t-1}\bfz + \resvar$ \COMMENT{variance of the prediction error}
-    \STATE $K_t \leftarrow  \frac{1}{f_t} P_{t\vert t-1}\bfz$ \COMMENT{Kalman gain}
-    \STATE $\bfa_{t\vert t} \leftarrow \bfa_{t\vert t-1} + K_t v_t$ \COMMENT{updated /filtered estimator}
-    \STATE $P_{t\vert t} \leftarrow \lr{I - K_t \bfz^{\top}} P_{t\vert t-1}$ \COMMENT{updated variance}
+    \STATE $\tilde{\bfvt}_{t\vert t-1} \leftarrow \bfM_{t-1} \tilde{\bfvt}_{t-1\vert t-1} + \bfc_{t}$ \COMMENT{one-step ahead predictor}
+    \STATE $P_{t\vert t-1} \leftarrow \bfM_{t-1} P_{t-1\vert t-1} \lr{\bfM_{t-1}}^{\top} + \sigma^2_{\eta,t} \bfe_1 \bfe_1^\top$ \COMMENT{predictor variance}
+    \STATE $v_t \leftarrow y_t - \bfe_1^{\top} \tilde{\bfvt}_{t\vert t-1}$ \COMMENT{prediction error}
+    \STATE $f_t \leftarrow \bfe_1^{\top} P_{t\vert t-1}\bfe_1 + \resvart$ \COMMENT{variance of the prediction error}
+    \STATE $K_t \leftarrow  \frac{1}{f_t} P_{t\vert t-1}\bfe_1$ \COMMENT{Kalman gain}
+    \STATE $\tilde{\bfvt}_{t\vert t} \leftarrow \tilde{\bfvt}_{t\vert t-1} + K_t v_t$ \COMMENT{updated /filtered estimator}
+    \STATE $P_{t\vert t} \leftarrow \lr{I - K_t \bfe_1^{\top}} P_{t\vert t-1}$ \COMMENT{updated variance}
     \ENDFOR
     
     \vspace{.5em}
-    \STATE \djmcomment{Some initialization is missing here, I think.}
+    \STATE Initialize $\hat{\lambda}_n=0$. Let $\hat{\bfvt}_{n+1}:=\tilde{\bfvt}_{n\vert n}$.
     
     %$\mathrm{state\_smoothing}$ in \textbf{Algorithm} \ref{alg:algo1-3} \;
     \FOR{$t = n, \dots, k+1$}
-    \STATE $\hat{\theta}_t \leftarrow \hat{\bfx}_{t\vert t, 1} - P_{t\vert t, (1,:)} \hat{\lambda}_t$\footnotemark
-    \STATE $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfz + \lr{I - K_t \bfz^{\top}}^{\top} \hat{\lambda}_t$
-    \STATE $\hat{\lambda}_{t-1} \leftarrow \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t}$ 
+    \STATE $\hat{\bfvt}_{t} \leftarrow \bfe_1^\top \hat{\bfvt}_{t+1} - \hat{\lambda}_{t} P_{t\vert t}\bfe_1$
+    \STATE $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfe_1 + \lr{I - K_t \bfe_1^{\top}}^{\top} \hat{\lambda}_t$
+    \STATE $\hat{\lambda}_{t-1} \leftarrow \lr{\bfM_{t-1}}^{\top} \tilde{\lambda}_{t}$ 
     \ENDFOR
 
     \vspace{.5em}
     
     \FOR{$t = k, \dots, 1$}
-    \STATE $\hat{\theta}_t \leftarrow \mathrm{initial\_state\_smoothing}(\bfa_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty},\hat{\lambda}_{t},\tilde{\lambda}_{t+1})$ \COMMENT{\textbf{Algorithm} \ref{alg:initial-smooth}}
+    \STATE $\hat{\bfvt}_t \leftarrow \texttt{initial\_state\_smoothing}(\hat{\bfvt}_{t+1}, P_{t\vert t}, P_{t\vert t}^{\infty},\hat{\lambda}_{t},\tilde{\lambda}_{t+1})$ \COMMENT{\textbf{Algorithm} \ref{alg:initial-smooth}}
     \ENDFOR
 
     \vspace{.5em}
 
-    \STATE \textbf{Return:} $\hat\bftheta$
+    \STATE \textbf{Return:} $\hat\bfvt$
   \end{algorithmic}
 \end{algorithm}
 
-\footnotetext{$\hat{\bfx}_{t\vert t, 1}$ is the first component of the state
-vector $\hat{\bfx}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of
-$P_{t\vert t}$.}
+%\footnotetext{$\hat{\bfvt}_{t\vert t, 1}$ is the first component of the state
+%vector $\hat{\bfvt}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of
+%$P_{t\vert t}$.}
 
 \Cref{ex:tree-laplacian,ex:fde} can be similarly expressed as state-space models; we omit the details for brevity.
 
@@ -425,7 +424,7 @@ Pseudo-code of the entire algorithm for solving the sparse linear system in
 \cref{eq:scaled-state-model}, is given in \cref{alg:kf-algo}. 
 Detailed derivation of the algorithms of forward filter, backward smoothing, and
 the diffuse and smoothing of initial states are deferred to
-\cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:append-algo}. 
+\cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:linsys-algo}. 
 
 
 
@@ -440,13 +439,14 @@ Finally, we establish the equivalence between the state-space model in
 \cref{eq:scaled-state-model} and the linear system in in \cref{eq:admm-consensus-theta}.
 
 \begin{proposition}[Equivalence of the state-space model and the linear system in trend filtering]
-  The solution to the $\bfz$ step in \cref{eq:admm-consensus-theta} under
+\label{ref:prop:equiv}
+  The solution to the $\bfz$ step in \cref{eq:admm-quadratic} under
   quadratic loss is equivalent to the expectation of the first element of the
   transition parameter $\bfvt_t, \forall t$ in the linear state-space model with
   mean adjustment and scaled transitions in \eqref{eq:scaled-state-model}.
   \djmcomment{Will need to update this.}
   \begin{proof}
-    See Appendix A.1.
+    See Proof \ref{proof:equiv} in Appendix \ref{sec:proof}.
   \end{proof}
 \end{proposition}
 
