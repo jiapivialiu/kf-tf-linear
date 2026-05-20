@@ -16,13 +16,13 @@ particular choice of consensus ADMM decomposition. For $k>0$ in this context, we
 make two substitutions. The first introduces an auxiliary variable to duplicate
 the original parameter along each path. The second substitution follows
 \citet{ramdas2016fast} and expands $D^{(k+1)}_{\bfx_j} = D_{\bfx_j}^{(k)} D^{(1)}$.
-Recalling the definition of $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
+Recalling the definition of the selection matrix $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
 diagonal matrix with 1's in the entries corresponding to the indices selected by
 $\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
 \begin{equation}
   \begin{aligned}
     &\minimize_{\bftheta,\ \calA,\ \calZ} 
-    \sum_{j=1}^J \bfw_j^\top \bfS_j^\top \bfS_j\ell(\bfS^\top_j \bfz_{j}) + 
+    \sum_{j=1}^J \bfw^\top \bfS_j^\top \bfS_j\ell(\bfS^\top_j \bfz_{j}) + 
     \sum_{j=1}^J \lambda_j h_j(D^{(1)}\bfalpha_j)\\
     &\text{subject to } \bfz_j = \bfS_j\bftheta,
     \quad \bfalpha_j = D^{(k)}_{\bfx_j} \bfz_j, 
@@ -31,7 +31,8 @@ $\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
 \end{equation}
 where $\calA$ refers to the set $\{\bfalpha_1, \ldots, \bfalpha_J\}$, $\calZ =
 \{\bfz_1,\dots,\bfz_J\}$, and 
-$\bfw_j = (\sum_{j=1}^J \bfS_j^\top \bfS_j)^{-1} \bfS_j^\top \bfS_j \onevec$.
+$\bfw^{-1} = \sum_{j=1}^J \bfS_j\onevec$, where $\bfw^{-1}$ is the elementwise 
+inverse of $\bfw$.
 We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
 dimensions of the component vectors $\bfalpha_j$ and $\bfz_j$ vary with $j$.
 Examining the loss term (where it is evaluated component wise), we see that
@@ -41,7 +42,7 @@ compensate. By duplicating $\bftheta$, the optimization now partially decouples
 across paths. The augmented Lagrangian is
 \begin{align}
   \calL_{\rho,\gamma}(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
-  \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
+  \sum_{j=1}^J \left[ \bfw_j^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
   \lambda_j   h_j(D^{(1)} \bfalpha)
   + \frac{\rho}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho}{2}\snorm{\bfu_j}_2^2\right. \\
    &\quad \left. +
@@ -54,7 +55,7 @@ After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\
 \begin{align}
 \label{eq:admm-quadratic}
 \bfz_j^{+} &\leftarrow \Argmin{\bfz_j} 
-\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
+\bfw_j^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
 + \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2
 + \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2, 
 \quad j = 1, \ldots, J,\\
@@ -303,14 +304,23 @@ where $\widetilde\bfw_{j} = \diag(\bfS_j{\bfw_j^{\frac{1}{2}}}(\bfS_j{\bfw_j^{\f
 for path $j$ and $\widetilde\bfy = \bfS_j\bfy$, where $\bfw_j^{\frac{1}{2}}$ is elementwise.
 \end{example}
 
-\begin{example}
-  \label{ex:fde}
-\djmcomment{Fused density estimation on geometric networks \citep{BassettSharpnack2018}}
-\end{example}
+%\begin{example}
+%  \label{ex:fde}
+%\djmcomment{Fused density estimation on geometric networks \citep{BassettSharpnack2018}}
+%\end{example}
 
-
-\begin{example}
-\djmcomment{A non-example?}
+\begin{example}{A non-example: Nuclear norm (trace norm) minimization.}
+This is an example that does not fit into the framework that we focus on. 
+Define the penalized least squares with nuclear norm regularization as: 
+\begin{equation}\label{eq:non-eg}
+\htheta = \Argmin{\bftheta} \fr{2} \snorm{\bfy - X B}_2^2 
++ \lambda \snorm{B}_{\ast}, 
+\end{equation}
+where $\snorm{B}_{\ast}=\sum \sigma_i(B)$, $\sigma_i$ are singular values of $B$.
+This problem does not fit into the framework of \cref{eq:general-obj} because the
+nuclear norm penalty does not decompose across paths. In particular, the proximal
+operator of the nuclear norm is the singular value soft-thresholding operator, 
+which does not decompose across paths.
 \end{example}
 
 \begin{remark}
@@ -329,7 +339,7 @@ for path $j$ and $\widetilde\bfy = \bfS_j\bfy$, where $\bfw_j^{\frac{1}{2}}$ is 
   linear systems that arise.
 \end{remark}
 
-In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian,ex:fde}, one of
+In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian}, one of
 the updates is given by the solution to a linear system involving a difference
 matrix plus a diagonal, along with a mean adjustment. In the next section, we
 show how these linear systems may be solved efficiently using the Kalman filter.

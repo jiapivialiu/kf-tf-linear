@@ -388,16 +388,14 @@ $\hat\bfvt_t$ of $\bfvt_t$ that depend on all available observations.
 The standard filtering and smoothing steps track both the mean and variance, but
 because we are interested only in the mode conditional on all data, we can
 simplify some computations during the smoothing iterations. To this end, we
-apply the modified Bryson-Frazier (MBF) smoother \citep{martin2013modified}.
+apply the modified Bryson-Frazier (MBF) smoother \citep{bierman1973fixed} with
+the single time-step smoother cross-covariance matrices developed by \citet{martin2013modified}.
 Standard smoothing algorithms, e.g., the Rauch-Tung-Striebel smoother, require
 storing and inverting all the state covariances during filtering. The MBF
 smoother is more efficient for our purposes, where only (first element of) the
-mode $\hat\bfvt_t$ is necessary. \djmcomment{I don't understand the following. I
-think this connects to my comment in \cref{alg:kf-algo} as well.}
-% explain the general idea of MBF and define the auxiliary variables
-MBF smoother optimizes the propagation of uncertainty through cross-covariance matrices between filtered and smoothed state vectors, which avoids matric inverse and computes numerically robust smoothed state estimtaes. 
+mode $\hat\bfvt_t$ is necessary. 
 %MBF smoother works in general by introducing two auxiliary variables, $\hat{\lambda}_t$ and $\tilde{\lambda}_t$. 
-Detailed derivation is deferred to \cref{sec:append-lemma}. 
+%Detailed derivation is deferred to \cref{sec:append-lemma}. 
 
 The procedure described so far only applies for $t>k$. To initialize the
 algorithm, while ensuring that the smoothed mean matches the solution to the
@@ -439,12 +437,12 @@ Finally, we establish the equivalence between the state-space model in
 \cref{eq:scaled-state-model} and the linear system in in \cref{eq:admm-consensus-theta}.
 
 \begin{proposition}[Equivalence of the state-space model and the linear system in trend filtering]
-\label{ref:prop:equiv}
+\label{prop:equiv}
   The solution to the $\bfz$ step in \cref{eq:admm-quadratic} under
-  quadratic loss is equivalent to the expectation of the first element of the
+  quadratic loss has a simplified form of \cref{eq:general-kf-quadratic},
+  which is equivalent to the expectation of the first element of the
   transition parameter $\bfvt_t, \forall t$ in the linear state-space model with
   mean adjustment and scaled transitions in \eqref{eq:scaled-state-model}.
-  \djmcomment{Will need to update this.}
   \begin{proof}
     See Proof \ref{proof:equiv} in Appendix \ref{sec:proof}.
   \end{proof}
@@ -452,20 +450,56 @@ Finally, we establish the equivalence between the state-space model in
 
 
 \subsection{The general algorithmic framework}
+\label{sec:general-algo}
 
-\djmcomment{Modify this section for $h(\cdot)$. If it's quadratic, then this is
-easy. If it's L1, then we do Johnson's method or similar. If it's something
-differentiable, then we can do gradient descent or Newton's method. Or, we can
-use KF again!}
+%\djmcomment{Modify this section for $h(\cdot)$. If it's quadratic, then this is
+%easy. If it's L1, then we do Johnson's method or similar. If it's something
+%differentiable, then we can do gradient descent or Newton's method. Or, we can
+%use KF again!}
 
-For the sequential data structures, we now provide the entire ADMM framework to solve the trend filtering problem of unweighted signals with equispaced design on lines in \eqref{eq:tf} in \cref{alg:admm-tf} in  \cref{sec:append-algo}, where there are three main subproblems to solve iteratively: the $\theta$ step, the auxiliary variable step, and the dual variable step. 
-The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which can be solved by the diffuse Kalman filtering and smoothing algorithm in \cref{alg:kf-algo}. 
-The auxiliary variable update solves a LASSO problem that can be solved by the constant-time soft-thresholding algorithm. Define the soft-thresholding function as 
+The proposed algorithmic framework is applicable to a general class of penalty functions 
+$h(\cdot)$, which regularizes the parameters themselves or various degrees of the divided 
+difference across the parameters.
+For squared norm on parameters, the proximal operator is the ridge regression problem, 
+which can be solved by the Kalman filtering directly. 
+For $\ell_1$ penalty, the proximal operator is the soft-thresholding 
+function, which can be computed in constant time. For the $\ell_1$ penalty on the 
+first-order divided difference, the proximal operator is the trend filtering problem, 
+which can be solved by dynamic programming in linear time proposed by \citep{johnson2013dynamic}. 
+For the $\ell_1$ penalty on the second-order divided difference, the proximal operator is the 
+second-order trend filtering problem itself, which can be solved by the same ADMM framework with a 
+different auxiliary variable definition as described below.
+For differentiable $h(\cdot)$, gradient descent or Newton's method can be applied to solve 
+the corresponding subproblems. 
+For example, for the $\ell_2$ penalty on the first-order divided difference, the 
+proximal operator is the smoothing spline problem itself, which can be solved by 
+the same Kalman filtering.
+
+
+
+For the sequential data structures, we now provide the entire ADMM framework 
+to solve the trend filtering problem of unweighted signals with equispaced 
+design on lines in \eqref{eq:tf}, where there are three main subproblems 
+to solve iteratively: the $\theta$ step, the auxiliary variable step, and 
+the dual variable step. 
+The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which 
+can be solved by the diffuse Kalman filtering and smoothing algorithm in 
+\cref{alg:kf-algo}. 
+The auxiliary variable update solves a LASSO problem that can be solved by 
+the constant-time soft-thresholding algorithm. Define the soft-thresholding 
+function as 
 \begin{equation}
   \mathrm{Soft}(., \tau) := \mathrm{sign}(.)\cdot \max(\abs{.} - \tau, \bfo)
 \end{equation}
 given $\tau$.
 
-Alternatively, a specialized ADMM framework \citep{ramdas2016fast} can be applied with a modified auxiliary variable definition $\bfa :=\Dk \theta$, which results in a different auxiliary step---first-order trend filtering. The specialized ADMM yields a faster convergence rate, since each ADMM iterate provides a greater improvement on the estimates compared to the standard ADMM \citep{ramdas2016fast}. The specialized ADMM framework is described in \cref{alg:admm-tf-spec} in \cref{sec:append-algo}. 
+Alternatively, a specialized ADMM framework \citep{ramdas2016fast} can be 
+applied with a modified auxiliary variable definition $\bfa :=\Dk \theta$, 
+which results in a different auxiliary step---first-order trend filtering. 
+The specialized ADMM yields a faster convergence rate, since each ADMM iterate 
+provides a greater improvement on the estimates compared to the standard ADMM 
+\citep{ramdas2016fast}. The specialized ADMM framework is described in 
+\cref{alg:admm-tf-spec} in \cref{sec:append-algo}. 
 
-For path-based structures with shared nodes, consensus ADMM is applied. The consensus ADMM framework is described in \cref{alg:admm-tf-consensus} in  \cref{sec:append-algo}.
+For path-based structures with shared nodes, consensus ADMM is applied. The 
+consensus ADMM framework is described in \cref{alg:admm-tf-consensus} in \cref{sec:append-algo}.
