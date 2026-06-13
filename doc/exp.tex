@@ -154,3 +154,46 @@ correct estimates have been excluded from the figure.
   \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. Median runtime of all design scales over 30 replicates are displayed as dots, and the corresponding 3 times standard errors are displayed as error bars. Both axes are on logarithmic scale.}
   \label{fig:time-k}
 \end{figure}
+
+\subsection{Summary and discussion}
+
+Across all replicates and dispersion levels~$p$, the ranking
+of the three solvers is stable.
+For divided-difference orders $k\in\{4,5\}$, sparse Cholesky
+and sparse QR essentially never recover the signal: the
+proportion of correctly estimated coordinates (PCE) drops
+toward zero for every replicate, so the corresponding
+relative mean squared errors reflect catastrophic
+forward error in the factorisation rather than meaningful
+statistical summaries.
+For $k\in\{2,3\}$, where the normal equations remain
+marginally tractable for direct methods, all three solvers
+achieve nontrivial PCE, but the KF solver still
+attains the lowest relative MSE at every problem size
+(\cref{fig:acc-per-k}).
+The gap is not a small constant factor: as $n$ grows, the
+KF relative MSE decreases, whereas Cholesky and QR
+errors increase, tracking the growth in condition
+number of $(\Dk_{\bfx})^\top\Dk_{\bfx}$ when the two-cluster
+design becomes more extreme.
+
+Turning to computation, \cref{fig:time-k} shows that this
+accuracy comes at modest cost: sparse Cholesky is the
+fastest method, the KF solver is typically within a small
+multiplicative factor, and sparse QR is substantially slower
+because of fill-in and pivoting.
+The near-linear scaling of KF and Cholesky in~$n$ matches the
+$O(nk^3)$ complexity analysis.
+The practical message is that when a subroutine is
+invoked thousands of times inside ADMM or proximal Newton,
+a slightly slower but reliable inner solve is preferable to
+a faster factorisation that returns the wrong answer.
+
+The dispersion parameter~$p$ modulates difficulty
+through the conditioning of the design: larger~$p$ widens
+the gap between the two design clusters, worsens the
+condition number, and makes the KF advantage more
+pronounced without changing the qualitative ranking of
+runtimes.
+\cref{sec:data} shows how the same KF backend
+behaves on real data.

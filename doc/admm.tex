@@ -33,6 +33,9 @@ where $\calA$ refers to the set $\{\bfalpha_1, \ldots, \bfalpha_J\}$, $\calZ =
 \{\bfz_1,\dots,\bfz_J\}$, and 
 $\bfw^{-1} = \sum_{j=1}^J \bfS_j\onevec$, where $\bfw^{-1}$ is the elementwise 
 inverse of $\bfw$.
+Let $W^{\ast}:=\diag(\bfw) = \big(\sum_{j=1}^J \bfS_j^\top \bfS_j\big)^{-1}$
+denote the diagonal matrix of weights, i.e., the inverse of the occurrence
+counts of each node.
 We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
 dimensions of the component vectors $\bfalpha_j$ and $\bfz_j$ vary with $j$.
 Examining the loss term (where it is evaluated component wise), we see that
@@ -68,7 +71,8 @@ After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\
 \bfu_j^{+} &\leftarrow \bfu_j + \bfalpha_j^{+} - D^{(k)}_{\bfx_j}\bfz_j^{+},
 \quad j = 1, \ldots, J,\\
 \label{eq:admm-consensus-theta}
-\bftheta^{+} &\leftarrow \big(\sum_{j=1}^J \bfS_j^\top \bfS_j \big)^{-1} \sum_{j=1}^J \bfS_j^\top (\bfz_j^{+} + \bfv_j), \\
+\bftheta^{+} &\leftarrow W^{\ast}
+\sum_{j=1}^J \bfS_j^\top (\bfz_j^{+} + \bfv_j), \\
 \label{eq:admm-dual-vv} 
 \bfv_j^{+} &\leftarrow \bfv_j + \bfz_j^{+} - \bfS_j\bftheta^{+},
 \quad j = 1, \ldots, J.

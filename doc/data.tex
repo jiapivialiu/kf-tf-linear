@@ -8,44 +8,107 @@ path-like structured data, revisiting some of the examples from
 \subsection{Time-varying reproduction number estimation in Covid-19 pandemic}
 
 This analysis builds on \cref{ex:rtestim} and retrospectively estimates the
-instantaneous reproduction number from the COVID-19 case reports in British
-Columbia. As described above, this problem can be efficiently solved by
-combining the proximal Newton method
-within the ADMM framework in \cref{eq:admm-consensus}.
+instantaneous reproduction number from COVID-19 case reports in British
+Columbia, Canada (March 2020--June 2024).
+Given daily incident counts $\bfy = (y_1,\dots,y_n)^{\top}$ and
+total infectiousness $\bfeta$ (the convolution of past counts with the
+serial interval distribution), the estimator solves
+\begin{equation}\label{eq:rt-ptf}
+  \widehat{\calR} = \exp(\htheta)
+  \quad\text{where}\quad
+  \htheta
+  = \Argmin{\bftheta\in\bbR^n}\;
+    \bfeta^\top \exp(\bftheta)
+    - \bfy^\top \bftheta
+    + \lambda\,\snorm{\Dkk\,\bftheta}_1;
+\end{equation}
+see \citet{liu2024rtestim} for details.
+The Poisson negative log-likelihood
+$\bfeta^{\top}\exp(\bftheta) - \bfy^{\top}\bftheta$ is
+non-quadratic, so each proximal Newton iteration replaces it
+by a weighted quadratic approximation.
+Applying the proximal Newton method
+within the ADMM framework in \cref{eq:admm-consensus}, each primal update 
+takes the form of \cref{eq:general-kf-quadratic} with Newton-step working 
+weights and responses, yielding a banded linear system
+\begin{equation}\label{eq:rt-ls}
+  \Big(\bfW + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big) \bftheta 
+  = \bfW\widetilde\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu),
+\end{equation}
+where $\bfW = \diag(\eta_i\exp(\theta_i^{-}))$ collects the Newton-step 
+working weights and $\widetilde{\bfy}$ the working responses,
+solvable via \cref{alg:kf-algo}.
 
-Using data from March 2020 to June 2024, the resulting estimates are displayed
-in \cref{fig:rt-covid}. The separate curves correspond to different values of
-the regularization hyperparameter $\lambda$ (gradually increasing from purple to
-yellow). The horizontal line at 1 indicates the critical threshold, determining
-whether the epidemic is growing, $R_t > 1$, or not. 
-\begin{figure}
+\cref{fig:rt-covid} shows the resulting $\calR_t$ estimates
+for several values of the regularisation parameter
+$\lambda$: smaller $\lambda$ yields more responsive
+estimates that track short-term fluctuations, while larger
+$\lambda$ produces smoother curves.
+The estimates are consistent with known epidemiological
+events in British Columbia, including the initial outbreak,
+successive waves, and the transition toward endemic
+transmission.
+\begin{figure}[tb]
     \centering
     \includegraphics[width=0.9\textwidth]{fig/bc-covid.pdf}
-    \caption{COVID-19 reproduction number estimation in British Columbia, Canada, from March 2020 to June 2024. The different colors represent different values of the regularization hyperparameter $\lambda$. The solid black line indicates the critical threshold of $R_t = 1$.}
+    \caption[BC Covid-19 $\calR_t$ estimates across regularisation levels]{COVID-19 reproduction number estimation in
+    British Columbia, Canada, March 2020--June 2024.
+    Curves correspond to different values of the
+    regularisation parameter $\lambda$ (increasing from
+    purple to yellow). The solid black line indicates
+    the critical threshold $R_t=1$.}
     \label{fig:rt-covid}
 \end{figure}
 
-\subsection{Spatial temperature evolution in Canada}
+\subsection{Spatial temperature analysis}
 
-Exploring the spatial evolution of temperature or precipitation is crucial for understanding how climate change varies unevenly across regions. Such insights improve climate models, guide adaptation and mitigation strategies, and inform public health and agricultural planning \citep{portmann2009spatial,bonsal2001characteristics,tierney2022spatial}. Such insights improve climate models, guide adaptation and mitigation strategies, and inform public health and agricultural planning \citep{seguin2008human,challinor2014meta}. 
-
-Consider the problem of estimating smooth spatial temperature fields from irregularly distributed weather station observations across Canada. We formulate this as a penalized least squares problem on lattices and apply trend filtering penalty along spatial paths. 
-Given the collected temperature data $\bfy \in \mathbb{R}^n$ designed on a lattice (reformatted using the locations of the weather observation stations) of $m_1$ rows and $m_2$ columns with $m_1 \times m_2=n$, define $\bftheta \in \mathbb{R}^n$ be the parameters and $\bftheta_{j}$ be the parameter vector on the $j\th$ spatial path. For a lattice of $m_1$ rows and $m_2$ columns, there can be $m_1+m_2$ path. Consider same order on each path, consider the following problem to uncover the spatial evolution of temperature average:
+To illustrate the generality of the framework beyond
+univariate time series, we estimate a smooth spatial
+temperature field from weather stations across Canada.
+We use a Canadian daily temperature dataset following
+the same data setup as
+\citet{sadhanala2024exponential}, who obtained daily
+mean temperatures from Environment and Climate Change
+Canada (ECCC) weather stations via the
+\texttt{weathercan} \textsf{R} package
+\citep{lazerte2018weathercan}.
+We extract observations for 1~October 2010.
+After discarding stations with missing data on the target
+date, the observations are arranged on an $80 \times 36$
+latitude--longitude grid ($n = 2{,}880$ spatial points)
+via nearest-neighbour assignment.
+The observations are regularised with second-order divided
+differences along both spatial dimensions, yielding a
+consensus ADMM problem with $m_1 + m_2$ paths:
 \begin{equation} \label{eq:temp-ptf}
-  \widehat{\theta}_{\mathrm{temp}} 
-  = \Argmin{\theta\in\bbR^n} \fr{2} \norm{\bfy - \theta}_2^2 + \lambda \sum_{j=1}^{m_1+m_2}
-  \snorm{D^{(k+1)} \bftheta_j}_1, 
+  \hat{\theta}_{\mathrm{temp}}
+  = \Argmin{\theta \in \bbR^n}\;
+  \fr{2}\norm{\bfy - \theta}_2^2
+  + \lambda
+  \sum_{j=1}^{m_1+m_2}
+  \snorm{\Dkk\,\bftheta_j}_1.
 \end{equation}
-for $m_1=m_2$, $D^{(k+1)}$ has same dimension $(n_j-k-1)\times n_j$ on each path with path length $n_j$, $j=1,...,m_1+m_2$ and $\lambda$ is the tuning parameter on spatial smoothness.  
+Each pathwise subproblem is a banded linear system solved
+by the KF algorithm via \cref{alg:kf-algo}.
+The KF solver handles the irregular spacing of
+weather stations naturally, as the time-varying transition
+matrices in the state-space formulation automatically
+adapt to non-uniform design points.
+\cref{fig:temp-grid} shows the estimated temperature
+field on 1 October 2010.
+Spatial smoothing of this kind is useful in climate
+science: the estimated field interpolates between stations,
+providing temperature estimates at unmonitored locations,
+while the penalty controls the spatial roughness of the
+interpolant.
 
-Similar as solving Equation \eqref{eq:rt-ptf}, the ADMM subproblem of the primal variables on each path can be expressed as a linear system and solved similarly as in Equation \eqref{eq:rt-ls}. 
-Solving these linear systems using the KF algorithm enables efficient computation of the spatial temperature field in \eqref{eq:temp-ptf}, particularly when the geographical paths exhibit irregular spacing or varying data density. A real-data example of spatial temperature estimation across Canada on October 1, 2010, is displayed in \cref{fig:temp-grid}, demonstrating the method's ability to capture smooth spatial temperature gradients while preserving local variations.
-
-\begin{figure}
+\begin{figure}[tb]
     \centering
-    \includegraphics[width=0.99\textwidth]{fig/can-temp-grid.png}
-    \caption{Spatial temperature distribution across Canada on October 1, 2010. The smooth temperature field is estimated using trend filtering regularization with \second-order divided differences along the longitude and latitude. Colors represent temperature values in degrees Celsius, with warmer regions shown in yellow and cooler regions in blue.}
+    \includegraphics[width=0.95\textwidth]{fig/can-temp-grid.png}
+    \caption[Spatial temperature field across Canada (1 October 2010)]{Spatial temperature distribution across Canada
+    on 1 October 2010. The smooth field is estimated
+    using trend filtering with second-order divided
+    differences along longitude and latitude. Warmer
+    regions are shown in yellow, cooler in blue.}
     \label{fig:temp-grid}
 \end{figure}
-
-The method can be easily adapted to the spatial evolution of other environmental variables, such as precipitation, humidity, or air quality indices. By adjusting the loss function and regularization terms, we can also capture different aspects of spatial variability and trends in these variables whose distributions may be non-Gaussian or asymmetric, or exhibit heavy tails. 

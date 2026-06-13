@@ -73,15 +73,15 @@ for $k\geq 1$, and appropriate choices of $\widetilde\bfy$,
 $\widetilde\bftheta$, $\bfW$, $\lambda$, $\bfc$. Furthermore, the
 minimizer of \cref{eq:general-kf-quadratic} is given by the solution of the
 linear system
-\[
+\begin{equation}
 \label{eq:general-kf-quadratic-sol}
 \Big(\bfW + \lambda (\Dk_\bfx)^\top \Dk_\bfx \Big)\widetilde\bftheta 
-= 2\bfW \widetilde{y} + 2\lambda (\Dk_\bfx)^\top \bfc.
-\]
+= \bfW \widetilde{\bfy} + \lambda (\Dk_\bfx)^\top \bfc.
+\end{equation}
 
 We will illustrate
 these choices specifically by revisiting
-\cref{ex:trend-filtering,ex:tree-laplacian,ex:rtestim,ex:fde} below. 
+\cref{ex:trend-filtering,ex:tree-laplacian,ex:rtestim} below. 
 
 To solve the linear system in \eqref{eq:general-kf-quadratic} using the
 Kalman filter, we first construct a linear state-space model such that the mean
@@ -293,62 +293,56 @@ for the Newton step is
 \end{equation}
 \end{example}
 
-\begin{algorithm}[tb] 
-  \caption{Diffuse Kalman filtering and smoothing algorithm for
-  \cref{eq:scaled-state-model}.\label{alg:kf-algo}} 
-  \begin{algorithmic}[3]
-    
-    \STATE \textbf{Input:}``signal'' $\widetilde\bfy$; variances $\sigma^2_{\eta,t}$ and
-    $\resvart$; scaled mean adjustment $\bfc$; difference operator $\Dk_\bfx$.
-    \STATE \textbf{Output:} Solution $\hat{\bfvt}$.
+\begin{algorithm2e}[tb]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[Diffuse KFS]{Diffuse Kalman filter--smoother (KFS) with
+  diffuse initialisation and MBF backward smoothing for the
+  pathwise quadratic in~\cref{eq:general-kf-quadratic}.}
+\label{alg:kf-algo}
+\KwIn{$n,k$; $\widetilde{\bfy}$; coefficients $\bfM_{t-1},\bfc_{t-1},
+  \sigma_{\eta,t}^2,\resvart$ as in~\cref{eq:scaled-state-model};
+  diffuse initialisation for $t\le k$.}
+\KwOut{$\hat{\theta}_t=\bfe_1^{\top}\hat{\bfvt}_{t|n}$, $t=1,\ldots,n$
+  (minimiser of~\cref{eq:general-kf-quadratic}).}
+\BlankLine
+Diffuse initialisation (\cref{alg:initial-diffuse}) yielding $\hat{\bfvt}_{t|t},P_{t|t}^{\ast},P_{t|t}^{\infty}$\;
+\BlankLine
 
-    \vspace{.5em}
-
-    \FOR{$t = 1,\dots, k$}
-      \STATE $\tilde{\bfvt}_{t\vert t}, P_{t\vert t}, P_{t\vert t}^{\infty} \leftarrow
-        \texttt{initialize}(\widetilde\bfy,\bfc,\sigma^2_{\eta,t}, \resvart, \Dk_\bfx)$
-      \COMMENT{\textbf{Algorithm} \ref{alg:initial-diffuse}}
-    \ENDFOR
-    
-    \vspace{.5em}
-    
-    \FOR{$t = k+1, \dots, n$}
-    \STATE $\tilde{\bfvt}_{t\vert t-1} \leftarrow \bfM_{t-1} \tilde{\bfvt}_{t-1\vert t-1} + \bfc_{t}$ \COMMENT{one-step ahead predictor}
-    \STATE $P_{t\vert t-1} \leftarrow \bfM_{t-1} P_{t-1\vert t-1} \lr{\bfM_{t-1}}^{\top} + \sigma^2_{\eta,t} \bfe_1 \bfe_1^\top$ \COMMENT{predictor variance}
-    \STATE $v_t \leftarrow y_t - \bfe_1^{\top} \tilde{\bfvt}_{t\vert t-1}$ \COMMENT{prediction error}
-    \STATE $f_t \leftarrow \bfe_1^{\top} P_{t\vert t-1}\bfe_1 + \resvart$ \COMMENT{variance of the prediction error}
-    \STATE $K_t \leftarrow  \frac{1}{f_t} P_{t\vert t-1}\bfe_1$ \COMMENT{Kalman gain}
-    \STATE $\tilde{\bfvt}_{t\vert t} \leftarrow \tilde{\bfvt}_{t\vert t-1} + K_t v_t$ \COMMENT{updated /filtered estimator}
-    \STATE $P_{t\vert t} \leftarrow \lr{I - K_t \bfe_1^{\top}} P_{t\vert t-1}$ \COMMENT{updated variance}
-    \ENDFOR
-    
-    \vspace{.5em}
-    \STATE Initialize $\hat{\lambda}_n=0$. Let $\hat{\bfvt}_{n+1}:=\tilde{\bfvt}_{n\vert n}$.
-    
-    %$\mathrm{state\_smoothing}$ in \textbf{Algorithm} \ref{alg:algo1-3} \;
-    \FOR{$t = n, \dots, k+1$}
-    \STATE $\hat{\bfvt}_{t} \leftarrow \bfe_1^\top \hat{\bfvt}_{t+1} - \hat{\lambda}_{t} P_{t\vert t}\bfe_1$
-    \STATE $\tilde{\lambda}_t \leftarrow -\frac{v_t}{f_t} \bfe_1 + \lr{I - K_t \bfe_1^{\top}}^{\top} \hat{\lambda}_t$
-    \STATE $\hat{\lambda}_{t-1} \leftarrow \lr{\bfM_{t-1}}^{\top} \tilde{\lambda}_{t}$ 
-    \ENDFOR
-
-    \vspace{.5em}
-    
-    \FOR{$t = k, \dots, 1$}
-    \STATE $\hat{\bfvt}_t \leftarrow \texttt{initial\_state\_smoothing}(\hat{\bfvt}_{t+1}, P_{t\vert t}, P_{t\vert t}^{\infty},\hat{\lambda}_{t},\tilde{\lambda}_{t+1})$ \COMMENT{\textbf{Algorithm} \ref{alg:initial-smooth}}
-    \ENDFOR
-
-    \vspace{.5em}
-
-    \STATE \textbf{Return:} $\hat\bfvt$
-  \end{algorithmic}
-\end{algorithm}
+\For{$t = k+1$ \KwTo $n$}{
+  $\hat{\bfvt}_{t|t-1} \leftarrow \bfM_{t-1}\hat{\bfvt}_{t-1|t-1}+\bfc_{t-1}$\;
+  $P_{t|t-1} \leftarrow \bfM_{t-1}P_{t-1|t-1}\bfM_{t-1}^{\top}
+    + \sigma_{\eta,t}^2\,\bfe_1\bfe_1^{\top}$\;
+  $\nu_t \leftarrow \widetilde{y}_t-\bfe_1^{\top}\hat{\bfvt}_{t|t-1}$\;
+  $\sigma^2_{\nu,t} \leftarrow \bfe_1^{\top}P_{t|t-1}\bfe_1 + \resvart$\;
+  $\bfk_t \leftarrow (\sigma^2_{\nu,t})^{-1}P_{t|t-1}\bfe_1$\;
+  $\hat{\bfvt}_{t|t} \leftarrow \hat{\bfvt}_{t|t-1}+\bfk_t \nu_t$\;
+  $P_{t|t} \leftarrow P_{t|t-1}-\bfk_t \sigma^2_{\nu,t}\bfk_t^{\top}$\;
+}
+\BlankLine
+$\boldsymbol{\xi}_n\leftarrow \mathbf{0}$\; $t\leftarrow n$\;
+\While{$t\ge k+1$}{
+  $\hat{\bfvt}_{t|n} \leftarrow \hat{\bfvt}_{t|t}-P_{t|t}\boldsymbol{\xi}_t$\;
+  $\boldsymbol{\zeta}_t \leftarrow -(\nu_t/\sigma^2_{\nu,t})\,\bfe_1
+    + (I_k-\bfk_t\bfe_1^{\top})^{\top}\boldsymbol{\xi}_t$\;
+  $\boldsymbol{\xi}_{t-1} \leftarrow \bfM_{t-1}^{\top}\boldsymbol{\zeta}_t$\;
+  $t\leftarrow t-1$\;
+}
+\BlankLine
+$t\leftarrow k$\;
+\While{$t\ge 1$}{
+  Diffuse initial-state smoothing
+  (\cref{alg:initial-smooth})\;
+  $t\leftarrow t-1$\;
+}
+\KwRet{$\{\bfe_1^{\top}\hat{\bfvt}_{t|n}\}_{t=1}^{n}$}
+\end{algorithm2e}
 
 %\footnotetext{$\hat{\bfvt}_{t\vert t, 1}$ is the first component of the state
 %vector $\hat{\bfvt}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of
 %$P_{t\vert t}$.}
 
-\Cref{ex:tree-laplacian,ex:fde} can be similarly expressed as state-space models; we omit the details for brevity.
+\Cref{ex:tree-laplacian} can be similarly expressed as a state-space model; we omit the details for brevity.
 
 
 \subsubsection{The Kalman filter and backward smoothing}
@@ -434,19 +428,37 @@ the diffuse and smoothing of initial states are deferred to
 % \end{remark}
 
 Finally, we establish the equivalence between the state-space model in
-\cref{eq:scaled-state-model} and the linear system in in \cref{eq:admm-consensus-theta}.
+\cref{eq:scaled-state-model} and the penalised least-squares problem in
+\cref{eq:general-kf-quadratic}.
 
-\begin{proposition}[Equivalence of the state-space model and the linear system in trend filtering]
+\begin{proposition}[Posterior mean equals the penalised least-squares solution]
 \label{prop:equiv}
-  The solution to the $\bfz$ step in \cref{eq:admm-quadratic} under
-  quadratic loss has a simplified form of \cref{eq:general-kf-quadratic},
-  which is equivalent to the expectation of the first element of the
-  transition parameter $\bfvt_t, \forall t$ in the linear state-space model with
-  mean adjustment and scaled transitions in \eqref{eq:scaled-state-model}.
-  \begin{proof}
-    See Proof \ref{proof:equiv} in Appendix \ref{sec:proof}.
-  \end{proof}
+Under the model in~\cref{eq:scaled-state-model} with diffuse initialisation
+$\bfvt_1 \sim N(\mathbf{0},\, \kappa I)$,
+$\kappa \to \infty$,
+as in \citep[Sect.~5.3]{DurbinKoopman2001}, the stacked posterior
+expectation
+$\{\bbE(\theta_t \mid \widetilde{y}_{1:n})\}_{t=1}^{n}$
+coincides with the unique minimiser
+of~\cref{eq:general-kf-quadratic}, characterised by \cref{eq:general-kf-quadratic-sol}.
 \end{proposition}
+\begin{proof}[Proof sketch]
+The objective in \cref{eq:general-kf-quadratic} is strictly
+convex in $\widetilde{\bftheta}$, so it admits a unique
+minimiser characterised by the normal
+equations~\cref{eq:general-kf-quadratic-sol}.
+Under the diffuse initialisation
+\citep[Sect.~5.3]{DurbinKoopman2001}, the negative log-posterior
+of $(\bfvt_{1:n}, \widetilde{\bfy})$ induced by the
+LGSSM \cref{eq:scaled-state-model} matches that strictly
+convex quadratic up to an additive constant independent of
+$\widetilde{\bftheta}$;
+the implied posterior in the identifiable working
+coordinates is Gaussian, so its mean equals its mode and
+therefore coincides with the unique minimiser of
+\cref{eq:general-kf-quadratic}.
+The full proof is given in \cref{sec:proof}.
+\end{proof}
 
 
 \subsection{The general algorithmic framework}
@@ -465,7 +477,7 @@ which can be solved by the Kalman filtering directly.
 For $\ell_1$ penalty, the proximal operator is the soft-thresholding 
 function, which can be computed in constant time. For the $\ell_1$ penalty on the 
 first-order divided difference, the proximal operator is the trend filtering problem, 
-which can be solved by dynamic programming in linear time proposed by \citep{johnson2013dynamic}. 
+which can be solved by dynamic programming in linear time proposed by \citet{johnson2013dynamic}. 
 For the $\ell_1$ penalty on the second-order divided difference, the proximal operator is the 
 second-order trend filtering problem itself, which can be solved by the same ADMM framework with a 
 different auxiliary variable definition as described below.
@@ -482,7 +494,7 @@ to solve the trend filtering problem of unweighted signals with equispaced
 design on lines in \eqref{eq:tf}, where there are three main subproblems 
 to solve iteratively: the $\theta$ step, the auxiliary variable step, and 
 the dual variable step. 
-The $\theta$ step solves the linear system in \eqref{eq:tf-linear}, which 
+The $\theta$ step solves the linear system in \eqref{eq:tfex-theta-step}, which 
 can be solved by the diffuse Kalman filtering and smoothing algorithm in 
 \cref{alg:kf-algo}. 
 The auxiliary variable update solves a LASSO problem that can be solved by 
@@ -501,5 +513,48 @@ provides a greater improvement on the estimates compared to the standard ADMM
 \citep{ramdas2016fast}. The specialized ADMM framework is described in 
 \cref{alg:admm-tf-spec} in \cref{sec:append-algo}. 
 
-For path-based structures with shared nodes, consensus ADMM is applied. The 
-consensus ADMM framework is described in \cref{alg:admm-tf-consensus} in \cref{sec:append-algo}.
+For path-based structures with shared nodes, consensus ADMM is applied.
+The complete iteration is given in \cref{alg:admm-tf-consensus}:
+the $\bfz$- and $\bfalpha$-steps on each path are independent
+and can be executed in parallel, while the $\bftheta$-step is
+a diagonal weighted average using $W^{\ast}$.
+The single-path ADMM variants are given in
+\cref{alg:admm-tf,alg:admm-tf-spec} in \cref{sec:append-algo}.
+
+\begin{algorithm2e}[tb]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[Consensus ADMM on paths]{Consensus ADMM for the multi-path objective in~\cref{eq:general-obj}.}
+\label{alg:admm-tf-consensus}
+\KwIn{Observations $\bfy$; selection matrices $\{\bfS_j\}$;
+  divided-difference operators $\{D_{\bfx_j}^{(k)}\}$;
+  penalty functions $\{h_j\}$ and tuning parameters $\{\lambda_j\}$;
+  augmentation parameters $\rho,\gamma>0$;
+  maximum iterations $L$; tolerance $\epsilon$.}
+\KwOut{Estimated parameters $\htheta$.}
+\BlankLine
+Initialise $\bfz_j^{0}, \bfalpha_j^{0}, \bfu_j^{0}, \bfv_j^{0}$
+for $j=1,\dots,J$\;
+\For{$l = 1$ \KwTo $L$}{
+  \For(\tcp*[f]{parallel across paths}){$j = 1,\dots,J$}{
+    $\bfz_j^{l} \leftarrow$ solve~\cref{eq:admm-quadratic}
+      via $\mathrm{KFS}$ (\cref{alg:kf-algo})\;
+    $\bfalpha_j^{l} \leftarrow$ solve~\cref{eq:admm-penalty}
+      via direct algorithms\;
+    $\bfu_j^{l} \leftarrow \bfu_j^{l-1}
+      + \bfalpha_j^{l} - D_{\bfx_j}^{(k)}\bfz_j^{l}$\;
+  }
+  $\bftheta^{l} \leftarrow
+    W^{\ast}
+    \sum_j \bfS_j^\top(\bfz_j^{l}+\bfv_j^{l-1})$
+    \tcp*{consensus}
+  \For(\tcp*[f]{parallel across paths}){$j = 1,\dots,J$}{
+    $\bfv_j^{l} \leftarrow \bfv_j^{l-1}
+      + \bfz_j^{l} - \bfS_j\bftheta^{l}$\;
+  }
+  \If{primal and dual residuals $< \epsilon$}{
+    \textbf{break}\;
+  }
+}
+\KwRet{$\bftheta^{l}$}
+\end{algorithm2e}
