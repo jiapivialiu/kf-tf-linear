@@ -293,51 +293,6 @@ for the Newton step is
 \end{equation}
 \end{example}
 
-\begin{algorithm2e}[tb]
-\DontPrintSemicolon
-\SetAlgoLined
-\caption[Diffuse KFS]{Diffuse Kalman filter--smoother (KFS) with
-  diffuse initialisation and MBF backward smoothing for the
-  pathwise quadratic in~\cref{eq:general-kf-quadratic}.}
-\label{alg:kf-algo}
-\KwIn{$n,k$; $\widetilde{\bfy}$; coefficients $\bfM_{t-1},\bfc_{t-1},
-  \sigma_{\eta,t}^2,\resvart$ as in~\cref{eq:scaled-state-model};
-  diffuse initialisation for $t\le k$.}
-\KwOut{$\hat{\theta}_t=\bfe_1^{\top}\hat{\bfvt}_{t|n}$, $t=1,\ldots,n$
-  (minimiser of~\cref{eq:general-kf-quadratic}).}
-\BlankLine
-Diffuse initialisation (\cref{alg:initial-diffuse}) yielding $\hat{\bfvt}_{t|t},P_{t|t}^{\ast},P_{t|t}^{\infty}$\;
-\BlankLine
-
-\For{$t = k+1$ \KwTo $n$}{
-  $\hat{\bfvt}_{t|t-1} \leftarrow \bfM_{t-1}\hat{\bfvt}_{t-1|t-1}+\bfc_{t-1}$\;
-  $P_{t|t-1} \leftarrow \bfM_{t-1}P_{t-1|t-1}\bfM_{t-1}^{\top}
-    + \sigma_{\eta,t}^2\,\bfe_1\bfe_1^{\top}$\;
-  $\nu_t \leftarrow \widetilde{y}_t-\bfe_1^{\top}\hat{\bfvt}_{t|t-1}$\;
-  $\sigma^2_{\nu,t} \leftarrow \bfe_1^{\top}P_{t|t-1}\bfe_1 + \resvart$\;
-  $\bfk_t \leftarrow (\sigma^2_{\nu,t})^{-1}P_{t|t-1}\bfe_1$\;
-  $\hat{\bfvt}_{t|t} \leftarrow \hat{\bfvt}_{t|t-1}+\bfk_t \nu_t$\;
-  $P_{t|t} \leftarrow P_{t|t-1}-\bfk_t \sigma^2_{\nu,t}\bfk_t^{\top}$\;
-}
-\BlankLine
-$\boldsymbol{\xi}_n\leftarrow \mathbf{0}$\; $t\leftarrow n$\;
-\While{$t\ge k+1$}{
-  $\hat{\bfvt}_{t|n} \leftarrow \hat{\bfvt}_{t|t}-P_{t|t}\boldsymbol{\xi}_t$\;
-  $\boldsymbol{\zeta}_t \leftarrow -(\nu_t/\sigma^2_{\nu,t})\,\bfe_1
-    + (I_k-\bfk_t\bfe_1^{\top})^{\top}\boldsymbol{\xi}_t$\;
-  $\boldsymbol{\xi}_{t-1} \leftarrow \bfM_{t-1}^{\top}\boldsymbol{\zeta}_t$\;
-  $t\leftarrow t-1$\;
-}
-\BlankLine
-$t\leftarrow k$\;
-\While{$t\ge 1$}{
-  Diffuse initial-state smoothing
-  (\cref{alg:initial-smooth})\;
-  $t\leftarrow t-1$\;
-}
-\KwRet{$\{\bfe_1^{\top}\hat{\bfvt}_{t|n}\}_{t=1}^{n}$}
-\end{algorithm2e}
-
 %\footnotetext{$\hat{\bfvt}_{t\vert t, 1}$ is the first component of the state
 %vector $\hat{\bfvt}_{t\vert t}$, and $P_{t\vert t, (1,:)}$ is the first column of
 %$P_{t\vert t}$.}
@@ -417,6 +372,51 @@ Pseudo-code of the entire algorithm for solving the sparse linear system in
 Detailed derivation of the algorithms of forward filter, backward smoothing, and
 the diffuse and smoothing of initial states are deferred to
 \cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:linsys-algo}. 
+
+\begin{algorithm2e}[tb]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[Diffuse KFS]{Diffuse Kalman filter--smoother (KFS) with
+  diffuse initialisation and MBF backward smoothing for the
+  pathwise quadratic in~\cref{eq:general-kf-quadratic}.}
+\label{alg:kf-algo}
+\KwIn{$n,k$; $\widetilde{\bfy}$; coefficients $\bfM_{t-1},\bfc_{t-1},
+  \sigma_{\eta,t}^2,\resvart$ as in~\cref{eq:scaled-state-model};
+  diffuse initialisation for $t\le k$.}
+\KwOut{$\hat{\theta}_t=\bfe_1^{\top}\hat{\bfvt}_{t|n}$, $t=1,\ldots,n$
+  (minimiser of~\cref{eq:general-kf-quadratic}).}
+\BlankLine
+Diffuse initialisation (\cref{alg:initial-diffuse}) yielding $\hat{\bfvt}_{t|t},P_{t|t}^{\ast},P_{t|t}^{\infty}$\;
+\BlankLine
+
+\For{$t = k+1$ \KwTo $n$}{
+  $\hat{\bfvt}_{t|t-1} \leftarrow \bfM_{t-1}\hat{\bfvt}_{t-1|t-1}+\bfc_{t-1}$\;
+  $P_{t|t-1} \leftarrow \bfM_{t-1}P_{t-1|t-1}\bfM_{t-1}^{\top}
+    + \sigma_{\eta,t}^2\,\bfe_1\bfe_1^{\top}$\;
+  $\nu_t \leftarrow \widetilde{y}_t-\bfe_1^{\top}\hat{\bfvt}_{t|t-1}$\;
+  $\sigma^2_{\nu,t} \leftarrow \bfe_1^{\top}P_{t|t-1}\bfe_1 + \resvart$\;
+  $\bfk_t \leftarrow (\sigma^2_{\nu,t})^{-1}P_{t|t-1}\bfe_1$\;
+  $\hat{\bfvt}_{t|t} \leftarrow \hat{\bfvt}_{t|t-1}+\bfk_t \nu_t$\;
+  $P_{t|t} \leftarrow P_{t|t-1}-\bfk_t \sigma^2_{\nu,t}\bfk_t^{\top}$\;
+}
+\BlankLine
+$\boldsymbol{\xi}_n\leftarrow \mathbf{0}$\; $t\leftarrow n$\;
+\While{$t\ge k+1$}{
+  $\hat{\bfvt}_{t|n} \leftarrow \hat{\bfvt}_{t|t}-P_{t|t}\boldsymbol{\xi}_t$\;
+  $\boldsymbol{\zeta}_t \leftarrow -(\nu_t/\sigma^2_{\nu,t})\,\bfe_1
+    + (I_k-\bfk_t\bfe_1^{\top})^{\top}\boldsymbol{\xi}_t$\;
+  $\boldsymbol{\xi}_{t-1} \leftarrow \bfM_{t-1}^{\top}\boldsymbol{\zeta}_t$\;
+  $t\leftarrow t-1$\;
+}
+\BlankLine
+$t\leftarrow k$\;
+\While{$t\ge 1$}{
+  Diffuse initial-state smoothing
+  (\cref{alg:initial-smooth})\;
+  $t\leftarrow t-1$\;
+}
+\KwRet{$\{\bfe_1^{\top}\hat{\bfvt}_{t|n}\}_{t=1}^{n}$}
+\end{algorithm2e}
 
 
 
