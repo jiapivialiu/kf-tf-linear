@@ -19,7 +19,7 @@ the original parameter along each path. The second substitution follows
 Recalling the definition of the selection matrix $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
 diagonal matrix with 1's in the entries corresponding to the indices selected by
 $\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
-\begin{equation}
+\begin{equation} \label{eq:general-obj-rewritten}
   \begin{aligned}
     &\minimize_{\bftheta,\ \calA,\ \calZ} 
     \sum_{j=1}^J \bfw^\top \bfS_j^\top \bfS_j\ell(\bfS^\top_j \bfz_{j}) + 
@@ -43,7 +43,7 @@ Examining the loss term (where it is evaluated component wise), we see that
 $\ell_i$ is evaluated at the $i\th$ entry of $\bftheta$ multiple times if $x_i$
 is included in multiple paths. To avoid multiple counting, the weights $w_i$
 compensate. By duplicating $\bftheta$, the optimization now partially decouples
-across paths. The augmented Lagrangian is
+across paths. The scaled augmented Lagrangian of the objective in \cref{eq:general-obj-rewritten} is
 \begin{align}
   \calL_{\rho,\gamma}(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
   \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
