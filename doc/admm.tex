@@ -31,11 +31,12 @@ $\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
 \end{equation}
 where $\calA$ refers to the set $\{\bfalpha_1, \ldots, \bfalpha_J\}$, $\calZ =
 \{\bfz_1,\dots,\bfz_J\}$, and 
-$\bfw^{-1} = \sum_{j=1}^J \bfS_j\onevec$, where $\bfw^{-1}$ is the elementwise 
-inverse of $\bfw$.
-Let $W^{\ast}:=\diag(\bfw) = \big(\sum_{j=1}^J \bfS_j^\top \bfS_j\big)^{-1}$
-denote the diagonal matrix of weights, i.e., the inverse of the occurrence
-counts of each node.
+$\bfw^{-1} = \sum_{j=1}^J \bfS_j^\top \onevec$, where each component counts that how
+many paths pass through node $i=1,\dots,n$ and $\onevec$ has dynamic dimension $m_j$ for path $j$.
+Let $\bfw^{-1}$ be the elementwise inverse of $\bfw$, 
+and $W^{\ast} := \diag(\bfw)$ be the diagonal matrix of weights, i.e., the inverse of the
+occurrence count of each node, which is fixed for a given graph and path
+selection matrix. 
 We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
 dimensions of the component vectors $\bfalpha_j$ and $\bfz_j$ vary with $j$.
 Examining the loss term (where it is evaluated component wise), we see that
@@ -45,7 +46,7 @@ compensate. By duplicating $\bftheta$, the optimization now partially decouples
 across paths. The augmented Lagrangian is
 \begin{align}
   \calL_{\rho,\gamma}(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
-  \sum_{j=1}^J \left[ \bfw_j^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
+  \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
   \lambda_j   h_j(D^{(1)} \bfalpha)
   + \frac{\rho}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho}{2}\snorm{\bfu_j}_2^2\right. \\
    &\quad \left. +
@@ -58,7 +59,7 @@ After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\
 \begin{align}
 \label{eq:admm-quadratic}
 \bfz_j^{+} &\leftarrow \Argmin{\bfz_j} 
-\bfw_j^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
+\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
 + \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2
 + \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2, 
 \quad j = 1, \ldots, J,\\
@@ -280,7 +281,7 @@ variable $\calA$ and the $\bfa$ and $\bfu$ steps in
 \begin{equation}
   \begin{split}
     \calL_{\lambda,\rho}(\bftheta,\calZ,\bfv) 
-    = \frac{1}{2n}\sum_{j=1}^J \bfw_j^\top \bfS_j^\top \ell(\bfS_j^\top \bfz_j) 
+    = \frac{1}{2n}\sum_{j=1}^J \bfw^\top \bfS_j^\top \ell(\bfS_j^\top \bfz_j) 
     + \frac{\lambda}{2} \sum_{j=1}^J \snorm{\Dun \bfz_j}_2^2 
     + \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfv_j}_2^2,
   \end{split}
@@ -304,8 +305,9 @@ some simplification, can be written as
   + \lambda \sum_{k = 2}^{m_j}(\Dun \bfz_j)^2_k +
    \gamma\sum_{k = 1}^{m_j}\big(z_{j,k} - (\bfS_j\bftheta)_k + v_{j,k}\big)^2,
 \end{equation}  
-where $\widetilde\bfw_{j} = \diag(\bfS_j{\bfw_j^{\frac{1}{2}}}(\bfS_j{\bfw_j^{\frac{1}{2}}})^\top)$ are the weights
-for path $j$ and $\widetilde\bfy = \bfS_j\bfy$, where $\bfw_j^{\frac{1}{2}}$ is elementwise.
+where $\widetilde\bfw_{j} = \diag(\bfS_j{\bfw^{\frac{1}{2}}}(\bfS_j{\bfw^{\frac{1}{2}}})^\top) = \{\widetilde w_{j,k}\}_{k=1}^{m_j}$ 
+are the weights for nodes on path $j$, $\widetilde\bfy = \bfS_j\bfy=\{y_k\}_{k=1}^{m_j}$, and $\bfz_j=\{z_{j,k}\}_{k=1}^{m_j}$, 
+where $\bfw^{\frac{1}{2}}$ is the elementwise square root of $\bfw$.
 \end{example}
 
 %\begin{example}
