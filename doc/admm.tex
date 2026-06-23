@@ -34,7 +34,7 @@ where $\calA$ refers to the set $\{\bfalpha_1, \ldots, \bfalpha_J\}$, $\calZ =
 $\bfw^{-1} = \sum_{j=1}^J \bfS_j^\top \onevec$, where each component counts that how
 many paths pass through node $i=1,\dots,n$ and $\onevec$ has dynamic dimension $m_j$ for path $j$.
 Let $\bfw^{-1}$ be the elementwise inverse of $\bfw$, 
-and $W^{\ast} := \diag(\bfw)$ be the diagonal matrix of weights, i.e., the inverse of the
+and $\bfW := \diag(\bfw)$ be the diagonal matrix of weights, i.e., the inverse of the
 occurrence count of each node, which is fixed for a given graph and path
 selection matrix. 
 We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
@@ -72,7 +72,7 @@ After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\
 \bfu_j^{+} &\leftarrow \bfu_j + \bfalpha_j^{+} - D^{(k)}_{\bfx_j}\bfz_j^{+},
 \quad j = 1, \ldots, J,\\
 \label{eq:admm-consensus-theta}
-\bftheta^{+} &\leftarrow W^{\ast}
+\bftheta^{+} &\leftarrow \bfW
 \sum_{j=1}^J \bfS_j^\top (\bfz_j^{+} + \bfv_j), \\
 \label{eq:admm-dual-vv} 
 \bfv_j^{+} &\leftarrow \bfv_j + \bfz_j^{+} - \bfS_j\bftheta^{+},
@@ -292,8 +292,8 @@ some simplification, can be written as
 \begin{equation}
   \label{eq:treeex-theta-step}
   \bfz_j^{+} \leftarrow 
-  % \Big(\bfW_j + \gamma I + \lambda (\Dun)^\top \Dun\Big)^{-1}
-  % \Big(\bfW_j \bfS_j \bfy + \gamma(\bfS_j\bftheta - \bfv_j)\Big),
+  % \Big(\widetilde{\bfW}_j + \gamma I + \lambda (\Dun)^\top \Dun\Big)^{-1}
+  % \Big(\widetilde{\bfW}_j \bfS_j \bfy + \gamma(\bfS_j\bftheta - \bfv_j)\Big),
   % \Argmin{\bfz_j} 
   % \frac{1}{2}(\bfS_j\bfy - \bfz_j)^\top \bfS_j\bfw\bfw^\top\bfS_j^\top 
   % (\bfS_j\bfy - \bfz_j) 

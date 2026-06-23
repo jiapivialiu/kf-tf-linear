@@ -13,24 +13,24 @@ objective in~\cref{eq:general-kf-quadratic} as
     Q(\widetilde{\bftheta})
     \;:=\;
     (\widetilde{\bfy}-\widetilde{\bftheta})^{\top}
-      \bfW\,
+      \widetilde{\bfW}\,
     (\widetilde{\bfy}-\widetilde{\bftheta})
     \;+\;
     \lambda\,
     (D\widetilde{\bftheta}-\bfc)^{\top}
     (D\widetilde{\bftheta}-\bfc).
 \end{equation}
-Since $\bfW \succcurlyeq \bfo$ is a non-negative diagonal matrix and
+Since $\widetilde{\bfW} \succcurlyeq \bfo$ is a non-negative diagonal matrix and
 $\lambda > 0$, the Hessian
-$\nabla^2 Q = 2(\bfW + \lambda D^{\top}D)$
-is positive definite whenever $\bfW + \lambda D^{\top}D \succ 0$, which
+$\nabla^2 Q = 2(\widetilde{\bfW} + \lambda D^{\top}D)$
+is positive definite whenever $\widetilde{\bfW} + \lambda D^{\top}D \succ 0$, which
 holds by assumption.
 Hence $Q$ is strictly convex and admits a unique minimiser
 $\widetilde{\bftheta}^{\star}$ satisfying the normal equations
 \begin{equation}\label{eq:proof-normal}
-    (\bfW + \lambda\,D^{\top}D)\,\widetilde{\bftheta}^{\star}
+    (\widetilde{\bfW} + \lambda\,D^{\top}D)\,\widetilde{\bftheta}^{\star}
     \;=\;
-    \bfW\,\widetilde{\bfy} + \lambda\,D^{\top}\bfc,
+    \widetilde{\bfW}\,\widetilde{\bfy} + \lambda\,D^{\top}\bfc,
 \end{equation}
 which is \cref{eq:general-kf-quadratic-sol}.
 
@@ -91,7 +91,7 @@ $\kappa^{-1}I_k \to \mathbf{0}$ and the prior term vanishes from
 the normal equations.
 Thus the conditional precision of
 $\widetilde{\bftheta} \mid \widetilde{\bfy}$ equals
-$\bfW + \lambda D^{\top}D$, and the Kalman smoother returns the
+$\widetilde{\bfW} + \lambda D^{\top}D$, and the Kalman smoother returns the
 Gaussian posterior mean \citep{DurbinKoopman2001}, which coincides
 with $\widetilde{\bftheta}^{\star}$.
 This algebraic equivalence between the Kalman recursion and
@@ -466,8 +466,8 @@ The $\bftheta^{+}$ step is also a least squares problem with the derivation writ
 \end{align}
 and the closed-form solution yields:
 \begin{align}
-\bftheta^{+} &\leftarrow W^{\ast} \sum_{j=1}^J \bfS_j^\top (\bfz_j^{+} + \bfv_j),
+\bftheta^{+} &\leftarrow \bfW \sum_{j=1}^J \bfS_j^\top (\bfz_j^{+} + \bfv_j),
 \end{align} 
-where $W^{\ast} = \big(\sum_{j=1}^J \bfS_j^\top \bfS_j\big)^{-1} = \diag(\bfw)$
+where $\bfW = \big(\sum_{j=1}^J \bfS_j^\top \bfS_j\big)^{-1} = \diag(\bfw)$
 is a diagonal matrix whose entries are the reciprocals of the occurrence
 counts of each node across all paths.

@@ -32,10 +32,10 @@ within the ADMM framework in \cref{eq:admm-consensus}, each primal update
 takes the form of \cref{eq:general-kf-quadratic} with Newton-step working 
 weights and responses, yielding a banded linear system
 \begin{equation}\label{eq:rt-ls}
-  \Big(\bfW + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big) \bftheta 
-  = \bfW\widetilde\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu),
+  \Big(\widetilde{\bfW} + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big) \bftheta 
+  = \widetilde{\bfW}\widetilde\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu),
 \end{equation}
-where $\bfW = \diag(\eta_i\exp(\theta_i^{-}))$ collects the Newton-step 
+where $\widetilde{\bfW} = \diag(\eta_i\exp(\theta_i^{-}))$ collects the Newton-step 
 working weights and $\widetilde{\bfy}$ the working responses,
 solvable via \cref{alg:kf-algo}.
 

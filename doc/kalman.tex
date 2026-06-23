@@ -66,17 +66,17 @@ Each of the optimization problems given in
 has the general form
 \begin{equation}
   \label{eq:general-kf-quadratic}
-  \Argmin{\widetilde\bftheta} \snorm{\widetilde\bfy - \widetilde\bftheta}_\bfW^2 + 
+  \Argmin{\widetilde\bftheta} \snorm{\widetilde\bfy - \widetilde\bftheta}_{\widetilde{\bfW}}^2 + 
   \lambda\snorm{\Dk_\bfx \widetilde\bftheta - \bfc}_2^2,
 \end{equation}
 for $k\geq 1$, and appropriate choices of $\widetilde\bfy$,
-$\widetilde\bftheta$, $\bfW$, $\lambda$, $\bfc$. Furthermore, the
+$\widetilde\bftheta$, $\widetilde{\bfW}$, $\lambda$, $\bfc$. Furthermore, the
 minimizer of \cref{eq:general-kf-quadratic} is given by the solution of the
 linear system
 \begin{equation}
 \label{eq:general-kf-quadratic-sol}
-\Big(\bfW + \lambda (\Dk_\bfx)^\top \Dk_\bfx \Big)\widetilde\bftheta 
-= \bfW \widetilde{\bfy} + \lambda (\Dk_\bfx)^\top \bfc.
+\Big(\widetilde{\bfW} + \lambda (\Dk_\bfx)^\top \Dk_\bfx \Big)\widetilde\bftheta 
+= \widetilde{\bfW} \widetilde{\bfy} + \lambda (\Dk_\bfx)^\top \bfc.
 \end{equation}
 
 We will illustrate
@@ -517,7 +517,7 @@ For path-based structures with shared nodes, consensus ADMM is applied.
 The complete iteration is given in \cref{alg:admm-tf-consensus}:
 the $\bfz$- and $\bfalpha$-steps on each path are independent
 and can be executed in parallel, while the $\bftheta$-step is
-a diagonal weighted average using $W^{\ast}$.
+a diagonal weighted average using $\bfW$.
 The single-path ADMM variants are given in
 \cref{alg:admm-tf,alg:admm-tf-spec} in \cref{sec:append-algo}.
 
@@ -545,7 +545,7 @@ for $j=1,\dots,J$\;
       + \bfalpha_j^{l} - D_{\bfx_j}^{(k)}\bfz_j^{l}$\;
   }
   $\bftheta^{l} \leftarrow
-    W^{\ast}
+    \bfW
     \sum_j \bfS_j^\top(\bfz_j^{l}+\bfv_j^{l-1})$
     \tcp*{consensus}
   \For(\tcp*[f]{parallel across paths}){$j = 1,\dots,J$}{
