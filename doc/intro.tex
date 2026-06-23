@@ -5,8 +5,8 @@ Smoothing splines are a well-established technique for non-parametric
 regression which closely connect penalized least squares optimization with
 a natural notion of smoothness of the estimated function. Suppose that we
 observe data $\bfy = (y_1, \ldots, y_n)^\top$ at design points $a < x_1 < x_2 <
-\cdots < x_n < b\in \bbR$, with $y_i = f(x_i) + \epsilon_i$ where $\epsilon_i$ are
-independent and identically distributed noise.
+\cdots < x_n < b\in \bbR$, with $y_i = f(x_i) + \epsilon_i$ where $\epsilon_i$ is
+mutually independent and identically distributed.
 For any integer $m \geq 1$, $(2m-1)\th$-degree smoothing spline estimates the function $f$ by solving the variational problem
 \begin{equation}
   \minimize_{f}\ \sum_{i=1}^n \big(y_i - f(x_i)\big)^2 + \lambda \int_{a}^{b} \big(f^{(m)}(x)\big)^2\diff x,
@@ -43,7 +43,7 @@ Continuing, for example, with the special case of $m=2$ and equally spaced desig
 \label{eq:kf-spline2}
 \begin{aligned}
     y_i &= \theta_i + \varepsilon_i, & \varepsilon_i &\sim N(0, \sigma^2), \\
-    \theta_{i+1} &= 2\theta_i -\theta_{i-1} + \zeta_i & \zeta_t &\sim N(0, \tau^2),
+    \theta_{i+1} &= 2\theta_i -\theta_{i-1} + \zeta_i, & \zeta_i &\sim N(0, \tau^2),
 \end{aligned}
 \end{equation}
 where $\sigma^2$ and $\tau^2$ are variance parameters selected so that $\lambda
@@ -111,7 +111,7 @@ single-parameter exponential family losses with $\ell_1$ on gridded data. That
 work provides theoretical guarantees for many of the problems considered here,
 though the algorithmic approach is unrelated to the Kalman Filter proposal, and
 is not competitive in terms of computational efficiency. Also related, though
-much less general is the work of \citet{Yen02042020}, who examine a related
+much less general, is the work of \citet{Yen02042020}, who examine a related
 alternating direction method of multipliers decomposition but focus on the case
 of fused lasso.
 
@@ -123,7 +123,7 @@ design point $x_i$, $i \in [n]$. We allow the design points, $x_i \in
 In one dimension define the difference operator $D^{(1)}$ by
 \begin{equation}
   (D^{(1)} \theta)_i = \theta_{i+1} - \theta_{i} \text{ for all }
-  i\in [m-1],\ \theta \in \R^,, 
+  i\in [m-1],\ \theta \in \reals^m, 
 \end{equation}
 where $m>1$. For positive integers $m$, the notation $[m]$ denotes the set
 \smash{$\{1, 2, \dots, m\}$}. Where necessary, we will use a subscript to
@@ -235,9 +235,23 @@ The main contributions of this manuscript are as follows:
   for infectious disease.
 \end{itemize}
 
-The remainder of this manuscript is organized as follows. In 
+The remainder of this manuscript is organized as follows. 
+\cref{sec:methods} introduces background of the general algorithmic framework 
+to solve complicated data structures with intersecting paths and essential methods 
+to solve individual paths. 
+Several examples are included to illustrate the scenarios where the proposed algorithm 
+is appropriate to apply and scenarios where it is not. 
+Extended discussion follows to explain the general class of problems and the
+general algorithmic framework that is appropriate to solve with the proposed algorithm.
+\cref{sec:exp} presents synthetic experiments to compare the numerical stability 
+and computational efficiency of our implementation of the proposed solver with standard 
+linear system solvers.
+In \cref{sec:data}, we apply our general framework to several real data sets, including 
+gridded satellite data and estimation of the instantaneous reproduction number for 
+infectious disease. 
+\cref{sec:disc} concludes with potential extension and limitations of our 
+approach.
 
-\djmcomment{Need to add a paragraph on organization of the paper.}
 
 % \djmcomment{Next paragraph is a sketch to be used elsewhere.}
 %

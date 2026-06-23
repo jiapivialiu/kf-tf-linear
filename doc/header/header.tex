@@ -39,14 +39,14 @@
 % theory
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{proposition}{Proposition}
 \newtheorem{example}{Example}
 \newtheorem{remark}{Remark}
 
-% algorithms
-%\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+% algorithms (algo2e option: coexist with algorithm/algorithmic floats in the body)
 \usepackage{algorithm}
 \usepackage{algorithmic}
+\usepackage[linesnumbered,ruled,vlined,algo2e]{algorithm2e}
 \renewcommand{\algorithmiccomment}[1]{\hfill $\rhd$ #1}
 %\usepackage{algpseudocode}
 \usepackage{chngcntr} % For resetting counters

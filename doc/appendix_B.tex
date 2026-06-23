@@ -1,0 +1,157 @@
+\section{Details of the algorithms}
+\label{sec:append-algo}
+
+The main KFS algorithm (\cref{alg:kf-algo}) delegates the first $k$
+time steps to a diffuse initialisation subroutine and the corresponding
+backward pass to a diffuse smoothing subroutine.
+\Cref{alg:initial-diffuse} details the diffuse forward filter for
+$t=1,\ldots,k$, which decomposes the state covariance into a diffuse
+component $P^{\infty}$ and a proper component $P^{\ast}$
+following \citet[Sect.~5.3]{DurbinKoopman2001}.
+\Cref{alg:initial-smooth} performs the corresponding backward
+smoothing for $t=k,\ldots,1$, propagating a pair of auxiliary vectors
+$\boldsymbol{\xi}^{(0)}$ and $\boldsymbol{\xi}^{(1)}$ that account
+for the two covariance components.
+\label{sec:linsys-algo}
+
+\begin{algorithm2e}[t]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[Diffuse initialisation]{Diffuse initialisation for $t=1,\ldots,k$.}
+\label{alg:initial-diffuse}
+\KwIn{$k$; $\widetilde{y}_1,\ldots,\widetilde{y}_k$;
+  transition $\bfM_{t-1}$ and noise $\sigma_{\eta,t}^2,\resvart$
+  as in~\cref{eq:scaled-state-model}.}
+\KwOut{$\hat{\bfvt}_{t|t},\; P_{t|t}^{\infty},\;
+  P_{t|t}^{\ast},\; \nu_t,\; f_t^{\infty},\; f_t^{\ast}$
+  for $t=1,\ldots,k$.}
+\BlankLine
+$\hat{\bfvt}_{0|0}\leftarrow \mathbf{0}$\;
+$P_{0|0}^{\infty}\leftarrow I_k$\;
+$P_{0|0}^{\ast}\leftarrow \mathbf{0}$\;
+\BlankLine
+\For{$t = 1$ \KwTo $k$}{
+  $\hat{\bfvt}_{t|t-1} \leftarrow \bfM_{t-1}\,\hat{\bfvt}_{t-1|t-1}$
+    \tcp{$\bfc_{t-1}=\boldsymbol{0}$ in diffuse phase}
+  $P_{t|t-1}^{\infty} \leftarrow \bfM_{t-1}\,P_{t-1|t-1}^{\infty}\,\bfM_{t-1}^{\top}$\;
+  $P_{t|t-1}^{\ast} \leftarrow \bfM_{t-1}\,P_{t-1|t-1}^{\ast}\,\bfM_{t-1}^{\top}
+    + \sigma_{\eta,t}^2\,\bfe_1\bfe_1^{\top}$\;
+  \BlankLine
+  $K_t^{\infty} \leftarrow P_{t|t-1}^{\infty}\,\bfe_1$\;
+  $K_t^{\ast} \leftarrow P_{t|t-1}^{\ast}\,\bfe_1$\;
+  $f_t^{\infty} \leftarrow \bfe_1^{\top}K_t^{\infty}$\;
+  $f_t^{\ast} \leftarrow \bfe_1^{\top}K_t^{\ast} + \resvart$\;
+  $\nu_t \leftarrow \widetilde{y}_t - \bfe_1^{\top}\hat{\bfvt}_{t|t-1}$\;
+  \BlankLine
+  $\hat{\bfvt}_{t|t} \leftarrow \hat{\bfvt}_{t|t-1}
+    + (f_t^{\infty})^{-1}\,K_t^{\infty}\,\nu_t$\;
+  $P_{t|t}^{\infty} \leftarrow P_{t|t-1}^{\infty}
+    - (f_t^{\infty})^{-1}\,K_t^{\infty}(K_t^{\infty})^{\top}$\;
+  $P_{t|t}^{\ast} \leftarrow P_{t|t-1}^{\ast}
+    - (f_t^{\infty})^{-1}\,K_t^{\infty}(K_t^{\ast})^{\top}
+    - (f_t^{\infty})^{-1}\,K_t^{\ast}(K_t^{\infty})^{\top}
+    + f_t^{\ast}\,(f_t^{\infty})^{-2}\,
+      K_t^{\infty}(K_t^{\infty})^{\top}$\;
+}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[Diffuse initial-state smoothing]{Diffuse
+  initial-state smoothing for $t=k,\ldots,1$.}
+\label{alg:initial-smooth}
+\KwIn{Filtered quantities from \cref{alg:initial-diffuse}:
+  $\hat{\bfvt}_{t|t}$, $P_{t|t}^{\infty}$, $P_{t|t}^{\ast}$,
+  $\nu_t$, $f_t^{\infty}$, $f_t^{\ast}$, $K_t^{\infty}$, $K_t^{\ast}$
+  for $t=1,\ldots,k$; backward vector $\boldsymbol{\xi}_{k}$ from
+  the standard MBF smoothing.}
+\KwOut{$\hat{\bfvt}_{t|n}$ for $t=k,\ldots,1$.}
+\BlankLine
+Decompose
+$\boldsymbol{\xi}_{k}^{(0)}\leftarrow\boldsymbol{\xi}_{k}$\;
+$\boldsymbol{\xi}_{k}^{(1)}\leftarrow\mathbf{0}$\;
+\BlankLine
+\For{$t = k$ \KwTo $1$}{
+  $\hat{\bfvt}_{t|n} \leftarrow \hat{\bfvt}_{t|t}
+    - P_{t|t}^{\ast}\,\boldsymbol{\xi}_t^{(0)}
+    - P_{t|t}^{\infty}\,\boldsymbol{\xi}_t^{(1)}$\;
+  \BlankLine
+  $L_t^{(0)} \leftarrow
+    \bigl(I_k - (f_t^{\infty})^{-1}\,K_t^{\infty}\,\bfe_1^{\top}\bigr)
+    \,\bfM_{t-1}$\;
+  $L_t^{(1)} \leftarrow
+    \bigl(f_t^{\ast}\,(f_t^{\infty})^{-2}\,K_t^{\infty}\,\bfe_1^{\top}
+    - (f_t^{\infty})^{-1}\,K_t^{\ast}\,\bfe_1^{\top}\bigr)
+    \,\bfM_{t-1}$\;
+  \BlankLine
+  $\boldsymbol{\xi}_{t-1}^{(0)} \leftarrow
+    (L_t^{(0)})^{\top}\,\boldsymbol{\xi}_t^{(0)}$\;
+  $\boldsymbol{\xi}_{t-1}^{(1)} \leftarrow
+    (\nu_t / f_t^{\infty})\,\bfM_{t-1}^{\top}\,\bfe_1
+    + (L_t^{(0)})^{\top}\,\boldsymbol{\xi}_t^{(1)}
+    + (L_t^{(1)})^{\top}\,\boldsymbol{\xi}_t^{(0)}$\;
+}
+\end{algorithm2e}
+
+For the single-path trend filtering problem in~\cref{eq:tf},
+the ADMM framework reduces to a three-block iteration:
+a $\bftheta$-step solved by KFS (\cref{alg:kf-algo}),
+an auxiliary-variable step solved by soft-thresholding, and
+a dual-variable update.
+\Cref{alg:admm-tf} gives the standard ADMM version with
+auxiliary variable $\bfa := \Dkk\bftheta$, and
+\cref{alg:admm-tf-spec} gives the specialised variant of
+\citet{ramdas2016fast} with auxiliary variable
+$\bfa := \Dk\bftheta$, which yields faster convergence per
+iteration.
+
+\begin{algorithm2e}[t]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[ADMM for TF on lines]{ADMM for trend filtering on lines in \cref{eq:tf}.}
+\label{alg:admm-tf}
+\KwIn{Observed signals $\bfy$, divided difference matrix $\Dkk\in\bbR^{(n-k-1)\times n}$, maximum iterations $M$, tuning parameter $\lambda$, tolerance $\epsilon$.}
+\KwOut{Estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}
+\BlankLine
+$(\bfz,\resvar,T_{s},Q_{s},\bfa^{0},\bfu^{0},\rho) \leftarrow \mathrm{Initialize}(\bfy,\Dkk,\lambda)$\;
+\For{$i = 1$ \KwTo $M$}{
+    $\bftheta^{i} \leftarrow \mathrm{KFS}(\bfy,\bfz,\resvar,\{T_{s,t}\}_{t=1}^n,\{Q_{s,t}\}_{t=1}^n)$\;
+    $\bfa^{i} \leftarrow \mathrm{Soft}(\bfa, \Dkk\bftheta^{i} - \bfu^{i-1})$\;
+    $\bfu^{i} \leftarrow \bfu^{i-1} + \bfa^{i} - \Dkk \bftheta^{i}$\;
+    \BlankLine
+    $r \leftarrow \snorm{\Dkk \bftheta^{i} - \bfa^{i}} / (n-k-1)$
+      \tcp*{primal residual}
+    $s \leftarrow \rho \snorm{\Dkkt(\bfa^{i}-\bfa^{i-1})} / n$
+      \tcp*{dual residual}
+    \If{$r < \epsilon$ and $s < \epsilon$}{
+      \textbf{break}\;
+    }
+}
+\KwRet{$\bftheta$}
+\end{algorithm2e}
+
+\begin{algorithm2e}[t]
+\DontPrintSemicolon
+\SetAlgoLined
+\caption[Specialized ADMM for TF on lines]{Specialized ADMM for trend filtering on lines in \cref{eq:tf}.}
+\label{alg:admm-tf-spec}
+\KwIn{Observed signals $\bfy$, divided difference matrix $\Dk\in\bbR^{(n-k)\times n}$, maximum iterations $M$, tuning parameter $\lambda$, tolerance $\epsilon$.}
+\KwOut{Estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}
+\BlankLine
+$(\bfz,\resvar,T_{s},Q_{s},\bfa^{0},\bfu^{0},\rho) \leftarrow \mathrm{Initialize}(\bfy,\Dk,\lambda)$\;
+\For{$i = 1$ \KwTo $M$}{
+    $\bftheta^{i} \leftarrow \mathrm{KFS}(\bfy,\bfz,\resvar,\{T_{s,t}\}_{t=1}^n,\{Q_{s,t}\}_{t=1}^n)$\;
+    $\bfa^{i} \leftarrow \mathrm{Soft}(\bfa, \Dk\bftheta^{i} - \bfu^{i-1})$\;
+    $\bfu^{i} \leftarrow \bfu^{i-1} + \bfa^{i} - \Dk \bftheta^{i}$\;
+    \BlankLine
+    $r \leftarrow \snorm{\Dk \bftheta^{i} - \bfa^{i}} / (n-k)$
+      \tcp*{primal residual}
+    $s \leftarrow \rho \snorm{\Dkt(\bfa^{i}-\bfa^{i-1})} / n$
+      \tcp*{dual residual}
+    \If{$r < \epsilon$ and $s < \epsilon$}{
+      \textbf{break}\;
+    }
+}
+\KwRet{$\bftheta$}
+\end{algorithm2e}
