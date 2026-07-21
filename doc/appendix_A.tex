@@ -25,7 +25,7 @@ $\lambda > 0$, the Hessian
 $\nabla^2 Q = 2(\widetilde{\bfW} + \lambda D^{\top}D)$
 is positive definite whenever $\widetilde{\bfW} + \lambda D^{\top}D \succ 0$, which
 holds by assumption.
-Hence $Q$ is strictly convex and admits a unique minimiser
+Hence $Q$ is strictly convex and admits a unique minimizer
 $\widetilde{\bftheta}^{\star}$ satisfying the normal equations
 \begin{equation}\label{eq:proof-normal}
     (\widetilde{\bfW} + \lambda\,D^{\top}D)\,\widetilde{\bftheta}^{\star}
@@ -73,7 +73,7 @@ where ``const'' gathers terms independent of
 $\widetilde{\bftheta}$, and $Q$ is exactly the objective
 in~\cref{eq:proof-obj}.
 
-\paragraph{Step 2: Posterior mean equals the minimiser.}
+\paragraph{Step 2: Posterior mean equals the minimizer.}
 The conditional distribution
 $p(\widetilde{\bftheta} \mid \widetilde{\bfy})$ induced by the
 LGSSM is Gaussian, so its mean equals its mode.
@@ -83,7 +83,7 @@ $-\log p(\widetilde{\bftheta} \mid \widetilde{\bfy})
    - \log p(\bfvt_1)$,
 and the mode is determined by the same normal equations
 \cref{eq:proof-normal} once the prior contribution is handled.
-With the diffuse initialisation
+With the diffuse initialization
 $\bfvt_1 \sim N(\mathbf{0},\kappa I_k)$,
 $\kappa \to \infty$
 \citep[Sect.~5.3]{DurbinKoopman2001}, the prior precision
@@ -95,7 +95,7 @@ $\widetilde{\bfW} + \lambda D^{\top}D$, and the Kalman smoother returns the
 Gaussian posterior mean \citep{DurbinKoopman2001}, which coincides
 with $\widetilde{\bftheta}^{\star}$.
 This algebraic equivalence between the Kalman recursion and
-a sparse Cholesky factorisation of the system in~\cref{eq:proof-normal}
+a sparse Cholesky factorization of the system in~\cref{eq:proof-normal}
 was established by \citet{eubank2002equivalence}.
 
 \paragraph{Step 3: Diffuse limit.}
@@ -106,8 +106,8 @@ $P_{0|0} = \kappa P_{0|0}^{\infty} + P_{0|0}^{\ast}$
 as in \citet[Sect.~5.3]{DurbinKoopman2001} and
 \cref{sec:linsys-algo}.
 The limiting posterior mean of each identifiable coordinate of
-$\widetilde{\bftheta}$ agrees with the minimiser of the limiting
-quadratic, which is again characterised by~\cref{eq:proof-normal}.
+$\widetilde{\bftheta}$ agrees with the minimizer of the limiting
+quadratic, which is again characterized by~\cref{eq:proof-normal}.
 \end{proof}
 
 \subsection{Lemmas for the Kalman filter algorithm}

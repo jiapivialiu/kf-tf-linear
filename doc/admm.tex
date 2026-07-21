@@ -90,12 +90,14 @@ quadratic term, which is straightforward to compute for many choices of $h_j$.
 Finally, the dual updates for $\bfu$ and $\bfv$ are simple vector additions.
 The detailed derivations of these updates will be provided in the Appendix \ref{sec:admm-deriv}.
 We will close this section by illustrating the above framework on a few
-different scenarios, chosen to highlight these features.
+different scenarios, including objectives with $\ell_1$ norm or non-Gaussian loss, 
+data structure like trees, or imbalanced weights on data points or 
+uneven lengths of edges.
 
 % Let $\bftheta\in\bbR^n$ be the primal variables and $\bfa_j$ be the auxiliary
 % variable for the vector of primary parameter $\bftheta_j$ on path $j$ of
 % length $n_j$. The scaled augmented Lagrangian function of the penalized least
-% squares objective with $J$ $\ell_p$ norms (on $J$ linear paths without mean
+% squares objective with $J$ $\ell_p$-norms (on $J$ linear paths without mean
 % adjustments) by consensus ADMM is: 
 %
 % \begin{equation} \calL_{\bfy,\lambda,\rho}(\bftheta, \bfa,\bfu) = \norm{\bfy -
@@ -144,7 +146,7 @@ different scenarios, chosen to highlight these features.
 \begin{example}
   \label{ex:trend-filtering}
 Consider the example of trend filtering \citep{tibshirani2014adaptive}, which
-combines Gaussian loss with a penalty using the $\ell_1$ norm of the
+combines Gaussian loss with a penalty using the $\ell_1$-norm of the
 $(k+1)\st$-order divided difference of the parameter:
 \begin{equation}\label{eq:tf}
 \htheta = \Argmin{\bftheta} \fr{2} \snorm{\bfy - \bftheta}_2^2 
@@ -212,7 +214,10 @@ in the single variable $\bftheta$, becomes
   \Big((\Dk_{\bfx}\bftheta)_i - \alpha_i + u_i\Big)^2.
 \end{equation}
 \end{example}
-
+Proximal Newton method can then be applied to solve a second-order approximate 
+method of the non-quadratic loss iteratively to compute the optimizer, which 
+results in a subproblem for which the proposed Kalman filter algorithm is a 
+competitive solver.
 
 \begin{figure}[tb] 
   \centering
@@ -273,7 +278,7 @@ corrupted with Gaussian noise, the first-order Laplacian smoothing problem
   \end{split}
 \end{equation}
 where $\bftheta^\top \bfL \bftheta = \sum_{i\sim j} (\theta_i - \theta_j)^2$.
-That is $\bfL$ is the graph Laplacian matrix of the tree, and the sum is over
+That is, $\bfL$ is the graph Laplacian matrix of the tree, and the sum is over
 neighbors in the tree. In contrast to \cref{ex:trend-filtering}, because the
 penalty involves only first differences, we can avoid introducing the auxiliary
 variable $\calA$ and the $\bfa$ and $\bfu$ steps in
@@ -310,24 +315,30 @@ are the weights for nodes on path $j$, $\widetilde\bfy = \bfS_j\bfy=\{y_k\}_{k=1
 where $\bfw^{\frac{1}{2}}$ is the elementwise square root of $\bfw$.
 \end{example}
 
-%\begin{example}
-%  \label{ex:fde}
-%\djmcomment{Fused density estimation on geometric networks \citep{BassettSharpnack2018}}
-%\end{example}
-
-\begin{example}{A non-example: Nuclear norm (trace norm) minimization.}
-This is an example that does not fit into the framework that we focus on. 
-Define the penalized least squares with nuclear norm regularization as: 
-\begin{equation}\label{eq:non-eg}
-\htheta = \Argmin{\bftheta} \fr{2} \snorm{\bfy - X B}_2^2 
-+ \lambda \snorm{B}_{\ast}, 
+\begin{example}
+  \label{ex:weighted-spline}
+Weighted smoothing splines
+\citep{wahba1990spline,green1993nonparametric} arise when
+heteroscedastic observations or replicated measurements yield known
+precision weights $w_i > 0$. The estimator solves
+\begin{equation}\label{eq:weighted-spline}
+\htheta = \Argmin{\bftheta} \fr{2}\sum_{i=1}^n w_i(y_i - \theta_i)^2
++ \lambda \snorm{D^{(k)}_{\bfx}\bftheta}_2^2.
 \end{equation}
-where $\snorm{B}_{\ast}=\sum \sigma_i(B)$, $\sigma_i$ are singular values of $B$.
-This problem does not fit into the framework of \cref{eq:general-obj} because the
-nuclear norm penalty does not decompose across paths. In particular, the proximal
-operator of the nuclear norm is the singular value soft-thresholding operator, 
-which does not decompose across paths.
+This has the form of \cref{eq:general-obj} with $J=1$,
+$\ell_i(\theta_i) = w_i(y_i - \theta_i)^2 / 2$, and
+$h_1(\cdot) = \snorm{\cdot}_2^2$.
+Unlike \cref{ex:trend-filtering,ex:rtestim}, where the weights are either
+trivial or introduced by the proximal Newton linearization, here the weight
+matrix $\widetilde{\bfW} = \diag(w_1,\ldots,w_n)$ comes directly from the
+data-generating process.
+Because both the loss and the penalty are quadratic, the minimizer satisfies
+\cref{eq:general-kf-quadratic} with
+$\widetilde\bfy = \bfy$, $\bfc = \mathbf{0}$, and $\lambda$ replaced
+by the tuning parameter in \eqref{eq:weighted-spline}, so the Kalman filter
+applies directly without ADMM iteration.
 \end{example}
+
 
 \begin{remark}
   There are often multiple ways to decompose a problem like

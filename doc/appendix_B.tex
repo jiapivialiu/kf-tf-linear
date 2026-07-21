@@ -2,7 +2,7 @@
 \label{sec:append-algo}
 
 The main KFS algorithm (\cref{alg:kf-algo}) delegates the first $k$
-time steps to a diffuse initialisation subroutine and the corresponding
+time steps to a diffuse initialization subroutine and the corresponding
 backward pass to a diffuse smoothing subroutine.
 \Cref{alg:initial-diffuse} details the diffuse forward filter for
 $t=1,\ldots,k$, which decomposes the state covariance into a diffuse
@@ -17,7 +17,7 @@ for the two covariance components.
 \begin{algorithm2e}[t]
 \DontPrintSemicolon
 \SetAlgoLined
-\caption[Diffuse initialisation]{Diffuse initialisation for $t=1,\ldots,k$.}
+\caption[Diffuse initialization]{Diffuse initialization for $t=1,\ldots,k$.}
 \label{alg:initial-diffuse}
 \KwIn{$k$; $\widetilde{y}_1,\ldots,\widetilde{y}_k$;
   transition $\bfM_{t-1}$ and noise $\sigma_{\eta,t}^2,\resvart$
@@ -68,7 +68,6 @@ $P_{0|0}^{\ast}\leftarrow \mathbf{0}$\;
   the standard MBF smoothing.}
 \KwOut{$\hat{\bfvt}_{t|n}$ for $t=k,\ldots,1$.}
 \BlankLine
-Decompose
 $\boldsymbol{\xi}_{k}^{(0)}\leftarrow\boldsymbol{\xi}_{k}$\;
 $\boldsymbol{\xi}_{k}^{(1)}\leftarrow\mathbf{0}$\;
 \BlankLine
@@ -101,7 +100,7 @@ an auxiliary-variable step solved by soft-thresholding, and
 a dual-variable update.
 \Cref{alg:admm-tf} gives the standard ADMM version with
 auxiliary variable $\bfa := \Dkk\bftheta$, and
-\cref{alg:admm-tf-spec} gives the specialised variant of
+\cref{alg:admm-tf-spec} gives the specialized variant of
 \citet{ramdas2016fast} with auxiliary variable
 $\bfa := \Dk\bftheta$, which yields faster convergence per
 iteration.

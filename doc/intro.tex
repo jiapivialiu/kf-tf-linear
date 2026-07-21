@@ -13,7 +13,7 @@ For any integer $m \geq 1$, $(2m-1)\th$-degree smoothing spline estimates the fu
 \end{equation}
 where $f(x)$ is a smooth function of $x$ and $f^{(m)}(x)$ is its
 $m\th$ derivative. This criterion trades matching the data with
-non-smoothness of $f$ as described by the squared-$L^2$ norm of $f^{(m)}$. In
+non-smoothness of $f$ as described by the squared $L^2$-norm of $f^{(m)}$. In
 discrete time, the representer theorem \citep[e.g.,][]{wahba1990spline,
 green1993nonparametric} shows that the solution can be found by solving the
 equivalent finite-dimensional problem
@@ -46,8 +46,10 @@ Continuing, for example, with the special case of $m=2$ and equally spaced desig
     \theta_{i+1} &= 2\theta_i -\theta_{i-1} + \zeta_i, & \zeta_i &\sim N(0, \tau^2),
 \end{aligned}
 \end{equation}
-where $\sigma^2$ and $\tau^2$ are variance parameters selected so that $\lambda
-= \tau^2 / \sigma^2$. General state-space models have a long history, dating at
+where $\sigma^2$ and $\tau^2$ are the observation and transition variances,
+respectively, whose ratio is controlled through a single hyperparameter 
+$\lambda = \tau^2 / \sigma^2$.
+General state-space models have a long history, dating at
 least to \citep{kalman1960new,kalman1961new}. To the best of our knowledge,
 \citet{wahba1978improper} first interpreted smoothing splines as a stochastic
 process, while various authors
@@ -62,11 +64,11 @@ In particular, this allows us to handle data from single-parameter exponential
 families. Second, we allow the structure of the observations to be much more general
 than locations $\bfx \in \bbR$. This includes gridded data, data observed at the
 leaves of trees, and graphs. Finally, we allow the penalty to be more general
-than the squared-$\ell_2$ norm, allowing $\ell_1$, $\ell_2$, and many other
+than the squared $\ell_2$-norm, allowing $\ell_1$, $\ell_2$, and many other
 choices. We note that, while in principle, our approach enables the Kalman
 filter to be used in a wide range of settings, we focus on the cases in which it
 is most likely to be computationally advantageous, namely exponential family
-losses, path-like data structures, and $\ell_1$ or $\ell_2$ penalties. The
+losses, path-like data structures, and $\ell_1$- or $\ell_2$-penalties. The
 techniques employed to allow these generalizations are optimization-based,
 relying on proximal algorithms and the alternating direction method of
 multipliers \citep{parikh2014proximal,boyd2011distributed}. Before describing
@@ -117,6 +119,8 @@ of fused lasso.
 
 \paragraph{Notation.}
 
+For positive integers $m$, the notation $[m]$ denotes the set
+\smash{$\{1, 2, \dots, m\}$}.
 As before, let $\theta_i = \theta(x_i)$ be the parameters of interest at each
 design point $x_i$, $i \in [n]$. We allow the design points, $x_i \in
 \mathcal{G}$ to be arbitrary locations in a general set $\mathcal{G}$.
@@ -125,8 +129,7 @@ In one dimension define the difference operator $D^{(1)}$ by
   (D^{(1)} \theta)_i = \theta_{i+1} - \theta_{i} \text{ for all }
   i\in [m-1],\ \theta \in \reals^m, 
 \end{equation}
-where $m>1$. For positive integers $m$, the notation $[m]$ denotes the set
-\smash{$\{1, 2, \dots, m\}$}. Where necessary, we will use a subscript to
+where $m>1$. Where necessary, we will use a subscript to
 indicate the number of columns of the divided difference operator, e.g.,
 $D^{(1)}_m$. The 
 $(k+1)\th$-order (forward) divided difference matrix $D^{(k+1)} \in
@@ -168,10 +171,11 @@ notation and write $\ell(\bfS_j\bfa) \in \reals^{n}$ to mean that the
 components of  $\ell$ are evaluated precisely at the corresponding entries of
 $\bfa$ selected by $\bfS_j$. So for example, if
 $n=5$, and $\bfS_j$ selects the second and fourth elements of $\bfa$, then 
-$\bfS_j^\top\ell(\bfS_j\bfa) = (0, \ell_2(a_2), 0, \ell_4(a_4), 0)^\top$.
+$\bfS_j^\top \bfS_j \ell(\bfS_j\bfa) = (0, \ell_2(a_2), 0, \ell_4(a_4), 0)^\top$
+sets the nodes that are not on path $j$ to be zeros.
 
 Define $\snorm{\cdot}_2$ to be the Euclidean
-norm, and denote other $\ell_p$ norms with an appropriate subscript.
+norm, and denote other $\ell_p$-norms with an appropriate subscript.
 Additionally, let $\snorm{\bfa}^2_\bfA = \bfa^\top\bfA\bfa$. When clear,
 we will use $f',\ f''$ to denote componentwise first and second derivatives of a
 function $f$. We use $\onevec\{A\}$ as the indicator of the event $A$, taking
@@ -207,7 +211,7 @@ exploit two properties of the objective. First, because the penalty decomposes
 over paths, the objective is amenable to the consensus form of the alternating
 direction method of multipliers (ADMM) optimization
 algorithm~\citep{bertsekas1989parallel, nedic2009distributed,
-boyd2011distributed}, in which we have $J$ copies of the parameter of interest
+boyd2011distributed}, in which we have at most $J$ copies of the parameter of interest
 $\bftheta$, one for each path. Second, because the loss is twice differentiable,
 we can use a proximal Newton method to handle the inner optimization. Combining
 these two ideas yields a primal problem that resembles \cref{eq:fd-spline} along
@@ -220,7 +224,7 @@ The main contributions of this manuscript are as follows:
   penalties.
   \item We propose a Kalman filter-based algorithm to solve the linear
   system arising from the primal update of the ADMM algorithm.
-  \item We demonstrate that for certain types of unevenly spaced data, the
+  \item We demonstrate that for certain types of unevenly spaced data with different weights, the
   Kalman filter algorithm is more numerically stable than traditional matrix
   inversion methods while sacrificing little in terms of computational
   efficiency. It is naturally $O(n)$ for any $k$, and naturally takes advantage
@@ -236,13 +240,11 @@ The main contributions of this manuscript are as follows:
 \end{itemize}
 
 The remainder of this manuscript is organized as follows. 
-\cref{sec:methods} introduces background of the general algorithmic framework 
-to solve complicated data structures with intersecting paths and essential methods 
-to solve individual paths. 
+\cref{sec:methods} introduces the consensus ADMM decomposition for 
+complicated data structures with intersecting paths and the Kalman filter 
+for solving the linear systems on individual paths. 
 Several examples are included to illustrate the scenarios where the proposed algorithm 
-is appropriate to apply and scenarios where it is not. 
-Extended discussion follows to explain the general class of problems and the
-general algorithmic framework that is appropriate to solve with the proposed algorithm.
+is appropriate to apply and scenarios where it is not.
 \cref{sec:exp} presents synthetic experiments to compare the numerical stability 
 and computational efficiency of our implementation of the proposed solver with standard 
 linear system solvers.
@@ -544,9 +546,9 @@ approach.
 %     i.e., $\frac{1}{2n}\norm{\bfy - X\bftheta}_2^2$.
 %     \item $\norm{\cdot}_{p_j}^{q_j}$ denotes a norm (or quasi-norm) that can be
 %     used to impose different types of regularization, such as $\ell_1$,
-%     $\ell_2$, or $\ell_\infty$ norms. The parameter $p_j$ specifies the type of
-%     norm used, where $p_j=1$ corresponds to the $\ell_1$ norm and $p_j=2$
-%     corresponds to the $\ell_2$ norm. The parameter $q_j$ specifies the power to
+%     $\ell_2$, or $\ell_\infty$-norms. The parameter $p_j$ specifies the type of
+%     norm used, where $p_j=1$ corresponds to the $\ell_1$-norm and $p_j=2$
+%     corresponds to the $\ell_2$-norm. The parameter $q_j$ specifies the power to
 %     which the norm is raised, allowing for additional flexibility in the
 %     regularization. For example, setting $q_j=2$ would correspond to squaring
 %     the norm, which can be useful for certain types of smoothness constraints.
