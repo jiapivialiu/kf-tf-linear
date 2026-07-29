@@ -20,7 +20,7 @@ serial interval distribution), the estimator solves
   = \Argmin{\bftheta\in\bbR^n}\;
     \bfeta^\top \exp(\bftheta)
     - \bfy^\top \bftheta
-    + \lambda\,\snorm{\Dkk\,\bftheta}_1;
+    + \lambda\,\snorm{\Dkk_{\bfx}\,\bftheta}_1;
 \end{equation}
 see \citet{liu2024rtestim} for details.
 The Poisson negative log-likelihood
@@ -33,7 +33,7 @@ takes the form of \cref{eq:general-kf-quadratic} with Newton-step working
 weights and responses, yielding a banded linear system
 \begin{equation}\label{eq:rt-ls}
   \Big(\widetilde{\bfW} + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big) \bftheta 
-  = \widetilde{\bfW}\widetilde\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu),
+  = \widetilde{\bfW}\widetilde\bfy + \rho (\Dk_\bfx)^\top\widetilde\bfc,
 \end{equation}
 where $\widetilde{\bfW} = \diag(\eta_i\exp(\theta_i^{-}))$ collects the Newton-step 
 working weights and $\widetilde{\bfy}$ the working responses,
@@ -72,7 +72,7 @@ mean temperatures from Environment and Climate Change
 Canada (ECCC) weather stations via the
 \texttt{weathercan} \textsf{R} package
 \citep{lazerte2018weathercan}.
-We extract observations for 1~October 2010.
+We extract observations for October~1, 2010.
 After discarding stations with missing data on the target
 date, the observations are arranged on an $80 \times 36$
 latitude--longitude grid ($n = 2{,}880$ spatial points)
@@ -81,9 +81,9 @@ The observations are regularized with second-order divided
 differences along both spatial dimensions, yielding a
 consensus ADMM problem with $m_1 + m_2$ paths:
 \begin{equation} \label{eq:temp-ptf}
-  \hat{\theta}_{\mathrm{temp}}
-  = \Argmin{\theta \in \bbR^n}\;
-  \fr{2}\norm{\bfy - \theta}_2^2
+  \htheta_{\mathrm{temp}}
+  = \Argmin{\bftheta \in \bbR^n}\;
+  \fr{2}\norm{\bfy - \bftheta}_2^2
   + \lambda
   \sum_{j=1}^{m_1+m_2}
   \snorm{\Dkk\,\bftheta_j}_1.
@@ -95,7 +95,7 @@ weather stations naturally, as the time-varying transition
 matrices in the state-space formulation automatically
 adapt to non-uniform design points.
 \cref{fig:temp-grid} shows the estimated temperature
-field on 1 October 2010.
+field on October 1, 2010.
 Spatial smoothing of this kind is useful in climate
 science: the estimated field interpolates between stations,
 providing temperature estimates at unmonitored locations,
@@ -105,8 +105,8 @@ interpolant.
 \begin{figure}[tb]
     \centering
     \includegraphics[width=0.95\textwidth]{fig/can-temp-grid-kf.png}
-    \caption[Spatial temperature field across Canada (1 October 2010)]{Spatial temperature distribution across Canada
-    on 1 October 2010. The smooth field is estimated
+    \caption[Spatial temperature field across Canada (October 1, 2010)]{Spatial temperature distribution across Canada
+    on October 1, 2010. The smooth field is estimated
     using trend filtering with second-order divided
     differences along longitude and latitude. Warmer
     regions are shown in yellow, cooler in blue.}

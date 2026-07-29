@@ -57,10 +57,16 @@ the relative mean absolute error (relative MAE),
   \text{MAE} = \sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert, \qquad
   \text{Relative MAE} = \frac{\text{MAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
 \end{equation}
-We also considered mean squared error (MSE), relative MSE, MAE, and the
-proportion of correct estimation; these yield the same qualitative
-conclusions, and their definitions and additional experimental details are
-given in \cref{sec:exp-acc}.
+We also use the proportion of correct estimation (PCE), defined as
+\begin{equation}
+  \label{eq:pce}
+  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}\right\},
+\end{equation}
+which counts the fraction of coordinates estimated within a given tolerance.
+We briefly discuss PCE below as a diagnostic for solver reliability.
+Detailed per-instance PCE results are reported in \cref{fig:prop-success} in
+\cref{sec:exp-acc}. Other metrics (MSE, relative MSE, MAE) yield the same
+qualitative conclusions and are also given in \cref{sec:exp-acc}.
 
 % Problematic behavior of QR and Cholesky in ill-conditioned systems
 When $\bfx$ is highly nonuniform, high variance spacing can render

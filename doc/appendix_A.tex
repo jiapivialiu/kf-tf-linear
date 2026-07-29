@@ -17,8 +17,8 @@ objective in~\cref{eq:general-kf-quadratic} as
     (\widetilde{\bfy}-\widetilde{\bftheta})
     \;+\;
     \lambda\,
-    (D\widetilde{\bftheta}-\bfc)^{\top}
-    (D\widetilde{\bftheta}-\bfc).
+    (D\widetilde{\bftheta}-\widetilde\bfc)^{\top}
+    (D\widetilde{\bftheta}-\widetilde\bfc).
 \end{equation}
 Since $\widetilde{\bfW} \succcurlyeq \bfo$ is a non-negative diagonal matrix and
 $\lambda > 0$, the Hessian
@@ -30,7 +30,7 @@ $\widetilde{\bftheta}^{\star}$ satisfying the normal equations
 \begin{equation}\label{eq:proof-normal}
     (\widetilde{\bfW} + \lambda\,D^{\top}D)\,\widetilde{\bftheta}^{\star}
     \;=\;
-    \widetilde{\bfW}\,\widetilde{\bfy} + \lambda\,D^{\top}\bfc,
+    \widetilde{\bfW}\,\widetilde{\bfy} + \lambda\,D^{\top}\widetilde\bfc,
 \end{equation}
 which is \cref{eq:general-kf-quadratic-sol}.
 
@@ -60,7 +60,7 @@ $\log p(\widetilde{y}_t \mid \bfvt_t)
     + \text{const}$.
 By the construction in \cref{sec:method-simple}, the coordinate
 $\theta_t = \bfe_1^{\top}\bfvt_t$ for each $t$, and the transition
-innovations encode the rows of $D\widetilde{\bftheta} - \bfc$.
+innovations encode the rows of $D\widetilde{\bftheta} - \widetilde\bfc$.
 Collecting terms, one obtains
 \begin{equation}\label{eq:proof-logp-quad}
     -2\log p(\bfvt_{1:n},\widetilde{\bfy})
@@ -146,7 +146,7 @@ quadratic, which is again characterized by~\cref{eq:proof-normal}.
       \end{split}
     \end{equation}
     with $\hat{\lambda}_n = 0$. 
-    Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:general-kf-quadratic} is given as the first component of $\hat{x}_t$, denoted as $\hat{x}_{t,1}$, i.e., 
+    Therefore, for $t=n,\cdots,k+1$, the estimated parameter $\hat{\theta}_t$ that solves \eqref{eq:general-kf-quadratic} is given as the first component of $\hat{x}_t$, denoted $\hat{x}_{t,1}$, i.e., 
     \begin{equation}
         \hat{\theta}_t = \hat{x}_{t\vert t, 1} - P_{t\vert t, (1,.)} \hat{\lambda}_t, 
     \end{equation}

@@ -15,10 +15,14 @@ the presence of path structures can be computationally exploited using a
 particular choice of consensus ADMM decomposition. For $k>0$ in this context, we
 make two substitutions. The first introduces an auxiliary variable to duplicate
 the original parameter along each path. The second substitution follows
-\citet{ramdas2016fast} and expands $D^{(k+1)}_{\bfx_j} = D_{\bfx_j}^{(k)} D^{(1)}$.
-Recalling the definition of the selection matrix $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
+\citet{ramdas2016fast} and expands $D^{(k+1)} = D^{(1)}_{n-k} D^{(k)}$.
+Recall that the definition of the selection matrix $\bfS$ and noting that $\bfS_j^\top\bfS_j$ is a
 diagonal matrix with 1's in the entries corresponding to the indices selected by
-$\bfS_j$, we can rewrite \cref{eq:general-obj} equivalently as
+$\bfS_j$. If $n=5$, for example, and 
+$\bfS_j$ selects the second and fourth design points, it yields
+$\bfS_j^\top \bfS_j \ell(\bfS_j^\top \bfa) = (0, \ell_2(a_2), 0, \ell_4(a_4), 0)^\top$,
+which sets the components whose corresponding nodes are not on path $j$ to be zeros.
+We can rewrite \cref{eq:general-obj} equivalently as
 \begin{equation} \label{eq:general-obj-rewritten}
   \begin{aligned}
     &\minimize_{\bftheta,\ \calA,\ \calZ} 
@@ -39,19 +43,20 @@ occurrence count of each node, which is fixed for a given graph and path
 selection matrix. 
 We emphasize that $\calA$ and $\calZ$ are sets rather than matrices because the
 dimensions of the component vectors $\bfalpha_j$ and $\bfz_j$ vary with $j$.
-Examining the loss term (where it is evaluated component wise), we see that
+Examining the loss term (where it is evaluated componentwise), we see that
 $\ell_i$ is evaluated at the $i\th$ entry of $\bftheta$ multiple times if $x_i$
 is included in multiple paths. To avoid multiple counting, the weights $w_i$
 compensate. By duplicating $\bftheta$, the optimization now partially decouples
 across paths. The scaled augmented Lagrangian of the objective in \cref{eq:general-obj-rewritten} is
 \begin{align}
-  \calL_{\rho,\gamma}(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
+  \calL(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
   \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
-  \lambda_j   h_j(D^{(1)} \bfalpha)
-  + \frac{\rho}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho}{2}\snorm{\bfu_j}_2^2\right. \\
+  \lambda_j   h_j(D^{(1)} \bfalpha_j)
+  + \frac{\rho_j}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho_j}{2}\snorm{\bfu_j}_2^2\right. \\
    &\quad \left. +
-   \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2}\snorm{\bfv_j}_2^2\right],
+   \frac{\gamma_j}{2}\snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma_j}{2}\snorm{\bfv_j}_2^2\right],
 \end{align}
+given $\bfw, \bfS_j, \lambda_j, \rho_j, \gamma_j, D^{(k)}_{\bfx_j}, D^{(1)}, j\in[n]$. 
 After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\bftheta, \calA, \calZ,
 \bfu, \bfv)$ are then given by 
 \begin{subequations}
@@ -79,10 +84,11 @@ After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\
 \quad j = 1, \ldots, J.
 \end{align}
 \end{subequations}
+
 This sequence of updates has a number of appealing features. First, other than
 the $\bftheta$-step, which is simply a weighted mean, all updates decouple
 across paths and can be computed in parallel. Second, the $\bfz$ step involves
-the component-wise loss function $\ell$, a component-wise quadratic term, and a
+the componentwise loss function $\ell$, a componentwise quadratic term, and a
 quadratic term involving $D_{\bfx_j}^{(k)}$. This is the update to which we will
 apply the Kalman filter in the next section. Third, the $\bfalpha$ step
 involves only the proximal operator of $h_j$ (composed with $D^{(1)}$) and a
@@ -91,57 +97,8 @@ Finally, the dual updates for $\bfu$ and $\bfv$ are simple vector additions.
 The detailed derivations of these updates will be provided in the Appendix \ref{sec:admm-deriv}.
 We will close this section by illustrating the above framework on a few
 different scenarios, including objectives with $\ell_1$ norm or non-Gaussian loss, 
-data structure like trees, or imbalanced weights on data points or 
-uneven lengths of edges.
-
-% Let $\bftheta\in\bbR^n$ be the primal variables and $\bfa_j$ be the auxiliary
-% variable for the vector of primary parameter $\bftheta_j$ on path $j$ of
-% length $n_j$. The scaled augmented Lagrangian function of the penalized least
-% squares objective with $J$ $\ell_p$-norms (on $J$ linear paths without mean
-% adjustments) by consensus ADMM is: 
-%
-% \begin{equation} \calL_{\bfy,\lambda,\rho}(\bftheta, \bfa,\bfu) = \norm{\bfy -
-%   \bftheta}_2^2 + \sum_{j=1}^J \lr{\lambda \norm{\Dkk \bfa_j}_p +
-%   \frac{\rho}{2} \norm{\bfa_j - \bftheta_j + \bfu_j}_2^2 - \frac{\rho}{2}
-%   \norm{\bfu_j}_2^2 }. \end{equation}
-%
-% where $\bfa_j, \bfu_j$ are the auxiliary and dual variables along the nodes on
-% path $j$ for primal parameters $\bftheta_j$. %? p factor on loss? The
-% consensus ADMM algorithm then solves the following subproblems sequentially
-% and iteratively. 
-%
-% Given iterate $i_t$, \begin{equation} \begin{split} \bftheta^{i_t+1} &:=
-% \Argmin{\bftheta} \norm{\bfy - \bftheta}_2^2 + \frac{\rho}{2} \sum_{j=1}^J
-% \norm{\bfa_j^{i_t} - \bftheta_j + \bfu_j^{i_t}}_2^2, \\
-%     \bfa_j^{i_t+1} &:= \Argmin{\bfa_j} \lambda \norm{\Dkk \bfa_j}_p +
-%     \frac{\rho}{2} \norm{\bfa_j - \bftheta_j^{i_t+1} + \bfu_j^{i_t}}_2^2 \quad
-%     \forall j\in 1,\dots, J, \\
-%     \bfu_j^{i_t+1} &\leftarrow \bfu_{j}^{i_t} + \bfa_j^{i_t+1} -
-%   \bftheta_j^{i_t+1} \quad \forall j\in 1,\dots, J, \end{split} \end{equation}
-%   where $J$ auxiliary steps or dual updates can be run in parallel. The
-%   process runs until convergence of the objective is achieved. 
-%
-% Generally, the loss function can be extended to any closed, proper convex, and
-% continuously differentiable function that defines the distance between the
-% observed data and the parameters of interest. The general objective can be
-% solved using proximal algorithms \citep{parikh2014proximal}, e.g., proximal
-% Newton method \citep{FukushimaQi1996}, or linearized ADMM
-% \citep{yang2013linearized}.
-
-
-
-% \subsection{Consensus ADMM on path-like data structures} \label{sec:admm} In
-% trees or grid graphs where nodes are shared by multiple paths, ADMM decomposes
-% the complex problem with multiple paths that are tricky to solve at once into
-% separate solvable subproblems of single paths for efficient computation.
-% Therefore, additional equality constraints on shared nodes are necessary for
-% the global convergence. Consensus ADMM provides a feasible solution by
-% defining auxiliary replicates to the shared nodes and introducing equality
-% constraint between them \citep{bertsekas1989parallel,boyd2011distributed}.
-% Specifically, for multiple paths, it defines an auxiliary replicate of the
-% parameter on the shared node for each path passing by the node, and introduces
-% the consensus constraint between the primary parameter and each auxiliary
-% replicate. 
+data structure such as trees, uneven weights on data points, or 
+unequal lengths of edges.
 
 \begin{example}
   \label{ex:trend-filtering}
@@ -180,7 +137,7 @@ form solution
   \Big(\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu)\Big).
 \end{equation}
 However, \cref{eq:tfex-theta-step} is also equivalent to a linear Gaussian
-state-space model with mean adjustment, and therefore, it may be optimized using
+state-space model, and therefore, it may be solved using
 the Kalman filter, as we will demonstrate in the next section.
 \end{example}
 
@@ -213,11 +170,11 @@ in the single variable $\bftheta$, becomes
   + \frac{\rho}{2}\sum_{i = k+1}^n 
   \Big((\Dk_{\bfx}\bftheta)_i - \alpha_i + u_i\Big)^2.
 \end{equation}
-\end{example}
 Proximal Newton method can then be applied to solve a second-order approximate 
 method of the non-quadratic loss iteratively to compute the optimizer, which 
 results in a subproblem for which the proposed Kalman filter algorithm is a 
 competitive solver.
+\end{example}
 
 \begin{figure}[tb] 
   \centering
@@ -277,7 +234,8 @@ corrupted with Gaussian noise, the first-order Laplacian smoothing problem
     \htheta := \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \bftheta^\top \bfL \bftheta,
   \end{split}
 \end{equation}
-where $\bftheta^\top \bfL \bftheta = \sum_{i\sim j} (\theta_i - \theta_j)^2$.
+where $\bftheta^\top \bfL \bftheta = \sum_{i\sim j} (\theta_i - \theta_j)^2$
+for adjacent nodes $i,j$ in the tree.
 That is, $\bfL$ is the graph Laplacian matrix of the tree, and the sum is over
 neighbors in the tree. In contrast to \cref{ex:trend-filtering}, because the
 penalty involves only first differences, we can avoid introducing the auxiliary
@@ -297,14 +255,6 @@ some simplification, can be written as
 \begin{equation}
   \label{eq:treeex-theta-step}
   \bfz_j^{+} \leftarrow 
-  % \Big(\widetilde{\bfW}_j + \gamma I + \lambda (\Dun)^\top \Dun\Big)^{-1}
-  % \Big(\widetilde{\bfW}_j \bfS_j \bfy + \gamma(\bfS_j\bftheta - \bfv_j)\Big),
-  % \Argmin{\bfz_j} 
-  % \frac{1}{2}(\bfS_j\bfy - \bfz_j)^\top \bfS_j\bfw\bfw^\top\bfS_j^\top 
-  % (\bfS_j\bfy - \bfz_j) 
-  % + \frac{\lambda}{2} \bfz_j^\top (\Dun)^\top \Dun \bfz_j
-  % + \frac{\gamma}{2}(\bfz_j - \bfS_j\bftheta + \bfv_j)^\top(\bfz_j 
-  % - \bfS_j\bftheta + \bfv_j),
   \Argmin{\bfz_j}
   \frac{1}{n}\sum_{k=1}^{m_j}\widetilde w_{j,k}(\widetilde y_k - z_{j,k})^2
   + \lambda \sum_{k = 2}^{m_j}(\Dun \bfz_j)^2_k +
@@ -328,15 +278,13 @@ precision weights $w_i > 0$. The estimator solves
 This has the form of \cref{eq:general-obj} with $J=1$,
 $\ell_i(\theta_i) = w_i(y_i - \theta_i)^2 / 2$, and
 $h_1(\cdot) = \snorm{\cdot}_2^2$.
-Unlike \cref{ex:trend-filtering,ex:rtestim}, where the weights are either
+Unlike \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian}, where the weights are either
 trivial or introduced by the proximal Newton linearization, here the weight
 matrix $\widetilde{\bfW} = \diag(w_1,\ldots,w_n)$ comes directly from the
 data-generating process.
 Because both the loss and the penalty are quadratic, the minimizer satisfies
-\cref{eq:general-kf-quadratic} with
-$\widetilde\bfy = \bfy$, $\bfc = \mathbf{0}$, and $\lambda$ replaced
-by the tuning parameter in \eqref{eq:weighted-spline}, so the Kalman filter
-applies directly without ADMM iteration.
+a weighted least squares problem of a quadratic norm,
+where the Kalman filter applies directly without ADMM iteration.
 \end{example}
 
 
@@ -345,7 +293,7 @@ applies directly without ADMM iteration.
   \cref{eq:general-obj} into paths or updates. For example, in
   \cref{fig:toy-tree}, we could have chosen to decompose the tree into the two
   paths (3,2,1,4,6) and (5,4). Similarly, it is not necessarily advantageous to
-  decompose $\Dkk = \Dk\Dun$, and \cref{ex:tree-laplacian} does not. Different
+  decompose $\Dkk = \Dun\Dk$, and \cref{ex:tree-laplacian} does not. Different
   decompositions will lead to different sequences of updates in
   \cref{eq:admm-consensus} and hence different computational efficiency.
   Especially useful are those decompositions that ``orthogonalize''
@@ -356,24 +304,7 @@ applies directly without ADMM iteration.
   linear systems that arise.
 \end{remark}
 
-In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian}, one of
+In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian,ex:weighted-spline}, one of
 the updates is given by the solution to a linear system involving a difference
 matrix plus a diagonal, along with a mean adjustment. In the next section, we
 show how these linear systems may be solved efficiently using the Kalman filter.
-
-% \subsubsection{The linear system in trend filtering}
-
-% For notational simplicity, we hide the iterate number $i_t$ and let $\bfc := \bfa + \bfu$, 
-% the $\bftheta$ step can be rewritten as 
-% \begin{equation} \label{eq:tf-linear}
-%   \htheta = \Argmin{\bftheta} \fr{2n} \norm{\bfy-\bftheta}_2^2 + \frac{\rho}{2} \norm{\Dkk \bftheta - \bfc}_2^2.
-% \end{equation}
-% The $\bftheta$ step has a closed-form solution: 
-% \begin{equation}
-% 	\htheta \leftarrow \lr{I_n + n\rho \Dkkt \Dkk}^{-1}\lr{\bfy + n\rho \Dkkt \bfc},
-% \end{equation}
-% which is a linear system. The linear system matrix $A:=I_n + n\rho \Dkkt \Dkk$ is sparse (banded) and symmetric positive definite. 
-% For unquispaced design points, the matrix $A$ is ill-conditioned, especially for high-order divided difference regularization.
-% This ill-conditioning arises from the growing sensitivity of higher-order differences to small perturbations in data, leading to significant numerical errors in computation. 
-
-% For lower-order scenarios, there are exact and direct algorithms, which are both computationally efficient and numerically stable. For example, the $k=0$ case can be solved by dynamic programming \citet{johnson2013dynamic} and the taut string method \citep{condat2013direct}, the $k=1$ scenario can be solved by the Thomas (tridiagonal matrix) algorithm. We will focus on the $k\geq 2$ cases, where the linear system is ill-conditioned and the direct algorithms are not applicable.
