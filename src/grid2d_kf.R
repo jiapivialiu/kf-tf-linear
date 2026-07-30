@@ -6,8 +6,6 @@
 #
 # ---- Function provenance ----
 # consensus_admm_grid (C++) — see consensus_admm_kf.cpp header for details
-# Kronecker penalty convention (D_nr ⊗ I_nc ; I_nr ⊗ D_nc) follows
-#   tflattices::etfgrid  (dajmcdon/tflattices)
 
 Rcpp::sourceCpp(here::here("src", "consensus_admm_kf.cpp"))
 
@@ -39,10 +37,6 @@ grid2d_kf <- function(y, korder = c(2L, 2L), lambda = 1.0,
   nr <- nrow(y)
   nc <- ncol(y)
 
-  # Column-major flattening (R default). The ADMM internally interprets the
-  # vector with "row paths" as consecutive nc-element blocks and "column paths"
-  # as stride-nc elements. This matches the Kronecker convention
-  # D = [D_nr ⊗ I_nc ; I_nr ⊗ D_nc] used by tflattices::etfgrid.
   y_vec <- as.numeric(y)
 
   result <- consensus_admm_grid(y_vec, nr, nc, k,
