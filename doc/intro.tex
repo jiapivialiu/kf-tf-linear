@@ -13,7 +13,7 @@ For any integer $m \geq 1$, $(2m-1)\th$-degree smoothing spline estimates the fu
 \end{equation}
 where $f(x)$ is a smooth function of $x$ and $f^{(m)}(x)$ is its
 $m\th$ derivative. This criterion trades matching the data with
-non-smoothness of $f$ as described by the squared-$L^2$ norm of $f^{(m)}$. In
+non-smoothness of $f$ as described by the squared $L^2$-norm of $f^{(m)}$. In
 discrete time, the representer theorem \citep[e.g.,][]{wahba1990spline,
 green1993nonparametric} shows that the solution can be found by solving the
 equivalent finite-dimensional problem
@@ -32,11 +32,11 @@ form as
 \hat{\bftheta} = \big(I_n + \lambda (D^{(m)})^\top D^{(m)}\big)^{-1} 
 \bfy.
 \end{equation}
-In the most common case, where $m=2$, and the design points are
+In the most common case, where $m=2$ and the design points are
 equally spaced, $(D^{(2)} \bftheta)_i = \theta_{i} - 2\theta_{i+1}
 +\theta_{i+2}$ is the second-order finite difference of $\bftheta$. 
 The banded structure of $D^{(m)}$ facilitates both computational
-and storage efficiency, however alternative procedures are often used.
+and space efficiency, and alternative procedures are often used as well.
 Continuing, for example, with the special case of $m=2$ and equally spaced design,
 \eqref{eq:fd-spline} is equivalent to a linear Gaussian state-space model:
 \begin{equation}
@@ -46,8 +46,10 @@ Continuing, for example, with the special case of $m=2$ and equally spaced desig
     \theta_{i+1} &= 2\theta_i -\theta_{i-1} + \zeta_i, & \zeta_i &\sim N(0, \tau^2),
 \end{aligned}
 \end{equation}
-where $\sigma^2$ and $\tau^2$ are variance parameters selected so that $\lambda
-= \tau^2 / \sigma^2$. General state-space models have a long history, dating at
+where $\sigma^2$ and $\tau^2$ are the observation and transition variances,
+respectively, whose ratio is controlled through a single hyperparameter 
+$\lambda = \tau^2 / \sigma^2$.
+General state-space models have a long history, dating at
 least to \citep{kalman1960new,kalman1961new}. To the best of our knowledge,
 \citet{wahba1978improper} first interpreted smoothing splines as a stochastic
 process, while various authors
@@ -62,11 +64,11 @@ In particular, this allows us to handle data from single-parameter exponential
 families. Second, we allow the structure of the observations to be much more general
 than locations $\bfx \in \bbR$. This includes gridded data, data observed at the
 leaves of trees, and graphs. Finally, we allow the penalty to be more general
-than the squared-$\ell_2$ norm, allowing $\ell_1$, $\ell_2$, and many other
+than the squared $\ell_2$-norm, allowing $\ell_1$, $\ell_2$, and many other
 choices. We note that, while in principle, our approach enables the Kalman
 filter to be used in a wide range of settings, we focus on the cases in which it
 is most likely to be computationally advantageous, namely exponential family
-losses, path-like data structures, and $\ell_1$ or $\ell_2$ penalties. The
+losses, path-like data structures, and $\ell_1$- or $\ell_2$-penalties. The
 techniques employed to allow these generalizations are optimization-based,
 relying on proximal algorithms and the alternating direction method of
 multipliers \citep{parikh2014proximal,boyd2011distributed}. Before describing
@@ -90,12 +92,12 @@ $\snorm{D^{(k+1)}\theta}_1$ for any integer $k>0$ have been employed, often unde
 the name of trend filtering \citep{steidl2006splines, kim2009ell_1,
 tibshirani2014adaptive}. Here, we use $k$ in combination with the $\ell_1$-norm
 rather than $m$ with the squared $\ell_2$-norm to emphasize the relation
-$(k+1)/2=m$ where optimizing Gaussian loss with the former and $D^{(k+1)}$ leads
-to discrete splines of degree $k$ while for odd $k$, $D^{(m)}$ and the latter
-leads to splines of degree $k$. For $k=0$, this is a special case of the fused lasso
+$(k+1)/2=m$. Optimizing Gaussian loss with the former and $D^{(k+1)}$ leads
+to discrete splines of degree $k$; while for odd $k$, $D^{(m)}$ and the latter
+lead to splines of degree $k$. For $k=0$, this is a special case of the fused lasso
 \citep{tibshirani2005sparsity}, often called total variation denoising
 \citep{rudin1992nonlinear}; and if the design points lie along a line, a number
-of efficient algorithms are available to solve the optimization problem exactly
+of direct algorithms are available to solve the optimization problem exactly
 in linear time \citep{davies2001local, condat2016fast, condat2013direct,
 BarberoSra2018, johnson2013dynamic}. 
 
@@ -106,53 +108,63 @@ lines and gridded data, though the first extends their results to general graphs
 with Gaussian loss, while the second focuses on lines and grids with loss
 function $\ell(\theta_i) = \theta_i + y_i^2 e^{-\theta_i}$.
 \Citet{BassettSharpnack2018} considers density estimation on geometric networks,
-using a fused lasso penalty, and \citet{sadhanala2024exponential} explores
-single-parameter exponential family losses with $\ell_1$ on gridded data. That
-work provides theoretical guarantees for many of the problems considered here,
-though the algorithmic approach is unrelated to the Kalman Filter proposal, and
-is not competitive in terms of computational efficiency. Also related, though
+using a fused lasso penalty. \citet{sadhanala2024exponential} explores
+single-parameter exponential family losses with $\ell_1$-penalty on gridded data,  
+which provides theoretical guarantees for many of the problems considered here.
+Also related, though
 much less general, is the work of \citet{Yen02042020}, who examine a related
-alternating direction method of multipliers decomposition but focus on the case
-of fused lasso.
+alternating direction method of multipliers decomposition but focus on the 
+specific case of fused lasso.
 
 \paragraph{Notation.}
 
-As before, let $\theta_i = \theta(x_i)$ be the parameters of interest at each
+For positive integers $m$, the notation $[m]$ denotes the set
+\smash{$\{1, 2, \dots, m\}$}.
+As before, let $\theta_i = \theta(x_i)$ be the parameter of interest at each
 design point $x_i$, $i \in [n]$. We allow the design points, $x_i \in
-\mathcal{G}$ to be arbitrary locations in a general set $\mathcal{G}$.
-In one dimension define the difference operator $D^{(1)}$ by
+\mathcal{G}$, to be an arbitrary location in a general set $\mathcal{G}$.
+In one dimension, define the difference operator $D^{(1)}$ by
 \begin{equation}
   (D^{(1)} \theta)_i = \theta_{i+1} - \theta_{i} \text{ for all }
-  i\in [m-1],\ \theta \in \reals^m, 
+  i\in [m-1], 
 \end{equation}
-where $m>1$. For positive integers $m$, the notation $[m]$ denotes the set
-\smash{$\{1, 2, \dots, m\}$}. Where necessary, we will use a subscript to
+where $\theta \in \reals^m$ and $m>1$. Where necessary, we will use a subscript to
 indicate the number of columns of the divided difference operator, e.g.,
 $D^{(1)}_m$. The 
 $(k+1)\th$-order (forward) divided difference matrix $D^{(k+1)} \in
 \reals^{(n-k-1)\times n}$ is defined with the recurrence relation
 \begin{equation}
-  D^{(k+1)} = D^{(1)} D^{(k)} \text{ for } 0 < k < n-1,
+  D^{(k+1)} = D_{n-k}^{(1)} D^{(k)} \text{ for } 0 < k < n-1,
 \end{equation}
-with appropriate dimensions so that the matrix product makes sense. In the case
-that it is meaningful to consider the distance between locations, say
-$\mathcal{G}$ is a weighted graph, or $x_i \in \reals^p$, then it is necessary
-to adjust the divided difference matrix accordingly
+with appropriate dimensions so that the matrix product makes sense. 
+
+In the case that it is meaningful to consider the distance between observed signals,
+e.g., the cost of traversal in time or physical space, corresponding to 
+edges of different lengths in the graph, 
+it is necessary to adjust the divided difference matrix accordingly:  
 \begin{align}
 D_{\bfx}^{(k+1)} 
-&= D^{(1)} X^k D_{\bfx}^{(k)} 
+&= D_{n-k}^{(1)} X^k D_{\bfx}^{(k)} 
 &\text{with} 
 &&X^k =
 \diag\Big(k / \textrm{dist}(x_{k+1}, x_1),\ \dots,\ 
 k / \textrm{dist}(x_{n}, x_{n-k})\Big), 
 \end{align}
-for an appropriate distance function, and $X^k$ is a diagonal matrix. 
+where $\textrm{dist}(a, b)$ represents an appropriate distance function 
+between data points $a$ and $b$, 
+$\bfx$ is also used in the subscripts for indicating the integrated data 
+distances, and $X^k$ is a diagonal matrix. 
+Similarly, when the observed signals carry different weights,
+e.g., due to varying precision or because a node appears in multiple paths
+of the graph, it is natural to incorporate a weight vector or a diagonal weight matrix
+into the loss. We denote the vector of weights by 
+$\bfw = (w_1, \ldots, w_n)^\top$ with $w_i > 0$ for all $i \in [n]$,
+and write $\bfW = \diag(\bfw)$ for the corresponding diagonal matrix.
 
 Matrices other than the divided difference operator $D^{(k+1)}$, the specific
 diagonal matrix $X^k$, and the identity $I_n$, will be
 denoted in uppercase, boldface. Column vectors will be denoted in lowercase
 boldface, while a column of a matrix $\bfA$ will be denoted $\bfa_j$.
-
 We will also need the divided difference matrix corresponding to a subset of the
 design points. Letting $\bfS_j\in\{0,1\}^{m_j\times n}$ be a selection matrix,
 containing exactly one 1 in each row and column, we will occasionally abuse
@@ -160,23 +172,19 @@ notation and write $\bfx_j = \bfS_j\bfx$, continuing to use boldface to
 distinguish the subset from the $j\th$ element of $\bfx$, $x_j$. In this way, we
 write $D_{\bfx_j}^{(k+1)}$ to denote the divided difference matrix corresponding
 to an (ordered) subset of $\bfx$. 
+Define $\snorm{\cdot}_2$ to be the Euclidean
+norm, and denote other $\ell_p$-norms with an appropriate subscript.
+Additionally, let $\snorm{\bfa}^2_\bfA = \bfa^\top\bfA\bfa$. When clear,
+we will use $f',\ f''$ to denote componentwise first and second derivatives of a
+function $f$ respectively. We use $\onevec\{A\}$ as the indicator of the event $A$, taking
+the value one if true and zero otherwise.
 
 For the loss function $\ell : \reals^n \rightarrow\reals^n$, we will assume that
 it operates componentwise, so that for a vector $\bfa$, $\ell(\bfa) =
 (\ell_1(a_1), \ldots, \ell_n(a_n))^\top$. However, we will similarly abuse
-notation and write $\ell(\bfS_j\bfa) \in \reals^{n}$ to mean that the
+notation and write $\ell(\bfS_j^\top \bfa) \in \reals^{n}$ to mean that the
 components of  $\ell$ are evaluated precisely at the corresponding entries of
-$\bfa$ selected by $\bfS_j$. So for example, if
-$n=5$, and $\bfS_j$ selects the second and fourth elements of $\bfa$, then 
-$\bfS_j^\top\ell(\bfS_j\bfa) = (0, \ell_2(a_2), 0, \ell_4(a_4), 0)^\top$.
-
-Define $\snorm{\cdot}_2$ to be the Euclidean
-norm, and denote other $\ell_p$ norms with an appropriate subscript.
-Additionally, let $\snorm{\bfa}^2_\bfA = \bfa^\top\bfA\bfa$. When clear,
-we will use $f',\ f''$ to denote componentwise first and second derivatives of a
-function $f$. We use $\onevec\{A\}$ as the indicator of the event $A$, taking
-the value one if true and zero otherwise.
-
+$\bfa$ selected by $\bfS_j$. 
 
 \subsection{The general problem, contributions, and organization}
 \label{sec:general-problem}
@@ -191,11 +199,12 @@ general form, for $k>0$
 \sum_{j=1}^J\lambda_j h_j\big(D_{\bfx_j}^{(k)} \bfS_j \bftheta \big).
 \end{alignedat}
 \end{equation}
-We assume that $\bfx$ can be grouped into $J$ paths, where each path $j$
+We assume that $\bfx$ can be covered by $J$ paths, where each path $j$
 contains $m_j$ points, $j=1,\dots,J$, and $\bfS_j$ selects the entries of
-$\bftheta$ corresponding to the $j\th$ path. We also assume that there is a
-natural ordering of $\bfx_j$. It is not necessary for the $J$ paths to be a
-partition of $\bfx$. For example, if $\mathcal{G}$ is a grid graph in 2
+$\bftheta$ corresponding to design points on $j$, i.e., $\bfx_j$. 
+We also assume that there is a natural ordering of $\bfx_j$. 
+It is not necessary for the $J$ paths to be a partition of $\bfx$. 
+For example, if $\mathcal{G}$ is a grid graph in 2
 dimensions, then each row and column of the grid may correspond to a path.
 Another example, which we will return to later, is when $\mathcal{G}$ is a tree,
 and each path corresponds to a root-to-leaf path. In each case, $\bfx_j$
@@ -207,380 +216,51 @@ exploit two properties of the objective. First, because the penalty decomposes
 over paths, the objective is amenable to the consensus form of the alternating
 direction method of multipliers (ADMM) optimization
 algorithm~\citep{bertsekas1989parallel, nedic2009distributed,
-boyd2011distributed}, in which we have $J$ copies of the parameter of interest
+boyd2011distributed}, in which we have at most $J$ copies of the parameter of interest
 $\bftheta$, one for each path. Second, because the loss is twice differentiable,
-we can use a proximal Newton method to handle the inner optimization. Combining
+we can use the proximal Newton method to handle the inner optimization. Combining
 these two ideas yields a primal problem that resembles \cref{eq:fd-spline} along
 each path. 
 
 The main contributions of this manuscript are as follows:
 \begin{itemize}
-  \item We leverage consensus ADMM combined with proximal Newton methods to 
+  \item We leverage consensus ADMM combined with proximal Newton to 
   solve a wide range of convex optimization problems with divided difference
   penalties.
   \item We propose a Kalman filter-based algorithm to solve the linear
-  system arising from the primal update of the ADMM algorithm.
-  \item We demonstrate that for certain types of unevenly spaced data, the
-  Kalman filter algorithm is more numerically stable than traditional matrix
-  inversion methods while sacrificing little in terms of computational
-  efficiency. It is naturally $O(n)$ for any $k$, and naturally takes advantage
-  of the banded structure of $D^{(k+1)}$.
+  system arising from the primal subproblem of ADMM, or directly from
+  rewriting the main objective as a quadratic problem.
+  \item We establish that the Kalman filter algorithm is more numerically 
+  stable than traditional matrix inversion methods while sacrificing little in 
+  terms of computational efficiency. It is naturally $O(n)$ for any $k$, and 
+  naturally takes advantage of the banded structure of $D^{(k+1)}$.
+  This advantage is particularly pronounced in two settings:
+  (i) when the design points $\bfx$ are unevenly spaced, so that the divided 
+  difference matrix $D_{\bfx}^{(k+1)}$ incorporates distance-dependent scaling 
+  via $X^k$; and 
+  (ii) when the signals carry heterogeneous weights $\bfw$, incorporated into 
+  the loss through $\bfW = \diag(\bfw)$, e.g., due to varying precision or 
+  overlapping paths.
   \item We provide empirical results to validate the accuracy and
   computational efficiency of the proposed algorithm in synthetic settings, to
   directly illustrate the advantages of the KF over standard linear system
   approaches.
   \item We demonstrate the utility of the general framework on several real data
-  sets with optimization objectives of the form \cref{eq:general-obj}, including
+  sets with optimization objectives of the form in \cref{eq:general-obj}, including
   gridded satellite data and estimation of the instantaneous reproduction number
   for infectious disease.
 \end{itemize}
 
 The remainder of this manuscript is organized as follows. 
-\cref{sec:methods} introduces background of the general algorithmic framework 
-to solve complicated data structures with intersecting paths and essential methods 
-to solve individual paths. 
+\cref{sec:methods} introduces the consensus ADMM decomposition for 
+complicated data structures with intersecting paths and the Kalman filter 
+for solving the linear systems on individual paths. 
 Several examples are included to illustrate the scenarios where the proposed algorithm 
-is appropriate to apply and scenarios where it is not. 
-Extended discussion follows to explain the general class of problems and the
-general algorithmic framework that is appropriate to solve with the proposed algorithm.
+is appropriate to apply.
 \cref{sec:exp} presents synthetic experiments to compare the numerical stability 
 and computational efficiency of our implementation of the proposed solver with standard 
 linear system solvers.
 In \cref{sec:data}, we apply our general framework to several real data sets, including 
-gridded satellite data and estimation of the instantaneous reproduction number for 
-infectious disease. 
-\cref{sec:disc} concludes with potential extension and limitations of our 
-approach.
-
-
-% \djmcomment{Next paragraph is a sketch to be used elsewhere.}
-%
-
-
-
-
-% For
-% Bohlmann-Whittaker (BW) filter
-% \citep{bohlmann1899ein,whittaker1922new,tibshirani2022divided},
-% exponential-family trend filtering on lattices \citep{sadhanala2024exponential},
-% and trend filtering with weighted Poisson loss \citep{liu2024rtestim}. 
-% % property 1: computational efficiency
-%  While there are many generic solvers for convex
-% optimization problems, specialized algorithms can solve specific problems more
-% efficiently, e.g., the dynamic programming algorithm proposed by
-% \cite{johnson2013dynamic} and the specialized alternating direction method of
-% multipliers (ADMM) proposed by \cite{ramdas2016fast}, which yield faster
-% convergence and reduced time complexity than the generic solvers. 
-% % property 2: flexibility
-% The divided difference operator is flexible to capture various degrees of
-% polynomial smoothness by setting an arbitrary order of divided difference,
-% making it a powerful and flexible tool to filter out the time-varying, spatial,
-% or spatio-temporal evolutions in data. 
-% % applications 
-% The trend filtering regularization has been applied to locally adaptive
-% sequential signal denoising in various domains; for example, spectroscopic and
-% time-domain analyses \citep{politsch2020trend}, network traffic prediction
-% \citep{xia2020trend}, and adaptive signal denoising for financial time series
-% forecasting \citep{park2020improved}. Other applications of the divided
-% difference penalty include adaptive image interpolation \citep{sanchez2019new}
-% and gradient-domain image processing \citep{perez2023poisson}. 
-
-% \subsection{Spline smoothing and linear state-space models}
-% \label{sec:state-space}
-
-% Our research extends the studies that solve the spline smoothing using the KF algorithm. 
-% %KF algorithm has been widely used in the different scenarios, e.g., \citet{}. 
-% %Cubic smoothing splines, a penalized least squared problem with a roughness penalty on the second derivative of parameters, was laid by \cite{Reinsch1967}. 
-% %Existing implementation of KF can solve large problem sizes efficiently, e.g., \citet{} in Fortran. 
-
-
-% \subsubsection{Connection between the state-space models and the linear system with divided difference}
-
-% With the observation of the connection between the continuous-time and the
-% discrete-time spline smoothing
-% \citep{whittaker1922new,schoenberg1964spline,tibshirani2022divided}, we extend
-% the previous application of KF for solving the smoothing splines on (the tensor
-% product of) equispaced design points to the discrete-time spline smoothing with
-% unequally spaced design. Specifically, we study the equivalence between the
-% discrete-time spline smoothing with divided difference regularization and the
-% linear state-space model. This equivalence allows us to leverage KF algorithm to
-% solve the objective of interest in \eqref{eq:general-obj} efficiently. 
-
-% In discrete-time spline smoothing, the objective is to minimize the sum of
-% squared residuals and a penalty term involving the second-order finite
-% differences of the smoothing function. This can be approximated by a state-space
-% model where the observation equation relates the observed data to the state
-% variable, and the state equation imposes a smoothness constraint through finite
-% differences.
-
-% By establishing this connection, we can apply the algorithms for linear
-% state-space models to solve spline smoothing problems. This approach avoids
-% inverting large matrices directly, and instead updates low-dimensional
-% covariance matrices of state vectors recursively. Thus, it provides a
-% computationally efficient and numerically stable method for obtaining smooth
-% estimates of the underlying signal, especially for higher-order trend filtering
-% where traditional methods may struggle with ill-conditioning.
-
-% Consider the estimator of $\bftheta$ is a vector of its evaluation at the design
-% points $x=(x_1,\dots,x_n)$. The equivalence between minimizing the following
-% objective 
-% \begin{equation}
-%   \sumt \lr{y_t - \theta_t}^2 + \lambda \norm{\Ddo\bftheta}_2^2,
-% \end{equation}
-% and the state space model 
-% \begin{equation}
-%   \begin{split}
-%     y_t = \theta_t + \varepsilon_t,& \quad \varepsilon_t \sim N(0, \sigma^2), \\
-%     \theta_t = 2\theta_{t-1} - \theta_{t-2} + \zeta_t,& \quad \zeta_t \sim N(0, \tau^2),
-%   \end{split}  
-% \end{equation}
-% where $\Ddo_{t,:}$ is the $t$-th row vector of $\Ddo$, $t=3,\dots,n$, holds for $\lambda = \tau^2 / \sigma^2$. 
-
-% % discrete splines with order k+1; equispaced TF with degree k
-% Generalize the second-order divided difference on the smoothing term or the
-% state transition equation to the $(k+1)$st order. The objective in
-% \eqref{eq:tf-linear} is equivalent to the following state space model:
-% \begin{equation} \label{eq:tf-state-space}
-%   \begin{split}
-%     y_t = \theta_t + \varepsilon_t,& \quad \varepsilon_t \sim N(0, \sigma^2), \\
-%     \Dkk_{t,:}\theta = \zeta_t,& \quad \zeta_t \sim N(0, \tau^2).
-%   \end{split}  
-% \end{equation}
-
-
-% % the scope of objectives
-% In this manuscript, we study a specialized algorithm for the linear system with
-% divided difference regularization on path-like structures--—lines, hierarchical
-% (root-to-leaf tree) paths, and high-dimensional grid paths, e.g., stock prices,
-% protein sequences, phylogenetic trees, GPS trajectories, and MRI/CT scan pixels.
-% This algorithm is able to solve a series of convex optimization problems with
-% divided difference regularization, which share a general objective that will be
-% defined in \cref{sec:general-obj}. 
-% % existing methods
-% The linear system with the well-conditioned, sparse (band-limited) matrices can
-% be computed accurately and efficiently using the existing algorithms, for
-% example, factorization-based solvers (e.g., QR decomposition and Cholesky
-% decomposition), iterative solvers (e.g., Krylov subspace methods such as
-% conjugate gradient), specialized banded solvers (e.g., Thomas algorithms for
-% tridiagonal matrices), and etc. 
-% % limitation of existing methods 
-% However, the linear system matrix can be ill-conditioned for unequally spaced
-% temporal data collected over a long period, for example, signals may be densely
-% clustered in a small time intervals while sparse in others. This leads to small
-% time differences between signals observed at consecutive timestamps despite a
-% large overall time span of the signal sequence. This causes the constructed
-% divided difference matrix to be ill-conditioned, which can lead to significant
-% numerical instability in the solution of the linear system. Compared to
-% alternatives, factorization-based solvers (e.g., QR, Cholesky) provide
-% deterministic and exact solutions up to floating-point error. For banded
-% matrices, specialized factorization routines exploit the nonzero band structure,
-% reducing time and memory costs from cubic in $n$ to roughly $O(nb^2)$, where $b$
-% is the bandwidth. In cases of narrow bands relative to $n$, this is nearly
-% linear in practice. Sparse QR factorization, implemented via orthogonal
-% transformations, is more numerically robust than Cholesky and is the natural
-% choice for least squares and rectangular system. However, it typically requires
-% more time and memory usage than Cholesky on the same sparsity pattern due to
-% additional fill-in and storage of Householder vectors
-% \citep{golub2013matrix,davis2011spqr}. In practice, with a good fill-reducing
-% elimination ordering (i.e., a proper permutation of rows and columns of a sparse
-% matrix in row reduction that minimizes the amount of fill-in during the
-% factorization process) and a well-conditioned symmetric positive definite (SPD)
-% matrix, sparse Cholesky is often the fastest and most memory-efficient direct
-% solver. However, it can fail in the extreme cases of ill-conditioning, leading
-% to significant numerical errors or even failure to converge
-% \citep{davis2006direct,higham2002accuracy}. 
-
-% ----------- Potentially resurrect in the KF section ------------
-
-% % proposed solver
-% We propose a solver for the linear systems with divided difference
-% regularization that significantly alleviates the numeric instability in
-% ill-conditioned scenarios while maintaining high computational efficiency. 
-% % proposed solver and advantages: to be modified 
-% The proposed algorithm is based on Kalman filter (KF)
-% \citep{thiele1880om,kalman1960new,kalman1961new}, which is a recursive algorithm
-% that estimates the state of a dynamic system from a series of noisy
-% measurements. The KF algorithm is particularly well-suited for solving the
-% linear systems with banded divided difference matrices, as it can efficiently
-% leverage the banded structure through the state transition in the state-space
-% models. %\citep{sarkka2013bayesian}
-% The numeric stability of the KF algorithm is achieved by manipulating the
-% covariance matrices of the state estimates, dealing with much lower dimensions
-% compared to the dimension of the original linear system matrix. The proposed
-% algorithm is implemented in the \texttt{glmgen/trendfilter} GitHub repository
-% wrapped up as an R package. Other efficient implementations of KF include the R
-% package \texttt{FKF} implementation in C \citep{FKF2024} and the Fortran script
-% by \citet{hpfilt}. Our implementation is designed to be efficient and scalable,
-% allowing it to handle large-scale problems with high-order divided difference
-% regularization in a numerically stable manner, even in the presence of
-% ill-conditioning, while maintaining high computational efficiency.
-
-% % brief experimental results
-% We compare the proposed solver with the sparse QR and Cholesky decomposition in
-% terms of numeric accuracy and computational time in synthetic experiments, and
-% find that our solver more accurately recovers the ``true'' patterns of the
-% underlying parameters in more ``extremely'' ill-conditioned scenarios than the
-% other solvers with efficient computation maintained. Interesting findings in the
-% existing works show close connection between KF and the classical matrix
-% factorizations. The recursive KF update of the state covariance can be
-% interpreted as maintaining a Cholesky factorization of the symmetric positive
-% definite covariance matrix \citep{kohn1989fast}, and the forward and
-% back-substitution steps of the Cholesky decomposition are equivalent to the
-% forward filtering and backward smoothing steps of KF
-% \citep{eubank2002equivalence}. The computation of the Kalman gain corresponds to
-% applying orthogonal transformations akin to those used in QR factorization
-% \citep{urrea2021kalman}.
-
-% % scope of the manuscript
-% Coupled with the proximal algorithms and alternating direction method of
-% multipliers (ADMM) \citep{parikh2014proximal,boyd2011distributed}, the proposed
-% linear system solver is capable to solve a wide range of convex optimization
-% problems with divided difference regularization on path-like data structures
-% under a general algorithmic framework discussed in  \cref{sec:algo}. The
-% following motivating example in  \cref{sec:example} illustrates a typical
-% objective we aim to solve in the manuscript. The general scope of objectives
-% will be defined shortly in  \cref{sec:general-obj}. 
-
-
-
-% -------- Cut from here --------
-
-
-% \subsection{A motivating example}
-% \label{sec:example}
-
-% We consider the BW filter as a motivating example. There have been researches
-% for decades on the problem given different name in various domains, for example,
-% \citet{bohlmann1899ein,whittaker1922new} proposed the problem separately in 1899
-% and 1922, \citet{tibshirani2022divided} later named the problem after their
-% names as ``Bohlmann-Whittaker filter''. Other researches include that
-% \citet{hodrick1997postwar} proposed Hodrick-Prescott (HP) filter to extract the
-% trend in econometric time series, whose relationship to penalized spline
-% smoothing was demonstrated by \citet{paige2010hodrick}, and it is a special case
-% of the BW filter with second-order divided difference regularization. 
-
-% % define the problem
-% We denote the problem as BW filter in this manuscript. This problem has a
-% closed-form solution and can be rewritten as a linear system. Here is the
-% definition of the $(k+1)$st-order BW filter on parameters $\bftheta$
-% \citep{tibshirani2022divided}: 
-% \begin{equation}\label{eq:bw}
-%     \begin{split}
-%         \htheta_{\mathrm{BW}} = \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \snorm{\Dkk\bftheta}_2^2, 
-%     \end{split}
-% \end{equation}
-% where $\bfy\in\bbR^n$ are the signals observed at equispaced design points
-% $x=(x_1,\dots,x_n)$, and $\lambda>0$ is the tuning parameter (or hyperparameter)
-% balancing goodness of fit and smoothness penalty. For $k=0,1,2,\dots$, divided
-% difference operator of the $(k+1)$st order is a banded matrix defined as
-% $\Dkk\in\bbR^{(n-k-1)\times n}$ whose nonzero band is ${k+1\choose \ast}$ with
-% alternating signs for $\ast={0,\dots,k+1}$.
-
-% The third-order divided difference operator $\Dtr\in\bbR^{(n-3)\times n}$ has
-% non-zero band $(-1,3,-3,1)$ resulting in piecewise quadratic trend filtering
-% estimates. It is equivalent to the following linear system 
-% \begin{equation}
-%     \lr{I_n + n\lambda \lr{\Dtr}^{\top} \Dtr} \htheta_{\mathrm{BW}} = \bfy,
-% \end{equation}
-% which is of the form $A \bftheta = \bfb$ with a closed-form solution $\htheta =
-% A^{-1} \bfb$ and a sparse (banded), symmetric positive definite system matrix
-% $A$. \cref{fig:motivating} shows how the BW estimates vary with tuning
-% parameters on averaged daily temperature data in the ``KAMLOOPS A'' station in
-% British Columbia in Canada in 2024.
-% \begin{figure}
-%     \centering
-%     \includegraphics[width=0.9\textwidth]{fig/temp-motivating.pdf}
-%     \caption{BW filter estimates with various smoothness. Averaged daily
-%     temperature signals are displayed in the gray dots. BW filter estimates with
-%     20 tuning parameters ($\lambda\in(0, 1628)$ equispaced in a log scale) are
-%     shown in the colorful curves. Smaller tuning parameters correspond to
-%     lighter colors.}
-%     \label{fig:motivating}
-% \end{figure}
-
-% \subsection{Generalized optimization objective}
-% \label{sec:general-obj}
-
-% The general optimization objective of interest with divided difference
-% regularization is formulated in \eqref{eq:general-obj} as follows. It is
-% adaptive to various path-like data structures beyond univariate sequential data.
-% The flexibility of high-order divided difference and norm types allows for the
-% modeling of various degrees of polynomial smoothness with different types of
-% regularization. The loss function in \eqref{eq:general-obj} can be versatile to
-% handle different types of data fidelity beyond the least squares loss. Given
-% observed data $\bfy \in \bbR^n$, we aim to estimate the underlying parameters
-% $\bftheta \in \bbR^n$ by solving the minimization problem: 
-% \begin{equation} \label{eq:general-obj}
-%     \htheta = \Argmin{\bftheta} g_{\bfy}(\bftheta) + \sum_{j=1}^J \lambda_j 
-%     \norm{D^{(\bfx_j,k_j+1)}\bftheta_j + c_j}_{p_j}^{q_j}, 
-% \end{equation}
-% where $\bftheta\in\bbR^n$ is a vector of all parameters of interest,
-% $\bftheta_j\in\bbR^{n_j},n_j\leq n$ is a vector of parameters on path $j$,
-% $\lambda_j > 0$ is a tuning parameter balancing the goodness of fit and the
-% $j$-th smoothness penalty, $c_j\in\bbR^{n_j}$ introduces the mean adjustment on
-% the divided difference of parameters on path $j$, $j=1,\dots,J$.
-
-% For path $j=1,\dots,J$, $D^{(\bfx_j,k_j+1)}$ is the $(k_j+1)$st-order divided
-% difference operator regularizing the sequential smoothness of $\bftheta_j$ along
-% path $j$ on arbitrary design points $\bfx_j=(x_{j,1},\dots,x_{j,n_j})$. Define
-% the $(k+1)$st-order univariate divided difference operator with arbitrary design
-% $\bfx$ recursively as 
-% $$D^{(\bfx, k+1)} := D^{(1)} X^k D^{(\bfx,k)}$$ with $X^k =
-% \diag\lr{\frac{k}{x_{k+1}-x_1}, \frac{k}{x_{k+2}-x_2}, \cdots,
-% \frac{k}{x_{n}-x_{n-k}}}$ and the leading matrix $D^{(1)} \in
-% \{-1,0,1\}^{(n-k-1)\times(n-k)}$. 
-
-% The loss function and regularization term are expanded as follows: 
-% \begin{itemize}
-%     \item $g_{\bfy}(\bftheta)$ is a loss function that measures the data
-%     fidelity of the estimate of $\bftheta$ given the observed data $\bfy$. It
-%     can be any closed, proper convex, and continuously differentiable function.
-%     For example, the mean squared loss or Gaussian loss
-%     $\frac{1}{2n}\sum_{i=1}^n\lr{y_i-\theta_i}^2$, the Poisson loss
-%     $\frac{1}{n}\sum_{i=1}^n -y_i \theta_i + \exp(\theta_i)$, and logarithmic
-%     loss $\frac{1}{n}\sum_{i=1}^n - \lr{y_i \log(\theta_i) +
-%     (1-y_i)\log(1-\theta_i)}$ are all feasible choices. Low-rank design matrix
-%     $X\in \bbR^{n \times m}$ can also be included in the mean squared loss,
-%     i.e., $\frac{1}{2n}\norm{\bfy - X\bftheta}_2^2$.
-%     \item $\norm{\cdot}_{p_j}^{q_j}$ denotes a norm (or quasi-norm) that can be
-%     used to impose different types of regularization, such as $\ell_1$,
-%     $\ell_2$, or $\ell_\infty$ norms. The parameter $p_j$ specifies the type of
-%     norm used, where $p_j=1$ corresponds to the $\ell_1$ norm and $p_j=2$
-%     corresponds to the $\ell_2$ norm. The parameter $q_j$ specifies the power to
-%     which the norm is raised, allowing for additional flexibility in the
-%     regularization. For example, setting $q_j=2$ would correspond to squaring
-%     the norm, which can be useful for certain types of smoothness constraints.
-%     The frequently used ones are $(p_j, q_j) = (1,1)$, $(2,1)$, and $(2,2)$.
-%     \item The divided difference regularization is applied to each path for
-%     path-like data structures. For example, for hierarchical trees, the divided
-%     difference operator can be applied to each branch of the tree, enabling the
-%     modeling of smooth transitions along the hierarchical levels. For images,
-%     smoothness constraints to be imposed in both horizontal and vertical
-%     directions for the two-dimensional pixel grids. There can be a mean or bias
-%     adjustment vector used to center the divided differences of parameters. 
-%     \item Data can be unevenly spaced, i.e., with unequal edge length between
-%     chain, tree, or lattice nodes. The divided difference operator will be
-%     adjusted by data locations $\bfx_j$ accordingly, denoted by $D^{(\bfx_j,
-%     k_j+1)}$ for a single path $j=1,\dots,J$. 
-% \end{itemize}
-
-
-% \subsection{Main contributions}
-
-% The main contributions of this manuscript are as follows:
-% \begin{itemize}
-%     \item We propose a novel Kalman filter-based algorithm to solve linear
-%     systems arising from nonparametric regression problems regularized by
-%     divided differences on general path-like data structures.
-%     \item For the numerically challenging problems with unevenly space data
-%     collected from long time spans but dense clusters, the Kalman filter
-%     algorithm provides a numerically stable solution to the linear system,
-%     addressing the challenges of traditional matrix inversion methods. 
-%     \item The proposed algorithm leverages the banded structure of the divided
-%     difference matrices to achieve linear-time computational complexity,
-%     offering significant improvements in efficiency. 
-%     \item We provide empirical results to validate the accuracy and
-%     computational efficiency of the proposed algorithm on trend filtering,
-%     highlighting its potential for broader applications in optimization problems
-%     with high-order divided difference regularization. 
-% \end{itemize}
+gridded weather station data for spatial temperature estimation and 
+the instantaneous reproduction number estimation for infectious disease. 
+\cref{sec:disc} concludes with further discussion on our approach.

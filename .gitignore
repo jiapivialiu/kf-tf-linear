@@ -7,9 +7,13 @@
 .synctex.gz
 .Rproj
 .vscode/
-renv/library
-renv/staging
-.Rprofile
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/sandbox/
+renv/staging/
 *.Rproj
 
 ## Core latex/pdflatex auxiliary files:
@@ -338,5 +342,3 @@ TSWLatexianTemp*
 # option is specified. Footnotes are the stored in a file with suffix Notes.bib.
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
-
-ref/dissertation/

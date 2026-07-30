@@ -1,7 +1,26 @@
 \section{More details on the experimental results}
 \label{sec:exp-acc}
 
-The details of the experimental results are discussed in this section.
+This section provides additional experimental details supporting
+\cref{sec:exp}. Beyond relative MAE, we also record MSE, relative MSE, MAE,
+and the proportion of correct estimation (PCE). Writing
+$\hat{\bftheta}$ for the estimated signal and $\bftheta$ for the truth,
+\begin{equation}
+  \begin{split}
+    \text{MSE} &= \sum_{i=1}^n (\hat{\theta}_i-\theta_i)^2, \quad
+    \text{Relative MSE} = \frac{\text{MSE}}{\sqrt{\sum_{i=1}^n \theta_i^2}}, \\
+    \text{MAE} &= \sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert, \quad
+    \text{Relative MAE} = \frac{\text{MAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
+  \end{split}
+\end{equation}
+A coordinate is counted as correctly estimated if
+$\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}$, and
+\begin{equation}
+  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}\right\}.
+\end{equation}
+\cref{fig:prop-success} reports PCE across problem configurations.
+MSE, relative MSE, and MAE lead to the same qualitative ranking of solvers
+as relative MAE.
 
 \begin{figure}[t]
   \centering

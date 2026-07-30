@@ -50,24 +50,28 @@ This experimental design is a full factorial, with the sampling process repeated
 
 \subsection{Evaluation metrics}
 
-Let $\hat{\bftheta}$ denote the estimated signal. The numeric accuracy of each solver is evaluated by mean squared error (MSE), relative MSE, mean absolute error (MAE), and relative MAE comparing the estimated signal $\hat{\bftheta}$ with the true signal $\bftheta$ defined as follows:
+Let $\hat{\bftheta}$ denote the estimated signal. Our primary accuracy metric is
+the relative mean absolute error (relative MAE),
 \begin{equation}
-  \begin{split}
-    \text{MSE} &= \sum_{i=1}^n (\hat{\theta}_i-\theta_i)^2, \quad
-    \text{Relative MSE} = \frac{\text{MSE}}{\sqrt{\sum_{i=1}^n \theta_i^2}}, \\
-    \text{MAE} &= \sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert, \quad
-    \text{Relative MAE} = \frac{\text{SMAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
-  \end{split}
+  \label{eq:rel-mae}
+  \text{MAE} = \sum_{i=1}^n \lvert \hat{\theta}_i-\theta_i\rvert, \qquad
+  \text{Relative MAE} = \frac{\text{MAE}}{\sqrt{\sum_{i=1}^n \lvert \theta_i\rvert}}.
 \end{equation}
-We also measure the proportion of correct estimation (PCE). The estimated signal is considered ``correct'' if it is within a tolerance of the true signal, i.e., $\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}$ for all $i=1,\dots,n$. Define the proportion of correct estimation as the number of ``correct'' estimates divided by the total number of locations: 
+We also use the proportion of correct estimation (PCE), defined as
 \begin{equation}
-  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}\right\}.
+  \label{eq:pce}
+  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}\right\},
 \end{equation}
+which counts the fraction of coordinates estimated within a given tolerance.
+We briefly discuss PCE below as a diagnostic for solver reliability.
+Detailed per-instance PCE results are reported in \cref{fig:prop-success} in
+\cref{sec:exp-acc}. Other metrics (MSE, relative MSE, MAE) yield the same
+qualitative conclusions and are also given in \cref{sec:exp-acc}.
 
 % Problematic behavior of QR and Cholesky in ill-conditioned systems
 When $\bfx$ is highly nonuniform, high variance spacing can render
 $(\Dk_\bfx)^\top \Dk_\bfx$ severely ill-conditioned. In these cases, the sparse
-Cholesky decomposition tends lose significant digits as conditioning worsens and
+Cholesky decomposition tends to lose significant digits as conditioning worsens and
 lacks pivoting in the SPD setting, reducing robustness near rank-deficiency. On
 the other hand, sparse QR accumulates numeric error through fill-in and
 pivoting, and can incur higher time and memory costs on the same sparsity
@@ -109,25 +113,24 @@ The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/accuracy-k.pdf}
-  \caption{Relative MSE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Mean relative MSE of all design scales over 30 replicates are displayed as dots, and the corresponding standard errors are displayed as error bars. Both axes are on logarithmic scale.}
+  \caption{Relative MAE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Mean relative MAE of all design scales over 30 replicates are displayed as dots, and the corresponding standard errors are displayed as error bars. Both axes are on logarithmic scale.}
   \label{fig:acc-per-k}
 \end{figure}
 
-We compare MSE, Relative MSE, MAE, and Relative MAE for those experiments with
-more than 50\% PCE across all solvers for a design configuration.
-\cref{fig:acc-per-k} displays relative MSE, averaged over all design dispersions
+\cref{fig:acc-per-k} displays relative MAE, averaged over all design dispersions
 $p$ and replications with 50\% PCE, for all problem sizes $n$, and $k=2,3$.
-Other metrics show similar results and are deferred to \cref{sec:exp-acc}. The
+Other metrics (MSE, relative MSE, and MAE) show similar results.
+The
 medians for each problem size are displayed as dots, with $\pm 1$ standard error
-shown as error bars. As problem size increases, the relative MSE of the KF
+shown as error bars. As problem size increases, the relative MAE of the KF
 decreases, while sparse Cholesky and QR increase. The KF
-solver consistently achieves the lowest relative MSE across all problem sizes
+solver consistently achieves the lowest relative MAE across all problem sizes
 and orders $k=2,3$, with sparse Cholesky being second best and sparse QR being
 the worst. For simpler scenarios with $k=2$ and for small problem sizes with
-$k=3$, the variation of relative SMSE across design scales and across replicates
+$k=3$, the variation of relative MAE across design scales and across replicates
 of KF is the smallest, while sparse Cholesky and QR exhibit larger variation.
 For large problem sizes with $k=3$, the relatively larger variation in KF
-MSE is due to summarizing variation over all design scales, while the PCE
+relative MAE is due to summarizing variation over all design scales, while the PCE
 of sparse Cholesky and QR falls below 50\% for some of these configurations,
 resulting in decreased volatility. 
 
@@ -163,16 +166,16 @@ For divided-difference orders $k\in\{4,5\}$, sparse Cholesky
 and sparse QR essentially never recover the signal: the
 proportion of correctly estimated coordinates (PCE) drops
 toward zero for every replicate, so the corresponding
-relative mean squared errors reflect catastrophic
-forward error in the factorisation rather than meaningful
+relative errors reflect catastrophic
+forward error in the factorization rather than meaningful
 statistical summaries.
 For $k\in\{2,3\}$, where the normal equations remain
 marginally tractable for direct methods, all three solvers
 achieve nontrivial PCE, but the KF solver still
-attains the lowest relative MSE at every problem size
+attains the lowest relative MAE at every problem size
 (\cref{fig:acc-per-k}).
 The gap is not a small constant factor: as $n$ grows, the
-KF relative MSE decreases, whereas Cholesky and QR
+KF relative MAE decreases, whereas Cholesky and QR
 errors increase, tracking the growth in condition
 number of $(\Dk_{\bfx})^\top\Dk_{\bfx}$ when the two-cluster
 design becomes more extreme.
@@ -184,10 +187,11 @@ multiplicative factor, and sparse QR is substantially slower
 because of fill-in and pivoting.
 The near-linear scaling of KF and Cholesky in~$n$ matches the
 $O(nk^3)$ complexity analysis.
-The practical message is that when a subroutine is
-invoked thousands of times inside ADMM or proximal Newton,
-a slightly slower but reliable inner solve is preferable to
-a faster factorisation that returns the wrong answer.
+Because the inner linear system is invoked repeatedly
+inside ADMM or proximal Newton, multiple solves at poor
+accuracy could compound errors and lead to even worse
+issues downstream, making a slightly slower but reliable
+inner solver an attractive trade-off.
 
 The dispersion parameter~$p$ modulates difficulty
 through the conditioning of the design: larger~$p$ widens

@@ -8,7 +8,7 @@ equivalence between penalized least squares and Bayesian state-space inference:
 every pathwise quadratic subproblem produced by the consensus ADMM decomposition
 can be rewritten as a posterior-mean computation in a linear Gaussian
 state-space model whose state dimension equals the divided-difference order $k$.
-The forward Kalman filter and the backward modified Bryson--Frazier smoother
+The forward Kalman filter and the backward modified Bryson-Frazier smoother
 then recover the solution in $O(nk^3)$ time without assembling or factorizing
 the full coefficient matrix.
 
@@ -39,7 +39,10 @@ no changes to the outer algorithm or its convergence guarantees.
 The framework has several limitations. First, the path-based decomposition
 requires that the penalty decomposes across paths; penalties that couple
 multiple paths simultaneously (e.g., nuclear norm regularization) fall outside
-its scope. Second, the ADMM augmentation
+its scope. More broadly, the KF solver does not handle the standard Lasso with
+a general design matrix, though it could be applied to deconvolution problems
+provided the bandwidth of the observation operator is not too wide. 
+Second, the ADMM augmentation
 parameters $\rho$ and $\gamma$ are currently fixed; adaptive strategies for
 their selection may reduce the number of outer iterations required for
 convergence. Finally, while we demonstrate the framework on trees and grids,
