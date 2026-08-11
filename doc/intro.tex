@@ -72,10 +72,12 @@ Kalman filter to be used in a wide range of settings, we focus on the cases in
 which it is most likely to be computationally advantageous, namely exponential
 family losses, path-like data structures, and $\ell_1$- or $\ell_2$-penalties.
 Additionally, despite the connection with natural splines described above, we
-will focus on pure divided difference regularization.\footnote{Because $K^{(m)}$
-has a banded inverse, it is possible to rewrite \eqref{eq:spline-solution} using
-the Woodbury matrix identity, revealing similar connections with banded
-matrices, but we will not pursue this direction further.} The techniques
+will focus on pure divided difference regularization.
+% \footnote{Because $K^{(m)}$
+% has a banded inverse, it is possible to rewrite \eqref{eq:spline-solution} using
+% the Woodbury matrix identity, revealing similar connections with banded
+% matrices, but we will not pursue this direction further.} 
+The techniques
 employed to allow these generalizations are optimization-based, relying on
 proximal algorithms and the alternating direction method of multipliers
 \citep{parikh2014proximal,boyd2011distributed}. Before describing the general
