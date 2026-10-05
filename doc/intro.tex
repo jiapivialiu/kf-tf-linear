@@ -32,6 +32,10 @@ form as
 \hat{\bftheta} = \big(I_n + \lambda (D^{(m)})^\top D^{(m)}\big)^{-1} 
 \bfy.
 \end{equation}
+Here, \(G^{(m)}=(D^{(m)})^\top D^{(m)}\) denotes the 
+divided-difference Gram matrix, and 
+\(A^{(m)}=I_n+\lambda G^{(m)}\) denotes the coefficient matrix of the 
+corresponding linear system.
 In the most common case, where $m=2$ and the design points are
 equally spaced, $(D^{(2)} \bftheta)_i = \theta_{i} - 2\theta_{i+1}
 +\theta_{i+2}$ is the second-order finite difference of $\bftheta$. 

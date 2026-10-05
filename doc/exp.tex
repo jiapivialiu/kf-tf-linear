@@ -10,13 +10,24 @@ solving linear systems as given in the optimization problem in
 We evaluate three linear system solvers on synthetic one-dimensional problems
 with divided-difference regularization: sparse QR, sparse Cholesky, and our
 modified diffuse Kalman filter (KF) solver. All solvers are invoked through a
-common \texttt{R} interface with solvers implemented in \texttt{C++}. We
-use the existing implementation of sparse QR and sparse Cholesky in
-\texttt{Eigen} and implement the modified diffuse KF solver using the
-\texttt{Eigen} library for matrix operations. The solvers are compared in terms
-of numeric accuracy and computational time on a grid of problem instances.
-Experiments are run on a MacBook Pro with an Apple M1 Pro chip, 32GB RAM, and
-macOS 14.0.
+common \texttt{R} interface with solvers implemented in \texttt{C++}.
+Sparse QR is implemented using \texttt{Eigen::SparseQR} with \texttt{COLAMDOrdering}
+and numerical column pivoting, while sparse Cholesky is implemented using Eigen's
+built-in \texttt{SimplicialLDLT}, which computes a simplicial sparse ($LDL^\top$)
+factorization with a fill-reducing ordering. We implement the modified diffuse
+KF solver using the \texttt{Eigen} library for matrix operations. This common
+\texttt{C++}/\texttt{Eigen} implementation environment provides a consistent
+basis for comparison. The solvers are
+compared in terms of numeric accuracy and computational time on a grid of problem
+instances. Experiments are run on a MacBook Pro with an Apple M1 Pro chip, 32GB
+RAM, and macOS 14.0. 
+%
+Dedicated banded Cholesky routines and optimized sparse
+packages such as \texttt{CHOLMOD} provide alternative implementations of the
+same Cholesky factorization class, with potential differences in ordering,
+storage, and computational performance, but they operate on the same
+coefficient matrix and do not remove its underlying conditioning; consequently, 
+floating-point errors may be amplified into large errors in the computed solution.
 
 \paragraph{Data generation.}
 We create a design vector $\bfx \in \mathbb{R}^n$ and a ground-truth signal
