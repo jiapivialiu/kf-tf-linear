@@ -2,42 +2,58 @@
 \label{sec:algo}
 % main body of the proposed KF algorithm
 
-The linear system of equations with well-conditioned banded matrices such as
-those in
-\cref{eq:spline-solution,eq:tfex-theta-step,eq:treeex-theta-step}
-can be solved accurately and efficiently using the existing algorithms such as
-QR and Cholesky factorizations, iterative solvers like Krylov subspace methods
-or conjugate gradient, and specialized banded solvers such as the Thomas
-algorithm for tridiagonal matrices \citep{golub2013matrix,davis2011spqr}. For
-banded matrices, specialized factorization routines exploit the nonzero band
-structure, reducing time and memory costs from $O(n^3)$ to roughly $O(nb^2)$,
-where $b$ is the bandwidth. In cases of narrow bands relative to $n$, this is
-nearly linear in practice. A sparse QR factorization, implemented via orthogonal
-transformations, is typically more numerically robust than Cholesky and is the
-natural choice for least squares and rectangular systems. However, it typically
-requires more time and memory usage than Cholesky for the same sparsity pattern
-due to additional fill-in and storage of Householder vectors
-\citep{golub2013matrix}.
+The class of applicable linear-system solvers can be narrowed according to 
+the algebraic structure of the systems considered here, including those arising from 
+\cref{eq:spline-solution,eq:tfex-theta-step,eq:treeex-theta-step}. 
+The coefficient matrix is sparse, symmetric positive definite, and banded, 
+making direct factorizations that utilize these properties the most natural candidates. 
+A sparse Cholesky-type factorization most directly exploits this structure, 
+using symmetry and positive definiteness while benefiting from the narrow 
+sparsity pattern \citep{davis2006direct}. 
+A sparse QR factorization decomposes the coefficient matrix into an orthogonal 
+factor $Q$ and an upper-triangular factor $R$, and provides an alternative direct 
+approach. It exploits sparsity without requiring symmetry or positive definiteness 
+and is therefore less susceptible to factorization breakdown caused by a loss of 
+numerical positive definiteness, although it generally requires greater computation 
+and storage for the same sparsity pattern \citep{golub2013matrix,davis2011spqr}. 
+A general sparse factorization into lower- and upper-triangular factors 
+is also applicable, but it treats the coefficient matrix as nonsymmetric and 
+therefore does not use its full structure \citep{davis2006direct}. 
+Iterative methods introduce condition-dependent convergence, preconditioning, 
+and stopping-rule effects \citep{golub2013matrix}. 
+We therefore focus on sparse Cholesky and sparse QR as representative 
+structure-exploiting and general sparse direct methods, respectively.
 
-In practice, however, the coefficient matrix of the linear system (e.g., $I_n +
-\lambda (D_\bfx^{(k)})^\top D_\bfx^{(k)}$ in \cref{eq:tfex-theta-step}) can be
-highly ill-conditioned. For example, when $\bfx$ is unequally spaced along a
-line, some regions may be densely clustered while others are sparse. Compared to
-alternatives, factorization-based solvers often provide deterministic and exact
-solutions up to floating-point error, and in practice, a good fill-reducing
-elimination ordering combined with a well-conditioned symmetric positive
-definite matrix means that sparse Cholesky is often the fastest and most
-memory-efficient direct solver. However, it can fail in the extreme cases of
-ill-conditioning, leading to significant numerical errors or even failure to
-converge \citep{davis2006direct,higham2002accuracy}. 
+Both approaches, however, operate directly on the coefficient matrix 
+and therefore remain exposed to its underlying conditioning. 
+When the input locations are highly uneven, the divided-difference coefficients 
+can differ by many orders of magnitude, and forming the Gram matrix can further 
+amplify this scale disparity through squared singular values 
+\citep{golub2013matrix}. 
+Consequently, a computed solution can have a small residual, meaning that it 
+nearly satisfies the linear system in \cref{eq:general-kf-quadratic-sol}, yet 
+have a large forward error, meaning that it differs substantially from the exact 
+solution \citep{higham2002accuracy}. 
+This limitation motivates the proposed Kalman formulation, which exploits the 
+path structure through a low-dimensional state representation and avoids 
+explicitly constructing the Gram matrix.
+%In practice, however, the coefficient matrix of the linear system (e.g., $I_n +
+%\lambda (D_\bfx^{(k)})^\top D_\bfx^{(k)}$ in \cref{eq:tfex-theta-step}) can be
+%highly ill-conditioned. For example, when $\bfx$ is unequally spaced along a
+%line, some regions may be densely clustered while others are sparse. Compared to
+%alternatives, factorization-based solvers often provide deterministic and exact
+%solutions up to floating-point error, and in practice, a good fill-reducing
+%elimination ordering combined with a well-conditioned symmetric positive
+%definite matrix means that sparse Cholesky is often the fastest and most
+%memory-efficient direct solver. However, it can fail in the extreme cases of
+%ill-conditioning, leading to significant numerical errors or even failure to
+%converge \citep{davis2006direct,higham2002accuracy}. 
 
-In contrast, the Kalman filter can be used to solve symmetric banded systems,
-like those in \cref{eq:fd-spline,eq:tfex-theta-step,eq:treeex-theta-step},
-alleviating the numerical instability in ill-conditioned scenarios while
-maintaining high computational efficiency. The numerical stability of the KF
-algorithm is achieved by manipulating the covariance matrices of the state
-transition equation, again, dealing with much lower dimensions compared to the
-dimension of the original linear system matrix. 
+The following state-space construction shows how the same systems in
+\cref{eq:fd-spline,eq:tfex-theta-step,eq:treeex-theta-step} can be solved
+through sequential operations on state and covariance matrices whose dimension
+is determined by the divided-difference order rather than by the dimension of
+the full coefficient matrix.
 
 \subsubsection{The state-space model} % a simple design with equaispaced, unweighted and univariate signals
 \label{sec:method-simple}
