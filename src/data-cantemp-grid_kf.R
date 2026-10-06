@@ -1,6 +1,6 @@
 # data-cantemp-grid_kf.R
 # Spatial temperature analysis using consensus ADMM + Kalman filter.
-# Produces fig/can-temp-grid-kf.png for comparison with fig/can-temp-grid.png.
+# Produces Figure 6 in fig/can-temp-grid-kf.png.
 
 library(ggplot2)
 library(dplyr)
@@ -51,7 +51,7 @@ kf_fit <- grid2d_kf(y = temp_grid, korder = rep(k, 2), lambda = 25.48,
                     rho = 10.0, gamma = 10.0,
                     max_iter = 20000L, tol = 1e-10)
 
-cat("grid2d_kf converged in", kf_fit$iters, "iterations\n")
+cat("grid2d_kf completed", kf_fit$iters, "iterations\n")
 
 # Map smoothed values back to coordinates
 temp_res_kf <- temp1001
@@ -63,7 +63,7 @@ for (i in 1:nrow(temp_res_kf)) {
 }
 
 # Visualize the smoothed temperature estimates (KF version)
-ggplot() +
+p_temperature <- ggplot() +
   geom_tile(data = temp_res_kf,
               aes(x = longitude, y = latitude, fill = smoothed_temperature),
               alpha = 0.8) +
@@ -83,5 +83,26 @@ ggplot() +
     legend.key.width = unit(3, "picas")
   )
 
-ggsave("fig/can-temp-grid-kf.png", width = 8, height = 6, dpi = 300)
-cat("Saved to fig/can-temp-grid-kf.png\n")
+stopifnot(
+  all(is.finite(kf_fit$theta)),
+  identical(dim(kf_fit$theta), dim(temp_grid))
+)
+final_primal_residual <- tail(kf_fit$primal_res, 1)
+final_dual_residual <- tail(kf_fit$dual_res, 1)
+cat("Final primal residual:", final_primal_residual, "\n")
+cat("Final dual residual:", final_dual_residual, "\n")
+stopifnot(
+  is.finite(final_primal_residual),
+  is.finite(final_dual_residual),
+  final_primal_residual < 1e-4,
+  final_dual_residual < 1e-4
+)
+
+out_png <- Sys.getenv(
+  "FIGURE_OUTPUT",
+  unset = here::here("fig", "can-temp-grid-kf.png")
+)
+dir.create(dirname(out_png), recursive = TRUE, showWarnings = FALSE)
+ggsave(out_png, plot = p_temperature, width = 8, height = 6,
+       dpi = 300, bg = "white")
+cat("Saved to", normalizePath(out_png), "\n")
