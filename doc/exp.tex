@@ -34,8 +34,8 @@ We create a design vector $\bfx \in \mathbb{R}^n$ and a ground-truth signal
 $\bftheta \in \mathbb{R}^n$. The locations of the design vector $\bfx$ is
 controlled by a parameter $p$ that determines the nonuniformity of the spacing
 between points. For $p \in (0,\ 1)$, $n/2$ locations are sampled uniformly
-between 1 and $np/2$ with the remaining $n/2$ locations sampled between
-$(1-p)n/2$ and $n$. In this way, the locations will be clustered into two
+between 1 and $(1-p)n/2$ with the remaining $n/2$ locations sampled between
+$(1+p)n/2$ and $n$. In this way, the locations will be clustered into two
 subintervals containing same number of locations, with a modifiable gap in
 between. This directly investigates the major source of instability in the
 linear system: high variation in the spacing of locations. Note that the same
