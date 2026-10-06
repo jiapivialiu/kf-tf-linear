@@ -32,8 +32,8 @@ figure3 <- results_main %>%
   group_by(len, k, linear_solver) %>%
   summarise(
     MAE = median(SMAE.1^2, na.rm = TRUE) / len[1],
-    MAE_low = quantile(SMAE.1^2, 0.75, na.rm = TRUE) / len[1],
-    MAE_high = quantile(SMAE.1^2, 0.25, na.rm = TRUE) / len[1]
+    MAE_low = quantile(SMAE.1^2, 0.25, na.rm = TRUE) / len[1],
+    MAE_high = quantile(SMAE.1^2, 0.75, na.rm = TRUE) / len[1]
   ) %>%
   ggplot() +
   geom_point(aes(x = len, y = MAE, color = linear_solver), shape = 20) +
@@ -60,8 +60,8 @@ figure4 <- results_main %>%
   group_by(len, k, linear_solver) %>%
   summarise(
     med_runtime = median(runtime.1 / 1e6),
-    runtime_low = quantile(runtime.1 / 1e6, 0.95),
-    runtime_high = quantile(runtime.1 / 1e6, 0.05)
+    runtime_low = quantile(runtime.1 / 1e6, 0.05),
+    runtime_high = quantile(runtime.1 / 1e6, 0.95)
   ) %>%
   ggplot() +
   geom_point(

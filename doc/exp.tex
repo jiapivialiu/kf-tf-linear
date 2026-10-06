@@ -124,7 +124,7 @@ The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/accuracy-k.pdf}
-  \caption{Relative MAE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Mean relative MAE of all design scales over 30 replicates are displayed as dots, and the corresponding standard errors are displayed as error bars. Both axes are on logarithmic scale.}
+  \caption{Relative MAE of three linear system solvers across $20$ problem sizes for $k\in\{2,3\}$. Median relative MAE over all design scales and 30 replicates is displayed as dots, with 25th--75th percentile intervals shown as error bars. Both axes are on logarithmic scale.}
   \label{fig:acc-per-k}
 \end{figure}
 
@@ -132,8 +132,8 @@ The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 $p$ and replications with 50\% PCE, for all problem sizes $n$, and $k=2,3$.
 Other metrics (MSE, relative MSE, and MAE) show similar results.
 The
-medians for each problem size are displayed as dots, with $\pm 1$ standard error
-shown as error bars. As problem size increases, the relative MAE of the KF
+medians for each problem size are displayed as dots, with 25th--75th percentile
+intervals shown as error bars. As problem size increases, the relative MAE of the KF
 decreases, while sparse Cholesky and QR increase. The KF
 solver consistently achieves the lowest relative MAE across all problem sizes
 and orders $k=2,3$, with sparse Cholesky being second best and sparse QR being
@@ -150,7 +150,7 @@ resulting in decreased volatility.
 % We report mean runtime across 3 repetitions per job per solver per
 % instance. 
 \cref{fig:time-k} displays the median runtime of all design scales over 30
-replicates as dots, with $\pm 3$ standard errors shown as error bars. Both axes
+replicates as dots, with 5th--95th percentile intervals shown as error bars. Both axes
 are on logarithmic scale. The Cholesky solver is consistently the fastest across
 all problem sizes and orders $k=2,3$, with KF being slightly slower but
 comparable, and sparse QR much slower. Both Cholesky and KF scale near-linearly
@@ -165,7 +165,7 @@ correct estimates have been excluded from the figure.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/runtime-k.pdf}
-  \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. Median runtime of all design scales over 30 replicates are displayed as dots, and the corresponding 3 times standard errors are displayed as error bars. Both axes are on logarithmic scale.}
+  \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. Median runtime over all design scales and 30 replicates is displayed as dots, with 5th--95th percentile intervals shown as error bars. Both axes are on logarithmic scale.}
   \label{fig:time-k}
 \end{figure}
 
