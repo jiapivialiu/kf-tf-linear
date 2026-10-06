@@ -27,20 +27,29 @@ results_main <- results %>%
   )
 
 # Figure 3: estimation accuracy.
-figure3 <- results_main %>%
+figure3_data <- results_main %>%
   filter(k %in% c("k = 2", "k = 3")) %>%
+  mutate(
+    log_MAE_instance = ifelse(
+      SMAE.1 > 0,
+      log(SMAE.1^2 / len),
+      NA_real_
+    )
+  ) %>%
   group_by(len, k, linear_solver) %>%
   summarise(
     MAE = median(SMAE.1^2, na.rm = TRUE) / len[1],
     MAE_low = quantile(SMAE.1^2, 0.25, na.rm = TRUE) / len[1],
-    MAE_high = quantile(SMAE.1^2, 0.75, na.rm = TRUE) / len[1]
-  ) %>%
+    MAE_high = quantile(SMAE.1^2, 0.75, na.rm = TRUE) / len[1],
+    MAE_log_se = sd(log_MAE_instance, na.rm = TRUE) /
+      sqrt(sum(is.finite(log_MAE_instance))),
+    MAE_std_low = exp(log(MAE) - MAE_log_se),
+    MAE_std_high = exp(log(MAE) + MAE_log_se)
+  )
+
+figure3_base <- figure3_data %>%
   ggplot() +
   geom_point(aes(x = len, y = MAE, color = linear_solver), shape = 20) +
-  geom_errorbar(
-    aes(x = len, ymin = MAE_low, ymax = MAE_high, color = linear_solver),
-    width = 0.05
-  ) +
   scale_y_log10(labels = label_log(digits = 2)) +
   scale_x_log10(labels = label_log(digits = 2), breaks = c(1e3, 1e4, 1e5)) +
   facet_grid(~k, scales = "free_x") +
@@ -52,30 +61,50 @@ figure3 <- results_main %>%
     legend.key.width = grid::unit(3, "picas")
   )
 
+figure3 <- figure3_base +
+  geom_errorbar(
+    aes(x = len, ymin = MAE_low, ymax = MAE_high, color = linear_solver),
+    width = 0.05
+  )
+
 ggsave(here::here("fig/accuracy-k.pdf"), figure3, width = 7, height = 4)
 
+figure3_std <- figure3_base +
+  geom_errorbar(
+    aes(x = len, ymin = MAE_std_low, ymax = MAE_std_high,
+        color = linear_solver),
+    width = 0.05
+  )
+
+ggsave(here::here("fig/accuracy-k-std.pdf"), figure3_std,
+       width = 7, height = 4)
+
 # Figure 4: runtime.
-figure4 <- results_main %>%
+figure4_data <- results_main %>%
   filter(k %in% c("k = 2", "k = 3")) %>%
+  mutate(
+    log_runtime = ifelse(
+      runtime.1 > 0,
+      log(runtime.1 / 1e6),
+      NA_real_
+    )
+  ) %>%
   group_by(len, k, linear_solver) %>%
   summarise(
     med_runtime = median(runtime.1 / 1e6),
     runtime_low = quantile(runtime.1 / 1e6, 0.05),
-    runtime_high = quantile(runtime.1 / 1e6, 0.95)
-  ) %>%
+    runtime_high = quantile(runtime.1 / 1e6, 0.95),
+    runtime_log_se = sd(log_runtime, na.rm = TRUE) /
+      sqrt(sum(is.finite(log_runtime))),
+    runtime_std_low = exp(log(med_runtime) - 3 * runtime_log_se),
+    runtime_std_high = exp(log(med_runtime) + 3 * runtime_log_se)
+  )
+
+figure4_base <- figure4_data %>%
   ggplot() +
   geom_point(
     aes(x = len, y = med_runtime, color = linear_solver),
     shape = 20
-  ) +
-  geom_errorbar(
-    aes(
-      x = len,
-      ymin = runtime_low,
-      ymax = runtime_high,
-      color = linear_solver
-    ),
-    width = 0.05
   ) +
   scale_y_log10(labels = label_log(digits = 2)) +
   scale_x_log10(
@@ -91,7 +120,32 @@ figure4 <- results_main %>%
     legend.key.width = grid::unit(3, "picas")
   )
 
+figure4 <- figure4_base +
+  geom_errorbar(
+    aes(
+      x = len,
+      ymin = runtime_low,
+      ymax = runtime_high,
+      color = linear_solver
+    ),
+    width = 0.05
+  )
+
 ggsave(here::here("fig/runtime-k.pdf"), figure4, width = 7, height = 4)
+
+figure4_std <- figure4_base +
+  geom_errorbar(
+    aes(
+      x = len,
+      ymin = runtime_std_low,
+      ymax = runtime_std_high,
+      color = linear_solver
+    ),
+    width = 0.05
+  )
+
+ggsave(here::here("fig/runtime-k-std.pdf"), figure4_std,
+       width = 7, height = 4)
 
 # Figure 7: proportion of correct estimation.
 figure7_data <- results %>%
