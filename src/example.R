@@ -64,7 +64,7 @@ cholesky_plot <- example_dat |>
 figure2 <- plot_grid(kf_plot, qr_plot, cholesky_plot, nrow = 1)
 
 ggsave(
-  here::here("fig", "exp-example-djm.pdf"),
+  here::here("fig", "exp-example.pdf"),
   figure2,
   width = 10,
   height = 6

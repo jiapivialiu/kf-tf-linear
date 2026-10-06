@@ -3,20 +3,10 @@
 Run R scripts from the repository root so their relative `data/` and `fig/`
 paths resolve correctly.
 
-| Manuscript figure | Output | Source |
-| --- | --- | --- |
-| Figure 1 | Inline TikZ; no file in `fig/` | `doc/admm.tex` (`figure` environment labelled `fig:toy-tree`) |
-| Figure 2 | `fig/exp-example-djm.pdf` | `src/example.R` |
-| Figure 3 | `fig/accuracy-k.pdf` | `src/exp/exp-plotting.R` |
-| Figure 4 | `fig/runtime-k.pdf` | `src/exp/exp-plotting.R` |
-| Figure 5 | `fig/bc-covid.pdf` | `src/data-covid19.R` |
-| Figure 6 | `fig/can-temp-grid-kf.png` | `src/data-cantemp-grid_kf.R` |
-| Figure 7 | `fig/prop_success.pdf` | `src/exp/exp-plotting.R` |
-
-## Experiment plotting code
-
-- Figure 2 is generated from `data/example-curves.rds` by `src/example.R`.
-- Figures 3 and 4 are generated from `data/results.rds` by
-  `src/exp/exp-plotting.R`.
-- No pre-existing Figure 7 generator was found in the repository. Its recovered
-  `data/results.rds` plotting code is now in `src/exp/exp-plotting.R`.
+| Figure | Script | Data | Output |
+| --- | --- | --- | --- |
+| Figure 1 | `doc/admm.tex` | Inline TikZ; no external data. | No file in `fig/`. |
+| Figure 2 | `src/example.R` | `data/example-curves.rds` | `fig/exp-example.pdf` |
+| Figures 3, 4, and 7 | `src/exp/exp-plotting.R` | `data/results.rds` | `fig/accuracy-k.pdf`, `fig/runtime-k.pdf`, and `fig/prop_success.pdf` |
+| Figure 5 | `src/data-covid19.R` | Health Infobase COVID-19 CSV downloaded at run time. | `fig/bc-covid.pdf` |
+| Figure 6 | `src/data-cantemp-grid_kf.R` | `data/world_temperatures.rda` | `fig/can-temp-grid-kf.png` |
