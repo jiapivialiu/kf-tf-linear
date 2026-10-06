@@ -54,9 +54,10 @@ where $\sigma^2$ and $\tau^2$ are the observation and transition variances,
 respectively, whose ratio is controlled through a single hyperparameter 
 $\lambda = \tau^2 / \sigma^2$.
 General state-space models have a long history, dating at
-least to \citep{kalman1960new,kalman1961new}. To the best of our knowledge,
-\citet{wahba1978improper} first interpreted smoothing splines as a stochastic
-process, while various authors
+least to \citep{kalman1960new,kalman1961new}. An early correspondence between
+Bayesian estimation on stochastic processes and smoothing splines was established
+by \citet{kimeldorf1970correspondence}, with the improper-prior perspective further
+developed by \citet{wahba1978improper}. Various authors
 \citep[e.g.][]{weinert1980stochastic,wecker1983signal,
 kohn1987new,eubank2003adaptive} have employed the Kalman filter algorithm along
 with different backward recursion smoothers to solve \eqref{eq:fd-spline}. 
@@ -102,7 +103,7 @@ lead to splines of degree $k$. For $k=0$, this is a special case of the fused la
 \citep{tibshirani2005sparsity}, often called total variation denoising
 \citep{rudin1992nonlinear}; and if the design points lie along a line, a number
 of direct algorithms are available to solve the optimization problem exactly
-in linear time \citep{davies2001local, condat2016fast, condat2013direct,
+in linear time \citep{davies2001local, condat2013direct,
 BarberoSra2018, johnson2013dynamic}. 
 
 Using path-like structures for computational efficiency have been explored in
