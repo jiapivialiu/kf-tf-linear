@@ -270,7 +270,10 @@ where $\bfw^{\frac{1}{2}}$ is the elementwise square root of $\bfw$.
 Weighted smoothing splines
 \citep{wahba1990spline,green1993nonparametric} arise when
 heteroscedastic observations or replicated measurements yield known
-precision weights $w_i > 0$. The estimator solves
+precision weights $w_i > 0$. In the discrete formulation used here, we consider
+the corresponding observation-weighted analogue of the BW filter, in which the
+weights enter the data-fidelity term rather than the divided-difference
+penalty. The estimator solves
 \begin{equation}\label{eq:weighted-spline}
 \htheta = \Argmin{\bftheta} \fr{2}\sum_{i=1}^n w_i(y_i - \theta_i)^2
 + \lambda \snorm{D^{(k)}_{\bfx}\bftheta}_2^2.

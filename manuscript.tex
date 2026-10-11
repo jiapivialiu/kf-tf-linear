@@ -19,9 +19,10 @@ Smoothing splines are a natural and convenient method for nonparametric
 regression. Using the representer theorem, the infinite-dimensional
 optimization problem that penalizes smoothness with respect to integrated squared
 derivatives, can be reduced to a finite-dimensional problem. Furthermore, the
-solution is then computable in closed form by solving a banded linear system.
-Previous work has suggested using a Kalman-filter-type algorithm as an alternative to
-the direct solution of the banded system. In this work, we modernize this
+solution is then computable in closed form by solving a linear system.
+Closely related divided-difference smoothers lead to banded linear systems, for
+which previous work has suggested using a Kalman-filter-type algorithm as an
+alternative to direct solution. In this work, we modernize this
 approach in a few directions. First, we broaden the class of problems that can
 be solved in this way, encompassing additional data structures beyond simple
 paths, alternative loss functions beyond squared error, and sparsity-inducing
@@ -33,7 +34,8 @@ wrapping core \texttt{C++} code in user-friendly \texttt{R} functions. We demons
 effectiveness of our approach through synthetic and real-world datasets.
 
 \vspace{10pt}
-\noindent Keywords: banded linear system solver $|$ Kalman filter algorithm $|$ smoothing splines
+\noindent Keywords: nonparametric regression $|$ Kalman filter $|$ splines $|$
+smoothness regularization $|$ divided differences
 
 \end{abstract}
 

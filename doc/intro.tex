@@ -16,20 +16,23 @@ $m\th$ derivative. This criterion trades matching the data with
 non-smoothness of $f$ as described by the squared $L^2$-norm of $f^{(m)}$. In
 discrete time, the representer theorem \citep[e.g.,][]{wahba1990spline,
 green1993nonparametric} shows that the solution can be found by solving the
-equivalent finite-dimensional problem
+equivalent finite-dimensional problem. Motivated by this representation, we
+consider the closely related Bohlmann--Whittaker (BW) filter and its extension
+to arbitrary design points
+\citep{bohlmann1899ein,whittaker1922new,tibshirani2022divided}, defined by the
+finite-dimensional problem
 \begin{equation}
     \label{eq:fd-spline}
   \minimize_{\bftheta}\ \sum_{i=1}^n (y_i - \theta(x_i))_2^2 + 
   \lambda \snorm{D^{(m)} \bftheta\big}_2^2,
 \end{equation}
-where $\bftheta\in\bbR^n$, $D^{(m)}$ is the $m\th$-order divided difference
-matrix (defined precisely below), and $\snorm{z}_2^2 = \sum z_i^2$. These
-problems are equivalent in the sense that the minimizers (when one exists)
-satisfy $\hat\theta_i = \hat{f}(x_i)$. The solution is then available in closed
-form as
+where $\theta$ is a function of $x$,
+$\bftheta=(\theta(x_1),\ldots,\theta(x_n))^\top\in\bbR^n$, $D^{(m)}$ is the
+$m\th$-order divided difference matrix (defined precisely below), and
+$\snorm{z}_2^2 = \sum z_i^2$. The solution is available in closed form as
 \begin{equation}
 \label{eq:spline-solution}
-\hat{\bftheta} = \big(I_n + \lambda (D^{(m)})^\top D^{(m)}\big)^{-1} 
+\hat{\bftheta} = \big(I_n + \lambda (D^{(m)})^\top D^{(m)}\big)^{-1}
 \bfy.
 \end{equation}
 Here, \(G^{(m)}=(D^{(m)})^\top D^{(m)}\) denotes the 
@@ -42,7 +45,8 @@ equally spaced, $(D^{(2)} \bftheta)_i = \theta_{i} - 2\theta_{i+1}
 The banded structure of $D^{(m)}$ facilitates both computational
 and space efficiency, and alternative procedures are often used as well.
 Continuing, for example, with the special case of $m=2$ and equally spaced design,
-\eqref{eq:fd-spline} is equivalent to a linear Gaussian state-space model:
+\eqref{eq:fd-spline} is equivalent to a linear Gaussian state-space model with
+diffuse prior on the initial state, given by:
 \begin{equation}
 \label{eq:kf-spline2}
 \begin{aligned}
@@ -52,7 +56,7 @@ Continuing, for example, with the special case of $m=2$ and equally spaced desig
 \end{equation}
 where $\sigma^2$ and $\tau^2$ are the observation and transition variances,
 respectively, whose ratio is controlled through a single hyperparameter 
-$\lambda = \tau^2 / \sigma^2$.
+$\lambda = \sigma^2 / \tau^2$.
 General state-space models have a long history, dating at
 least to \citep{kalman1960new,kalman1961new}. An early correspondence between
 Bayesian estimation on stochastic processes and smoothing splines was established
@@ -60,25 +64,29 @@ by \citet{kimeldorf1970correspondence}, with the improper-prior perspective furt
 developed by \citet{wahba1978improper}. Various authors
 \citep[e.g.][]{weinert1980stochastic,wecker1983signal,
 kohn1987new,eubank2003adaptive} have employed the Kalman filter algorithm along
-with different backward recursion smoothers to solve \eqref{eq:fd-spline}. 
+with different backward recursion smoothers for related spline-smoothing
+problems.
 
 Our work builds on this literature, extending the Kalman filter approach along
 three avenues. First, we allow the loss function to be any closed, proper
 convex, twice differentiable function, rather than just the squared error loss.
 In particular, this allows us to handle data from single-parameter exponential
-families. Second, we allow the structure of the observations to be much more general
-than locations $\bfx \in \bbR$. This includes gridded data, data observed at the
-leaves of trees, and graphs. Finally, we allow the penalty to be more general
-than the squared $\ell_2$-norm, allowing $\ell_1$, $\ell_2$, and many other
-choices. We note that, while in principle, our approach enables the Kalman
-filter to be used in a wide range of settings, we focus on the cases in which it
-is most likely to be computationally advantageous, namely exponential family
-losses, path-like data structures, and $\ell_1$- or $\ell_2$-penalties. The
-techniques employed to allow these generalizations are optimization-based,
-relying on proximal algorithms and the alternating direction method of
-multipliers \citep{parikh2014proximal,boyd2011distributed}. Before describing
-the general class of problems in detail, we review related work on divided
-difference regularization.
+families. Second, we allow the structure of the observations to be much more
+general than locations $\bfx \in \bbR$. This includes gridded data, data
+observed at the leaves of trees, and graphs. Finally, we allow the penalty to be
+more general than the squared $\ell_2$-norm, allowing $\ell_1$, $\ell_2$, and
+many other choices. We note that, while in principle, our approach enables the
+Kalman filter to be used in a wide range of settings, we focus on the cases in
+which it is most likely to be computationally advantageous, namely exponential
+family losses, path-like data structures, and $\ell_1$- or $\ell_2$-penalties.
+Additionally, despite the connection with natural splines described above, we
+will focus on pure divided difference regularization.
+The techniques
+employed to allow these generalizations are optimization-based, relying on
+proximal algorithms and the alternating direction method of multipliers
+\citep{parikh2014proximal,boyd2011distributed}. Before describing the general
+class of problems in detail, we review related work on divided difference
+regularization.
 
 \subsection{Related work}
 \label{sec:related}
@@ -87,10 +95,10 @@ Regularization with divided differences enforces polynomial smoothness over
 parameters. The divided difference (or discrete derivative) operator
 $D^{(m)}$ has bandwidth $(m+1)$, and is widely used in penalized regression
 with least squares or exponential-family losses. The definitive references
-on smoothing splines are \citet{wahba1990spline,green1993nonparametric}, but
-\citet{tibshirani2022divided} traces the genesis of these methods at least to
-\citep{bohlmann1899ein, whittaker1922new}. The time series interpretation was
-popularized as the Hodrick-Prescott Filter in the econometrics
+on smoothing splines are \citet{wahba1990spline,green1993nonparametric}.
+Related discrete-time smoothers include the BW filter introduced above. Its
+second-order time-series formulation was later popularized as the
+Hodrick-Prescott Filter in the econometrics
 literature~\citep{HodrickPrescott1981, hodrick1997postwar}. In recent years,
 similar techniques that replace the $\snorm{D^{(m)}\theta}_2^2$ with
 $\snorm{D^{(k+1)}\theta}_1$ for any integer $k>0$ have been employed, often under
