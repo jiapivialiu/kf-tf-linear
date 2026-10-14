@@ -5,12 +5,6 @@
 library(ggplot2)
 library(dplyr)
 library(maps)
-library(sf)
-library(rnaturalearth)
-library(rnaturalearthdata)
-library(viridis)
-library(data.table)
-
 date <- "2010-10-01"
 
 # Load the temperature at 2010-10-01 in Canada
