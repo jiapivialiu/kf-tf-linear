@@ -14,7 +14,7 @@ parameter of interest $\bftheta$, one for each path. It is important that the
 regularization term decomposes over paths, as this is what allows us to use the
 Kalman filter to solve the sub-problems efficiently. Specifically, an alternating
 direction method of multipliers (ADMM) algorithm (in scaled form) for solving
-\eqref{eq:general-obj} is given by
+\cref{eq:general-obj} is given by
 \begin{align}
 \label{eq:admm-consensus-theta}
 \bftheta^{+} &\leftarrow \Argmin{\bftheta} \sum_{j=1}^J \bbS^j W^{-1} \ell(\bftheta) + 

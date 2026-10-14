@@ -4,7 +4,7 @@
 
 The class of applicable linear-system solvers can be narrowed according to 
 the algebraic structure of the systems considered here, including those arising from 
-\cref{eq:spline-solution,eq:tfex-theta-step,eq:treeex-theta-step}. 
+\cref{eq:tfex-theta-step,eq:treeex-theta-step,eq:weighted-bw}.
 The coefficient matrix is sparse, symmetric positive definite, and banded, 
 making direct factorizations that utilize these properties the most natural candidates. 
 A sparse Cholesky-type factorization most directly exploits this structure, 
@@ -15,7 +15,7 @@ factor $Q$ and an upper-triangular factor $R$, and provides an alternative direc
 approach. It exploits sparsity without requiring symmetry or positive definiteness 
 and is therefore less susceptible to factorization breakdown caused by a loss of 
 numerical positive definiteness, although it generally requires greater computation 
-and storage for the same sparsity pattern \citep{golub2013matrix,davis2011spqr}. 
+and storage for the same sparsity pattern \citep{davis2011spqr,golub2013matrix}.
 A general sparse factorization into lower- and upper-triangular factors 
 is also applicable, but it treats the coefficient matrix as nonsymmetric and 
 therefore does not use its full structure \citep{davis2006direct}. 
@@ -27,7 +27,7 @@ structure-exploiting and general sparse direct methods, respectively.
 Both approaches, however, operate directly on the coefficient matrix 
 and therefore remain exposed to its underlying conditioning. 
 When the input locations are highly uneven, the divided-difference coefficients 
-can differ by many orders of magnitude, and forming the Gram matrix can further 
+can differ by many orders of magnitude, and forming the penalty matrix can further
 amplify this scale disparity through squared singular values 
 \citep{golub2013matrix}. 
 Consequently, a computed solution can have a small residual, meaning that it 
@@ -36,21 +36,10 @@ have a large forward error, meaning that it differs substantially from the exact
 solution \citep{higham2002accuracy}. 
 This limitation motivates the proposed Kalman formulation, which exploits the 
 path structure through a low-dimensional state representation and avoids 
-explicitly constructing the Gram matrix.
-%In practice, however, the coefficient matrix of the linear system (e.g., $I_n +
-%\lambda (D_\bfx^{(k)})^\top D_\bfx^{(k)}$ in \cref{eq:tfex-theta-step}) can be
-%highly ill-conditioned. For example, when $\bfx$ is unequally spaced along a
-%line, some regions may be densely clustered while others are sparse. Compared to
-%alternatives, factorization-based solvers often provide deterministic and exact
-%solutions up to floating-point error, and in practice, a good fill-reducing
-%elimination ordering combined with a well-conditioned symmetric positive
-%definite matrix means that sparse Cholesky is often the fastest and most
-%memory-efficient direct solver. However, it can fail in the extreme cases of
-%ill-conditioning, leading to significant numerical errors or even failure to
-%converge \citep{davis2006direct,higham2002accuracy}. 
+explicitly constructing the penalty matrix.
 
 The following state-space construction shows how the same systems in
-\cref{eq:fd-spline,eq:tfex-theta-step,eq:treeex-theta-step} can be solved
+\cref{eq:tfex-theta-step,eq:treeex-theta-step} can be solved
 through sequential operations on state and covariance matrices whose dimension
 is determined by the divided-difference order rather than by the dimension of
 the full coefficient matrix.
@@ -59,7 +48,7 @@ the full coefficient matrix.
 \label{sec:method-simple}
 
 Each of the optimization problems given in
-\cref{eq:fd-spline,eq:admm-quadratic,eq:tfex-theta-step,eq:treeex-theta-step}
+\cref{eq:admm-quadratic,eq:tfex-theta-step,eq:treeex-theta-step}
 has the general form
 \begin{equation}
   \label{eq:general-kf-quadratic}
@@ -96,7 +85,6 @@ is given by
   \begin{aligned}
     \label{eq:original-state-model}
     g_{t} \bfvt_{t} &= \widetilde\bfM_{t-1} \bfvt_{t-1} + \widetilde\bfc_{t-1} + \bfe_1\widetilde\eta_{t-1},&\widetilde\eta_{t-1} &\sim N(0, \sigma^2_{\tilde{\eta},t-1}) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     \widetilde y_{t} &= \bfe_1^{\top} \bfvt_{t} + \varepsilon_{t}, &\varepsilon_{t} 
     &\sim N(0, \resvart),
   \end{aligned}
@@ -131,12 +119,10 @@ inference, we divide through by this scalar, resulting in the rescaled model
   \begin{aligned}
     \label{eq:scaled-state-model}
     \bfvt_{t} &= \bfM_{t} \bfvt_{t-1} + \bfc_{t} + \bfe_1\eta_{t},&\eta_{t} &\sim N(0, \sigma^2_{\eta,t}) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     \widetilde y_{t} &= \bfe_1^{\top} \bfvt_{t} + \varepsilon_{t}, &\varepsilon_{t} 
     &\sim N(0, \resvart),
   \end{aligned}
 \end{equation}
-%$\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$, $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$,
 where $\bfM_{t}=\widetilde\bfM_{t-1}/g_t$ is the scaled transition matrix, 
 $\bfc_{t} = \widetilde\bfc_{t-1}/g_{t}$ is the scaled mean adjustment vector, and
 $\eta_{t}= \widetilde\eta_{t-1}/g_t $ is the transition noise with variance
@@ -176,7 +162,6 @@ case of evenly-spaced $\bfx$ and $k=2$, we have
     \begin{pmatrix} \theta_{t-1}\\ \theta_{t-2} \end{pmatrix} 
     + \begin{pmatrix}\alpha_{t-1}-u_{t-1}\\\alpha_{t-2} - u_{t-2}\end{pmatrix} + 
     \bfe_1\eta_{t-1}, &\eta_{t-1} &\sim N(0, 1) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     y_{t} &= 
     \bfe_1^{\top} \begin{pmatrix} \theta_t\\ \theta_{t-1} \end{pmatrix} 
     + \varepsilon_{t}, &\varepsilon_{t} 
@@ -207,7 +192,6 @@ for the Newton step is
     + \begin{pmatrix} \alpha_{t-1} - u_{t-1}\\ \alpha_{t-2} - u_{t-2}\\ 
       \alpha_{t-3} - u_{t-3}\end{pmatrix} + 
     \bfe_1\eta_{t-1}, &\eta_{t-1} &\sim N(0, 1) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     \widetilde y_{t} &= 
     \bfe_1^{\top} \begin{pmatrix} \theta_t\\ \theta_{t-1}\\ \theta_{t-2} \end{pmatrix} 
     + \varepsilon_{t}, &\varepsilon_{t} 

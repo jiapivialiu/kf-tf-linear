@@ -1,8 +1,8 @@
 \section{Methods}
 \label{sec:methods}
 
-In order to motivate the use of the Kalman filter for solving the linear systems
-like those in \cref{eq:spline-solution}, we first review the consensus
+In order to motivate the use of the Kalman filter for solving linear systems
+arising from pure divided-difference penalties, we first review the consensus
 alternating direction method of multipliers (ADMM) algorithm for solving
 \cref{eq:general-obj} that gives rise to these systems.
 
@@ -228,7 +228,7 @@ competitive solver.
 paths envisioned by our methods. 
 Given an observed signal vector $\bfy$ on the nodes of a tree,
 corrupted with Gaussian noise, the first-order Laplacian smoothing problem
-\citep{WangSharpnack2016,smola2003kernels} can be defined as: 
+\citep{smola2003kernels,WangSharpnack2016} can be defined as:
 \begin{equation}
   \begin{split}
     \htheta := \Argmin{\bftheta} \fr{2n} \norm{\bfy - \bftheta}_2^2 + \lambda \bftheta^\top \bfL \bftheta,
@@ -270,24 +270,30 @@ where $\bfw^{\frac{1}{2}}$ is the elementwise square root of $\bfw$.
 Weighted smoothing splines
 \citep{wahba1990spline,green1993nonparametric} arise when
 heteroscedastic observations or replicated measurements yield known
-precision weights $w_i > 0$. In the discrete formulation used here, we consider
-the corresponding observation-weighted analogue of the BW filter, in which the
-weights enter the data-fidelity term rather than the divided-difference
-penalty. The estimator solves
+precision weights $w_i > 0$. In finite-dimensional form, these weights enter the
+data-fidelity term in the following objective:
 \begin{equation}\label{eq:weighted-spline}
 \htheta = \Argmin{\bftheta} \fr{2}\sum_{i=1}^n w_i(y_i - \theta_i)^2
-+ \lambda \snorm{D^{(k)}_{\bfx}\bftheta}_2^2.
++ \lambda \snorm{(K^{(m)})^{1/2}D^{(m)}_{\bfx}\bftheta}_2^2.
 \end{equation}
-This has the form of \cref{eq:general-obj} with $J=1$,
+This has the form of \cref{eq:general-obj} with $J=1$, $k=m$,
 $\ell_i(\theta_i) = w_i(y_i - \theta_i)^2 / 2$, and
-$h_1(\cdot) = \snorm{\cdot}_2^2$.
+$h_1(\bfa) = \snorm{(K^{(m)})^{1/2}\bfa}_2^2$.
+Replacing $K^{(m)}$ by the identity yields the related BW-type objective with
+observation weights in the data-fidelity term:
+\begin{equation}\label{eq:weighted-bw}
+\htheta_{\mathrm{BW}} = \Argmin{\bftheta} \fr{2}\sum_{i=1}^n
+w_i(y_i - \theta_i)^2
++ \lambda \snorm{D^{(m)}_{\bfx}\bftheta}_2^2.
+\end{equation}
 Unlike \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian}, where the weights are either
 trivial or introduced by the proximal Newton linearization, here the weight
 matrix $\widetilde{\bfW} = \diag(w_1,\ldots,w_n)$ comes directly from the
 data-generating process.
-Because both the loss and the penalty are quadratic, the minimizer satisfies
-a weighted least squares problem of a quadratic norm,
-where the Kalman filter applies directly without ADMM iteration.
+Because both the loss and the penalty are quadratic, the minimizer is obtained
+by solving a linear system.
+For the BW-type problem in \cref{eq:weighted-bw}, the KF solver applies
+straightforwardly.
 \end{example}
 
 
@@ -307,7 +313,7 @@ where the Kalman filter applies directly without ADMM iteration.
   linear systems that arise.
 \end{remark}
 
-In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian,ex:weighted-spline}, one of
+In each of \cref{ex:trend-filtering,ex:rtestim,ex:tree-laplacian}, one of
 the updates is given by the solution to a linear system involving a difference
 matrix plus a diagonal, along with a mean adjustment. In the next section, we
 show how these linear systems may be solved efficiently using the Kalman filter.

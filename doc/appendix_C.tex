@@ -14,9 +14,9 @@ $\hat{\bftheta}$ for the estimated signal and $\bftheta$ for the truth,
   \end{split}
 \end{equation}
 A coordinate is counted as correctly estimated if
-$\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}$, and
+$\lvert \hat{\theta}_i - \theta_i \rvert < \tau_o$, where $\tau_o=0.01$, and
 \begin{equation}
-  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \mathrm{tol}\right\}.
+  \text{PCE} = \frac{1}{n}\sum_{i=1}^n \onevec\left\{\lvert \hat{\theta}_i - \theta_i \rvert < \tau_o\right\}.
 \end{equation}
 \cref{fig:prop-success} reports PCE across problem configurations.
 MSE, relative MSE, and MAE lead to the same qualitative ranking of solvers
