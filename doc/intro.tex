@@ -23,24 +23,30 @@ equivalent finite-dimensional problem
   \lambda \snorm{(K^{(m)})^{1/2}D^{(m)} \bftheta\big}_2^2,
 \end{equation}
 where $\bftheta\in\bbR^n$, $D^{(m)}$ is the $m\th$-order divided difference
-matrix (defined precisely below), $K^{(m)}$ is particular dense matrix whose
-inverse is banded \citep{tibshirani2022divided}, and $\snorm{z}_2^2 = \sum
+matrix (defined precisely below), $K^{(m)}$ is a particular dense matrix
+with a banded inverse \citep{tibshirani2022divided}, and $\snorm{z}_2^2 = \sum
 z_i^2$. These problems are equivalent in the sense that the minimizers (when one
 exists) satisfy $\hat\theta_i = \hat{f}(x_i)$. The solution is then available in
 closed form as
 \begin{equation}
 \label{eq:spline-solution}
-\hat{\bftheta} = \big(I_n + \lambda (D^{(m)})^\top K^{(m)} D^{(m)}\big)^{-1} 
+\hat{\bftheta} = \big(I_n + \lambda (D^{(m)})^\top K^{(m)} D^{(m)}\big)^{-1}
 \bfy.
 \end{equation}
+Here, \(G^{(m)}=(D^{(m)})^\top K^{(m)}D^{(m)}\) denotes the
+spline penalty matrix, and
+\(A^{(m)}=I_n+\lambda G^{(m)}\) denotes the coefficient matrix of the 
+corresponding linear system.
 In the most common case, where $m=2$ and the design points are
 equally spaced, $(D^{(2)} \bftheta)_i = \theta_{i} - 2\theta_{i+1}
 +\theta_{i+2}$ is the second-order finite difference of $\bftheta$. 
 The banded structure of $D^{(m)}$ facilitates both computational
 and space efficiency, and alternative procedures are often used as well.
 Continuing, for example, with the special case of $m=2$ and equally spaced design,
-\eqref{eq:fd-spline} is equivalent to a linear Gaussian state-space model with
-diffuse prior on the initial state, given by:
+the related Bohlmann--Whittaker (BW) problem
+\citep{bohlmann1899ein,whittaker1922new,tibshirani2022divided}, obtained by
+replacing $K^{(2)}$ with the identity, is equivalent to a linear Gaussian
+state-space model with a diffuse prior on the initial state, given by:
 \begin{equation}
 \label{eq:kf-spline2}
 \begin{aligned}
@@ -50,14 +56,16 @@ diffuse prior on the initial state, given by:
 \end{equation}
 where $\sigma^2$ and $\tau^2$ are the observation and transition variances,
 respectively, whose ratio is controlled through a single hyperparameter 
-$\lambda = \tau^2 / \sigma^2$.
+$\lambda = \sigma^2 / \tau^2$.
 General state-space models have a long history, dating at
-least to \citep{kalman1960new,kalman1961new}. To the best of our knowledge,
-\citet{wahba1978improper} first interpreted smoothing splines as a stochastic
-process, while various authors
+least to \citep{kalman1960new,kalman1961new}. An early correspondence between
+Bayesian estimation on stochastic processes and smoothing splines was established
+by \citet{kimeldorf1970correspondence}, with the improper-prior perspective further
+developed by \citet{wahba1978improper}. Various authors
 \citep[e.g.][]{weinert1980stochastic,wecker1983signal,
 kohn1987new,eubank2003adaptive} have employed the Kalman filter algorithm along
-with different backward recursion smoothers to solve \eqref{eq:fd-spline}. 
+with different backward recursion smoothers for related spline-smoothing
+problems.
 
 Our work builds on this literature, extending the Kalman filter approach along
 three avenues. First, we allow the loss function to be any closed, proper
@@ -73,14 +81,10 @@ which it is most likely to be computationally advantageous, namely exponential
 family losses, path-like data structures, and $\ell_1$- or $\ell_2$-penalties.
 Additionally, despite the connection with natural splines described above, we
 will focus on pure divided difference regularization.
-% \footnote{Because $K^{(m)}$
-% has a banded inverse, it is possible to rewrite \eqref{eq:spline-solution} using
-% the Woodbury matrix identity, revealing similar connections with banded
-% matrices, but we will not pursue this direction further.} 
 The techniques
 employed to allow these generalizations are optimization-based, relying on
 proximal algorithms and the alternating direction method of multipliers
-\citep{parikh2014proximal,boyd2011distributed}. Before describing the general
+\citep{boyd2011distributed,parikh2014proximal}. Before describing the general
 class of problems in detail, we review related work on divided difference
 regularization.
 
@@ -93,7 +97,7 @@ $D^{(m)}$ has bandwidth $(m+1)$, and is widely used in penalized regression
 with least squares or exponential-family losses. The definitive references
 on smoothing splines are \citet{wahba1990spline,green1993nonparametric}, but
 \citet{tibshirani2022divided} traces the genesis of these methods at least to
-\citep{bohlmann1899ein, whittaker1922new}. \citet{tibshirani2022divided}
+\citet{bohlmann1899ein, whittaker1922new}. \citet{tibshirani2022divided}
 synthesized the work of Bohlmann and Whittaker in the equally spaced case,
 as the estimator
 \[
@@ -103,7 +107,7 @@ as the estimator
 This estimator was later
 popularized as the Hodrick-Prescott Filter in the econometrics
 literature~\citep{HodrickPrescott1981, hodrick1997postwar}. In recent years,
-similar techniques that replace the $\snorm{D^{(m)}\theta}_2^2$ with
+similar techniques that replace $\snorm{D^{(m)}\theta}_2^2$ with
 $\snorm{D^{(k+1)}\theta}_1$ for any integer $k>0$ have been employed, often under
 the name of trend filtering \citep{steidl2006splines, kim2009ell_1,
 tibshirani2014adaptive}. Here, we use $k$ in combination with the $\ell_1$-norm
@@ -114,8 +118,8 @@ lead to splines of degree $k$. For $k=0$, this is a special case of the fused la
 \citep{tibshirani2005sparsity}, often called total variation denoising
 \citep{rudin1992nonlinear}; and if the design points lie along a line, a number
 of direct algorithms are available to solve the optimization problem exactly
-in linear time \citep{davies2001local, condat2016fast, condat2013direct,
-BarberoSra2018, johnson2013dynamic}. 
+in linear time \citep{davies2001local, condat2013direct,
+johnson2013dynamic, BarberoSra2018}.
 
 Using path-like structures for computational efficiency have been explored in
 various contexts. For example, \citet{WangSharpnack2016} and

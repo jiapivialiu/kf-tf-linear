@@ -2,48 +2,53 @@
 \label{sec:algo}
 % main body of the proposed KF algorithm
 
-The linear system of equations with well-conditioned banded matrices such as
-those in
-\cref{eq:spline-solution,eq:tfex-theta-step,eq:treeex-theta-step}
-can be solved accurately and efficiently using the existing algorithms such as
-QR and Cholesky factorizations, iterative solvers like Krylov subspace methods
-or conjugate gradient, and specialized banded solvers such as the Thomas
-algorithm for tridiagonal matrices \citep{golub2013matrix,davis2011spqr}. For
-banded matrices, specialized factorization routines exploit the nonzero band
-structure, reducing time and memory costs from $O(n^3)$ to roughly $O(nb^2)$,
-where $b$ is the bandwidth. In cases of narrow bands relative to $n$, this is
-nearly linear in practice. A sparse QR factorization, implemented via orthogonal
-transformations, is typically more numerically robust than Cholesky and is the
-natural choice for least squares and rectangular systems. However, it typically
-requires more time and memory usage than Cholesky for the same sparsity pattern
-due to additional fill-in and storage of Householder vectors
-\citep{golub2013matrix}.
+The class of applicable linear-system solvers can be narrowed according to 
+the algebraic structure of the systems considered here, including those arising from 
+\cref{eq:tfex-theta-step,eq:treeex-theta-step,eq:weighted-bw}.
+The coefficient matrix is sparse, symmetric positive definite, and banded, 
+making direct factorizations that utilize these properties the most natural candidates. 
+A sparse Cholesky-type factorization most directly exploits this structure, 
+using symmetry and positive definiteness while benefiting from the narrow 
+sparsity pattern \citep{davis2006direct}. 
+A sparse QR factorization decomposes the coefficient matrix into an orthogonal 
+factor $Q$ and an upper-triangular factor $R$, and provides an alternative direct 
+approach. It exploits sparsity without requiring symmetry or positive definiteness 
+and is therefore less susceptible to factorization breakdown caused by a loss of 
+numerical positive definiteness, although it generally requires greater computation 
+and storage for the same sparsity pattern \citep{davis2011spqr,golub2013matrix}.
+A general sparse factorization into lower- and upper-triangular factors 
+is also applicable, but it treats the coefficient matrix as nonsymmetric and 
+therefore does not use its full structure \citep{davis2006direct}. 
+Iterative methods introduce condition-dependent convergence, preconditioning, 
+and stopping-rule effects \citep{golub2013matrix}. 
+We therefore focus on sparse Cholesky and sparse QR as representative 
+structure-exploiting and general sparse direct methods, respectively.
 
-In practice, however, the coefficient matrix of the linear system (e.g., $I_n +
-\lambda (D_\bfx^{(k)})^\top D_\bfx^{(k)}$ in \cref{eq:tfex-theta-step}) can be
-highly ill-conditioned. For example, when $\bfx$ is unequally spaced along a
-line, some regions may be densely clustered while others are sparse. Compared to
-alternatives, factorization-based solvers often provide deterministic and exact
-solutions up to floating-point error, and in practice, a good fill-reducing
-elimination ordering combined with a well-conditioned symmetric positive
-definite matrix means that sparse Cholesky is often the fastest and most
-memory-efficient direct solver. However, it can fail in the extreme cases of
-ill-conditioning, leading to significant numerical errors or even failure to
-converge \citep{davis2006direct,higham2002accuracy}. 
+Both approaches, however, operate directly on the coefficient matrix 
+and therefore remain exposed to its underlying conditioning. 
+When the input locations are highly uneven, the divided-difference coefficients 
+can differ by many orders of magnitude, and forming the penalty matrix can further
+amplify this scale disparity through squared singular values 
+\citep{golub2013matrix}. 
+Consequently, a computed solution can have a small residual, meaning that it 
+nearly satisfies the linear system in \cref{eq:general-kf-quadratic-sol}, yet 
+have a large forward error, meaning that it differs substantially from the exact 
+solution \citep{higham2002accuracy}. 
+This limitation motivates the proposed Kalman formulation, which exploits the 
+path structure through a low-dimensional state representation and avoids 
+explicitly constructing the penalty matrix.
 
-In contrast, the Kalman filter can be used to solve symmetric banded systems,
-like those in \cref{eq:fd-spline,eq:tfex-theta-step,eq:treeex-theta-step},
-alleviating the numerical instability in ill-conditioned scenarios while
-maintaining high computational efficiency. The numerical stability of the KF
-algorithm is achieved by manipulating the covariance matrices of the state
-transition equation, again, dealing with much lower dimensions compared to the
-dimension of the original linear system matrix. 
+The following state-space construction shows how the same systems in
+\cref{eq:tfex-theta-step,eq:treeex-theta-step} can be solved
+through sequential operations on state and covariance matrices whose dimension
+is determined by the divided-difference order rather than by the dimension of
+the full coefficient matrix.
 
 \subsubsection{The state-space model} % a simple design with equaispaced, unweighted and univariate signals
 \label{sec:method-simple}
 
 Each of the optimization problems given in
-\cref{eq:fd-spline,eq:admm-quadratic,eq:tfex-theta-step,eq:treeex-theta-step}
+\cref{eq:admm-quadratic,eq:tfex-theta-step,eq:treeex-theta-step}
 has the general form
 \begin{equation}
   \label{eq:general-kf-quadratic}
@@ -80,7 +85,6 @@ is given by
   \begin{aligned}
     \label{eq:original-state-model}
     g_{t} \bfvt_{t} &= \widetilde\bfM_{t-1} \bfvt_{t-1} + \widetilde\bfc_{t-1} + \bfe_1\widetilde\eta_{t-1},&\widetilde\eta_{t-1} &\sim N(0, \sigma^2_{\tilde{\eta},t-1}) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     \widetilde y_{t} &= \bfe_1^{\top} \bfvt_{t} + \varepsilon_{t}, &\varepsilon_{t} 
     &\sim N(0, \resvart),
   \end{aligned}
@@ -115,12 +119,10 @@ inference, we divide through by this scalar, resulting in the rescaled model
   \begin{aligned}
     \label{eq:scaled-state-model}
     \bfvt_{t} &= \bfM_{t} \bfvt_{t-1} + \bfc_{t} + \bfe_1\eta_{t},&\eta_{t} &\sim N(0, \sigma^2_{\eta,t}) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     \widetilde y_{t} &= \bfe_1^{\top} \bfvt_{t} + \varepsilon_{t}, &\varepsilon_{t} 
     &\sim N(0, \resvart),
   \end{aligned}
 \end{equation}
-%$\bfz = (1, 0,\cdots, 0)^{\top}$, $\varepsilon_{w,t} := \varepsilon_{t} / \sqrt{w_t}$, $\sigma_{\varepsilon,w_t}^2 := \sigma_{\varepsilon}^2 / w_t$,
 where $\bfM_{t}=\widetilde\bfM_{t-1}/g_t$ is the scaled transition matrix, 
 $\bfc_{t} = \widetilde\bfc_{t-1}/g_{t}$ is the scaled mean adjustment vector, and
 $\eta_{t}= \widetilde\eta_{t-1}/g_t $ is the transition noise with variance
@@ -160,7 +162,6 @@ case of evenly-spaced $\bfx$ and $k=2$, we have
     \begin{pmatrix} \theta_{t-1}\\ \theta_{t-2} \end{pmatrix} 
     + \begin{pmatrix}\alpha_{t-1}-u_{t-1}\\\alpha_{t-2} - u_{t-2}\end{pmatrix} + 
     \bfe_1\eta_{t-1}, &\eta_{t-1} &\sim N(0, 1) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     y_{t} &= 
     \bfe_1^{\top} \begin{pmatrix} \theta_t\\ \theta_{t-1} \end{pmatrix} 
     + \varepsilon_{t}, &\varepsilon_{t} 
@@ -191,7 +192,6 @@ for the Newton step is
     + \begin{pmatrix} \alpha_{t-1} - u_{t-1}\\ \alpha_{t-2} - u_{t-2}\\ 
       \alpha_{t-3} - u_{t-3}\end{pmatrix} + 
     \bfe_1\eta_{t-1}, &\eta_{t-1} &\sim N(0, 1) \\
-    %\sqrt{w_t} y_{t} &= \bfz_t^{\top} \bfx_{t} + \varepsilon_{t},\quad \varepsilon_{t} \sim N(0, \resvar),
     \widetilde y_{t} &= 
     \bfe_1^{\top} \begin{pmatrix} \theta_t\\ \theta_{t-1}\\ \theta_{t-2} \end{pmatrix} 
     + \varepsilon_{t}, &\varepsilon_{t} 
@@ -316,7 +316,7 @@ Finally, we establish the equivalence between the state-space model in
 Under the model in~\cref{eq:scaled-state-model} with diffuse initialization
 $\bfvt_1 \sim N(\mathbf{0},\, \kappa I)$,
 $\kappa \to \infty$,
-as in \citep[Sect.~5.3]{DurbinKoopman2001}, the stacked posterior
+as in \citep[Chap.~5]{DurbinKoopman2001}, the stacked posterior
 expectation
 $\{\bbE(\theta_t \mid \widetilde{y}_{1:n})\}_{t=1}^{n}$
 coincides with the unique minimizer
@@ -328,7 +328,7 @@ convex in $\widetilde{\bftheta}$, so it admits a unique
 minimizer characterized by the normal
 equations in~\cref{eq:general-kf-quadratic-sol}.
 Under the diffuse initialization
-\citep[Sect.~5.3]{DurbinKoopman2001}, the negative log-posterior
+\citep[Chap.~5]{DurbinKoopman2001}, the negative log-posterior
 of $(\bfvt_{1:n}, \widetilde{\bfy})$ induced by the
 LGSSM in \cref{eq:scaled-state-model} matches that strictly
 convex quadratic up to an additive constant independent of

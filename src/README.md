@@ -1,10 +1,12 @@
-### Source code of plots
+# Source code for manuscript figures
 
-Source the corresponding R scripts to regenerate the figures in the manuscript.
+Run R scripts from the repository root so their relative `data/` and `fig/`
+paths resolve correctly.
 
-- Figure 1 (`temp-motivating.pdf`) can be found in `data-cantemp.R`.
-- Figure 6 (`bc-covid.png`) can be found in `data-covid19.R` (lines 122-138).
-- Figure 7 (`can-temp-grid.png`) can be found in `data-cantemp-grid.R` (lines 117-121).
-
-Experiment-related figures:
-- Figures 3-5 (`exp-example.pdf`, `accuracy-k.pdf`, `runtime-k.pdf`) can be found in `exp-true-theta/plotting.R`.
+| Figure | Script | Data | Output |
+| --- | --- | --- | --- |
+| Figure 1 | `doc/admm.tex` | Inline TikZ; no external data. | No file in `fig/`. |
+| Figure 2 | `src/example.R` | `data/example-curves.rds` | `fig/exp-example.pdf` |
+| Figures 3, 4, and 7 | `src/exp/exp-plotting.R` | `data/results.rds` | `fig/accuracy-k.pdf`, `fig/runtime-k.pdf`, and `fig/prop_success.pdf` |
+| Figure 5 | `src/data-covid19.R` | Health Infobase COVID-19 CSV downloaded at run time. | `fig/bc-covid.pdf` |
+| Figure 6 | `src/data-cantemp-grid_kf.R` | `data/world_temperatures.rda` | `fig/can-temp-grid-kf.png` |
