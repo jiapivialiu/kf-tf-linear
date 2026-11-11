@@ -1,7 +1,7 @@
 \section{Introduction}\label{sec:intro}
 
 % divided difference regularization
-Smoothing splines are a well-established technique for non-parametric
+Smoothing splines are a well-established technique for nonparametric
 regression which closely connect penalized least squares optimization with
 a natural notion of smoothness of the estimated function. Suppose that we
 observe data $\bfy = (y_1, \ldots, y_n)^\top$ at design points $a < x_1 < x_2 <
@@ -95,9 +95,11 @@ Regularization with divided differences enforces polynomial smoothness over
 parameters. The divided difference (or discrete derivative) operator
 $D^{(m)}$ has bandwidth $(m+1)$, and is widely used in penalized regression
 with least squares or exponential-family losses. The definitive references
-on smoothing splines are \citet{wahba1990spline,green1993nonparametric}, but
+on smoothing splines are \citet{wahba1990spline} and
+\citet{green1993nonparametric}, but
 \citet{tibshirani2022divided} traces the genesis of these methods at least to
-\citet{bohlmann1899ein, whittaker1922new}. \citet{tibshirani2022divided}
+\citet{bohlmann1899ein} and \citet{whittaker1922new}.
+\citet{tibshirani2022divided}
 synthesized the work of Bohlmann and Whittaker in the equally spaced case,
 as the estimator
 \[
