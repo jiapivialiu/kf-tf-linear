@@ -2,11 +2,19 @@
 \input{doc/header/header}
 \input{doc/header/defs}
 
-\title{A Stable Algorithm for Smoothness-Regularized Nonparametric Regression}
+\providecommand{\anonymous}{0}
+\newcommand{\papertitle}{A Stable Algorithm for Smoothness-Regularized Nonparametric Regression}
+\title{\papertitle}
+\ifnum\anonymous=1
+\author{}
+\date{}
+\hypersetup{pdftitle={\papertitle},pdfauthor={}}
+\else
 \author[a,1]{Jiaping Liu}
 \author[a]{Daniel J.\ McDonald}
-
 \affil[a]{Department of Statistics, The University of British Columbia, 3182 Earth Sciences Building, 2207 Main Mall, Vancouver, BC V6T 1Z4, Canada}
+\hypersetup{pdftitle={\papertitle},pdfauthor={Jiaping Liu; Daniel J. McDonald}}
+\fi
 
 \begin{document}
 \maketitle
@@ -24,21 +32,22 @@ the direct solution of the linear system. In this work, we modernize this
 approach in a few directions. First, we broaden the class of problems that can
 be solved in this way, encompassing additional data structures beyond simple
 paths, alternative loss functions beyond squared error, and sparsity-inducing
-penalties rather than only squared $L^2$. Second, we demonstrate that the standard
+penalties rather than only quadratic penalties. Second, we demonstrate that the standard
 linear system solvers can be highly unstable on these problems, and that our
 Kalman filter implementation is much more stable, while still competitive in
 terms of speed. Finally, we provide a modern implementation of this algorithm,
 wrapping core \texttt{C++} code in user-friendly \texttt{R} functions. We demonstrate the
 effectiveness of our approach through synthetic and real-world datasets.
 
-\vspace{10pt}
-\noindent Keywords: nonparametric regression $|$ Kalman filter $|$ splines $|$
-smoothness regularization $|$ divided differences
-
 \end{abstract}
 
+\noindent\textit{Keywords:} divided differences; Kalman filter; numerical
+stability; smoothing splines; trend filtering
+
+\ifnum\anonymous=0
 \footnotetext[1]{To whom correspondence should be
-  addressed. E-mail: \email{jiaping.liu@stat.ubc.ca}} 
+  addressed. E-mail: \email{jiaping.liu@stat.ubc.ca}}
+\fi
 
 
 \input{doc/intro}
@@ -48,6 +57,7 @@ smoothness regularization $|$ divided differences
 \input{doc/data}
 \input{doc/disc}
 
+\ifnum\anonymous=0
 \section*{Acknowledgments}
 
 We thank Ryan Tibshirani and Addison Hu for their contributions 
@@ -59,6 +69,7 @@ We acknowledge the support of the Natural Sciences and Engineering
 Research Council of Canada (NSERC), RGPIN-2021-02618. 
 Cette recherche a été financée par le Conseil de recherches 
 en sciences naturelles et en génie du Canada (CRSNG), RGPIN-2021-02618.
+\fi
 
 \addcontentsline{toc}{chapter}{Bibliography}
 \bibliographystyle{ref/agsm}

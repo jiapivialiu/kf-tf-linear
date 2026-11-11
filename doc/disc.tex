@@ -30,9 +30,14 @@ temperature smoothing on grids---further demonstrate the practical utility of
 the framework in settings where the inner linear system is repeatedly invoked
 within an iterative outer loop.
 
-From a software perspective, the solver has been released as part of the
-\href{https://github.com/glmgen/trendfilter}{\texttt{glmgen/trendfilter}}
-package: a \texttt{C++} core wrapped in \texttt{R} functions that serves
+From a software perspective, the solver
+\ifnum\anonymous=1
+is implemented in a software package
+\else
+has been released as part of the
+\href{https://github.com/glmgen/trendfilter}{\texttt{glmgen/trendfilter}} package
+\fi
+: a \texttt{C++} core wrapped in \texttt{R} functions that serves
 as a drop-in replacement for direct linear-system solvers, requiring
 no changes to the outer algorithm or its convergence guarantees.
 
