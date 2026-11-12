@@ -1,7 +1,7 @@
 \section{Mathematical details}
 \label{sec:math-details}
 
-\subsection{Proof of \cref{prop:equiv}}
+\subsection[Proof of the equivalence result]{Proof of \cref{prop:equiv}}
 \label{sec:proof}
 
 \begin{proof}
@@ -405,7 +405,18 @@ $f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\i
         \begin{split}
             \hat{x}_{i\vert n} &= \hat{x}_{i\vert i} - P_{i\vert i}^{\ast}\hat{\lambda}_i^{(0)} - P^{\infty}_{i\vert i}\hat{\lambda}_i^{(1)} \\
             \hat{\lambda}_i^{(0)} &= (T_{s,i})^{\top}\lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}}^{\top} \hat{\lambda}_{i+1}^{(0)}, \\
-            \hat{\lambda}_i^{(1)} &= \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} + (T_{s,i})^{\top}\lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}}^{\top} \hat{\lambda}_{i+1}^{(1)} + (T_{s,i})^{\top}\lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty} \bfz^{\top} - \frac{1}{f_i^{\infty}} K_i^{\ast}\bfz^{\top}}^{\top}\hat{\lambda}_{i+1}^{(0)}.
+            \hat{\lambda}_i^{(1)}
+            &= \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top}
+            + (T_{s,i})^{\top}
+              \lr{I_k - \frac{1}{f^{\infty}_i}K^{\infty}_i\bfz^{\top}}^{\top}
+              \hat{\lambda}_{i+1}^{(1)} \\
+            &\quad + (T_{s,i})^{\top}
+              \left[
+              \begin{aligned}
+              &\frac{f_i^{\ast}}{(f_i^{\infty})^2}K_i^{\infty}\bfz^{\top} \\
+              &\quad - \frac{1}{f_i^{\infty}}K_i^{\ast}\bfz^{\top}
+              \end{aligned}
+              \right]^{\top}\hat{\lambda}_{i+1}^{(0)}.
         \end{split}
     \end{equation}
 \end{proof}
@@ -431,24 +442,36 @@ The ADMM decomposition involves the following updates:
 \label{eq:admm-consensus-deriv}
 \begin{align}
 \label{eq:admm-quadratic-deriv}
-\bfz_j^{+} &\leftarrow \Argmin{\bfz_j} 
-\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
-+ \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2
-+ \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2, 
-\quad j = 1, \ldots, J,\\
+\bfz_j^{+} &\leftarrow
+\begin{aligned}[t]
+\Argmin{\bfz_j}\;&\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) \\
+&\quad + \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2 \\
+&\quad + \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2,
+\quad j = 1, \ldots, J,
+\end{aligned}\\
 \label{eq:admm-penalty-deriv}
-\bfalpha_j^{+} &\leftarrow \Argmin{\bfalpha_j} 
-\lambda_j h_j(D^{(1)}\bfalpha_j) +  
-\frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j^{+} - (\bfalpha_j + \bfu_j)}_2^2, 
-\quad j = 1, \ldots, J,\\
+\bfalpha_j^{+} &\leftarrow
+\begin{aligned}[t]
+\Argmin{\bfalpha_j}\;&\lambda_j h_j(D^{(1)}\bfalpha_j) \\
+&\quad + \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j^{+} - (\bfalpha_j + \bfu_j)}_2^2,
+\quad j = 1, \ldots, J,
+\end{aligned}\\
 \label{eq:admm-dual-u-deriv}
-\bfu_j^{+} &\leftarrow \Argmax{\bfu_j} \snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \snorm{\bfu_j}_2^2, 
-\quad j = 1, \ldots, J,\\
+\bfu_j^{+} &\leftarrow
+\begin{aligned}[t]
+&\Argmax{\bfu_j} \\
+&\quad \snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2
+- \snorm{\bfu_j}_2^2, \quad j = 1, \ldots, J,
+\end{aligned}\\
 \label{eq:admm-consensus-theta-deriv}
 \bftheta^{+} &\leftarrow \Argmin{\bftheta} \sum_{j=1}^J \snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2,\\
 \label{eq:admm-dual-vv-deriv} 
-\bfv_j^{+} &\leftarrow \Argmax{\bfv_j} \snorm{\bfz_j^{+} - \bfS_j\bftheta^{+} + \bfv_j}_2^2 - \snorm{\bfv_j}_2^2, 
-\quad j = 1, \ldots, J.
+\bfv_j^{+} &\leftarrow
+\begin{aligned}[t]
+&\Argmax{\bfv_j} \\
+&\quad \snorm{\bfz_j^{+} - \bfS_j\bftheta^{+} + \bfv_j}_2^2
+- \snorm{\bfv_j}_2^2, \quad j = 1, \ldots, J.
+\end{aligned}
 \end{align}
 \end{subequations}
 

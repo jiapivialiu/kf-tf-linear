@@ -108,11 +108,12 @@ QR and Cholesky suffer from significant errors in the nonuniform regions.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/exp-example.pdf}
-  \caption{Estimates of $\bftheta$ with $k=5$ with $n=10^4$ and design dispersion 
-  $p=.6$. The top panels show the estimates for the three linear system solvers 
-  with the true signals in black dots throughout the entire domain. The bottom 
-  panels zoom in the first 500 locations. Note that the $y$-axis scales differ 
-  between the solvers and are spaced logarithmically.}
+  \caption{Estimates of $\bftheta$ from the Kalman filter (KF), sparse QR, and
+  sparse Cholesky solvers for divided-difference order $k=5$, signal length
+  $n=10^4$, and design dispersion $p=0.6$. The top panels show the full domain,
+  and the bottom panels show the first 500 locations. Black dots denote the true
+  signal. The $y$-axis scales differ across solvers and use symmetric logarithmic
+  spacing for QR and Cholesky.}
   \label{fig:exp-example}
 \end{figure}
 For a tolerance of 0.01, a large proportion of the estimates from sparse QR 
@@ -137,11 +138,12 @@ The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/accuracy-k.pdf}
-  \caption{Relative MAE of three linear system solvers across $20$ problem sizes 
-  for $k\in\{2,3\}$. Only experiments with PCE greater than 50\% are included. 
-  Median relative MAE over the retained design scales and replicates is displayed 
-  as dots, with 25th--75th percentile intervals shown as error bars. Both axes are 
-  on a logarithmic scale.}
+  \caption{Relative mean absolute error (MAE) of the Kalman filter (KF), sparse
+  QR, and sparse Cholesky solvers across 20 problem sizes for divided-difference
+  orders $k\in\{2,3\}$. Only experiments with a proportion of correct estimation
+  (PCE) greater than 50\% are included. Dots show medians over the retained design
+  scales and 30 replicates; error bars show the 25th--75th percentiles. Both axes
+  are logarithmic.}
   \label{fig:acc-per-k}
 \end{figure}
 
@@ -183,9 +185,11 @@ correct estimates have been excluded from the figure.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/runtime-k.pdf}
-  \caption{Runtime in seconds against problem size for $k=2,3$ across all design scales. 
-  Median runtime over all design scales and 30 replicates is displayed as dots, with 
-  5th--95th percentile intervals shown as error bars. Both axes are on a logarithmic scale.}
+  \caption{Runtime of the Kalman filter (KF), sparse QR, and sparse Cholesky
+  solvers against problem size for divided-difference orders $k\in\{2,3\}$.
+  Dots show median runtime in seconds over all design scales and 30 replicates;
+  error bars show the 5th--95th percentiles. Instances with no correctly estimated
+  coordinates are excluded. Both axes are logarithmic.}
   \label{fig:time-k}
 \end{figure}
 

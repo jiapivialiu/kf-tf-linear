@@ -50,11 +50,16 @@ compensate. By duplicating $\bftheta$, the optimization now partially decouples
 across paths. The scaled augmented Lagrangian of the objective in \cref{eq:general-obj-rewritten} is
 \begin{align}
   \calL(\bftheta, \calA, \calZ, \bfu, \bfv) &= 
-  \sum_{j=1}^J \left[ \bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j}) + 
-  \lambda_j   h_j(D^{(1)} \bfalpha_j)
-  + \frac{\rho_j}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2 - \frac{\rho_j}{2}\snorm{\bfu_j}_2^2\right. \\
-   &\quad \left. +
-   \frac{\gamma_j}{2}\snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma_j}{2}\snorm{\bfv_j}_2^2\right],
+  \sum_{j=1}^J \left[
+  \begin{aligned}
+  &\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS^\top_j \bfz_{j})
+  + \lambda_j h_j(D^{(1)} \bfalpha_j) \\
+  &+ \frac{\rho_j}{2}\snorm{\bfalpha_j - D^{(k)}_{\bfx_j}\bfz_j + \bfu_j}_2^2
+  - \frac{\rho_j}{2}\snorm{\bfu_j}_2^2 \\
+  &+ \frac{\gamma_j}{2}\snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2
+  - \frac{\gamma_j}{2}\snorm{\bfv_j}_2^2
+  \end{aligned}
+  \right],
 \end{align}
 given $\bfw, \bfS_j, \lambda_j, \rho_j, \gamma_j, D^{(k)}_{\bfx_j}, D^{(1)}, j\in[n]$. 
 After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\bftheta, \calA, \calZ,
@@ -63,11 +68,13 @@ After some simplification, the ADMM update steps for  minimizing $\calL_{\rho}(\
 \label{eq:admm-consensus}
 \begin{align}
 \label{eq:admm-quadratic}
-\bfz_j^{+} &\leftarrow \Argmin{\bfz_j} 
-\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) 
-+ \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2
-+ \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2, 
-\quad j = 1, \ldots, J,\\
+\bfz_j^{+} &\leftarrow
+\begin{aligned}[t]
+\Argmin{\bfz_j}\;&\bfw^\top \bfS_j^\top\bfS_j \ell(\bfS_j^\top\bfz_j) \\
+&\quad + \frac{\gamma}{2}\snorm{\bfz_j - \bfS_j\bftheta  + \bfv_j}_2^2 \\
+&\quad + \frac{\rho}{2}\snorm{D_{\bfx_j}^{(k)}\bfz_j - (\bfalpha_j + \bfu_j)}_2^2,
+\quad j = 1, \ldots, J,
+\end{aligned}\\
 \label{eq:admm-penalty}
 \bfalpha_j^{+} &\leftarrow \Argmin{\bfalpha_j} 
 \lambda_j h_j(D^{(1)}\bfalpha_j) +  
@@ -218,7 +225,9 @@ competitive solver.
       \draw[dashed] (child41) -- (child42);
     \end{scope}
   \end{tikzpicture}
-  \caption{An example tree \textit{(left)} and its decomposition into paths \textit{(right)}.} \label{fig:toy-tree}
+  \caption{A six-node tree (left) and its decomposition into the three paths
+  $1$--$2$--$3$, $1$--$4$--$5$, and $1$--$4$--$6$ (right). Dashed nodes and
+  edges indicate duplicated nodes shared across paths.} \label{fig:toy-tree}
 \end{figure}
 
 
@@ -242,12 +251,15 @@ penalty involves only first differences, we can avoid introducing the auxiliary
 variable $\calA$ and the $\bfa$ and $\bfu$ steps in
 \cref{eq:admm-penalty,eq:admm-dual-u}. The scaled augmented Lagrangian then reduces to
 \begin{equation}
-  \begin{split}
+  \begin{aligned}
     \calL_{\lambda,\rho}(\bftheta,\calZ,\bfv) 
-    = \frac{1}{2n}\sum_{j=1}^J \bfw^\top \bfS_j^\top \ell(\bfS_j^\top \bfz_j) 
-    + \frac{\lambda}{2} \sum_{j=1}^J \snorm{\Dun \bfz_j}_2^2 
-    + \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2 - \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfv_j}_2^2,
-  \end{split}
+    &= \frac{1}{2n}\sum_{j=1}^J \bfw^\top \bfS_j^\top
+    \ell(\bfS_j^\top \bfz_j)
+    + \frac{\lambda}{2} \sum_{j=1}^J \snorm{\Dun \bfz_j}_2^2 \\
+    &\quad + \frac{\gamma}{2} \sum_{j=1}^J
+    \snorm{\bfz_j - \bfS_j\bftheta + \bfv_j}_2^2
+    - \frac{\gamma}{2} \sum_{j=1}^J \snorm{\bfv_j}_2^2,
+  \end{aligned}
 \end{equation}
 where $J$ is the number of paths in the tree decomposition ($J=3$ in
 \cref{fig:toy-tree}). The $\bfz$ step in \cref{eq:admm-quadratic}, after
