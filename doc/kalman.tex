@@ -176,7 +176,7 @@ The optimization in \cref{eq:rtestim-theta-step} is less straightforward due to
 the exponential family loss. However, the standard approach to solving such
 problems is proximal Newton which is equivalent to Fisher scoring, here. Writing
 out the Newton step leads to a weighted least squares approximation
-(up to a constant, see Appendix for details) of the likelihood
+(up to a constant; see the online supplementary material for details) of the likelihood
 $\ell_i(\theta_i) \approx w_i (\theta_i - \widetilde{y}_i)^2,$
 where $w_i = \eta_i \exp(\theta^{-}_i)$ and $\widetilde{y}_i = \theta^{-}_i - 1 + y_i/(\eta_i \exp(\theta^{-}_i))$, with $\theta^{-}_i$ being the current
 iterate. Therefore, for evenly spaced $\bfx$ and $k=3$, the state-space model
@@ -265,9 +265,10 @@ $t\leq k$.
 Pseudo-code of the entire algorithm for solving the sparse linear system in
 \cref{eq:admm-quadratic}, or equivalently the state-space model in
 \cref{eq:scaled-state-model}, is given in \cref{alg:kf-algo}. 
-Detailed derivation of the algorithms of forward filter, backward smoothing, and
-the diffuse and smoothing of initial states are deferred to
-\cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:linsys-algo}. 
+Detailed derivations of the forward filter, backward smoothing, and diffuse
+initialization and smoothing are provided in the online supplementary material
+(\cref{sec:append-lemma}), and the auxiliary algorithms are given in
+\cref{sec:linsys-algo}.
 
 \begin{algorithm2e}[tb]
 \DontPrintSemicolon
@@ -338,7 +339,8 @@ the implied posterior in the identifiable working
 coordinates is Gaussian, so its mean equals its mode and
 therefore coincides with the unique minimizer of
 \cref{eq:general-kf-quadratic}.
-The full proof is given in \cref{sec:proof}.
+The full proof is given in the online supplementary material
+(\cref{sec:proof}).
 \end{proof}
 
 \begin{algorithm2e}[tb]

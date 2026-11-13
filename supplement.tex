@@ -1,0 +1,33 @@
+\documentclass[12pt,letterpaper]{article}
+\input{doc/header/header}
+\input{doc/header/defs}
+\externaldocument[][nocite]{./manuscript}
+
+\providecommand{\anonymous}{0}
+\newcommand{\papertitle}{A Stable Algorithm for Smoothness-Regularized Nonparametric Regression}
+\title{Supplementary Material for\\\papertitle}
+\ifnum\anonymous=1
+\author{}
+\date{}
+\hypersetup{pdftitle={Supplementary Material for \papertitle},pdfauthor={}}
+\else
+\author[a,1]{Jiaping Liu}
+\author[a]{Daniel J.\ McDonald}
+\affil[a]{Department of Statistics, The University of British Columbia, 3182 Earth Sciences Building, 2207 Main Mall, Vancouver, BC V6T 1Z4, Canada}
+\hypersetup{pdftitle={Supplementary Material for \papertitle},pdfauthor={Jiaping Liu; Daniel J. McDonald}}
+\fi
+
+\begin{document}
+\maketitle
+
+\appendix
+\input{doc/appendix_A}
+\input{doc/appendix_B}
+\clearpage
+\input{doc/appendix_C}
+\clearpage
+
+\bibliographystyle{ref/agsm}
+\bibliography{ref/tf_cited}
+
+\end{document}

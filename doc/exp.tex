@@ -79,9 +79,9 @@ We also use the proportion of correct estimation (PCE), defined as
 which counts the fraction of coordinates whose absolute estimation error is below
 the tolerance $\tau_o$, set to $0.01$ below.
 We briefly discuss PCE below as a diagnostic for solver reliability.
-Detailed per-instance PCE results are reported in \cref{fig:prop-success} in
-\cref{sec:exp-acc}. Other metrics yield the same
-qualitative conclusions and are also given in \cref{sec:exp-acc}.
+Detailed per-instance PCE results are reported in \cref{fig:prop-success} of
+the online supplementary material (\cref{sec:exp-acc}). Other metrics yield
+the same qualitative conclusions and are also given there.
 
 % Problematic behavior of QR and Cholesky in ill-conditioned systems
 When $\bfx$ is highly nonuniform, high variance spacing can render
@@ -134,7 +134,8 @@ metrics on the subset of experiments where the PCE is greater than 50\%. We fix
 the error tolerance to be 0.01. Under this criterion, we find that, for $k=4,5$,
 the PCE of sparse Cholesky and QR are close to 0 for all 30 replicates, so we
 will focus on $k=2,3$ for the accuracy comparison in the following discussion.
-The detailed results of PCE per instance are reported in \cref{sec:exp-acc}.
+The detailed results of PCE per instance are reported in the online
+supplementary material (\cref{sec:exp-acc}).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.9\linewidth]{fig/accuracy-k.pdf}

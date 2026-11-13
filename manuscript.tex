@@ -1,6 +1,7 @@
 \documentclass[12pt,letterpaper]{article}
 \input{doc/header/header}
 \input{doc/header/defs}
+\externaldocument[][nocite]{./supplement}
 
 \providecommand{\anonymous}{0}
 \newcommand{\papertitle}{A Stable Algorithm for Smoothness-Regularized Nonparametric Regression}
@@ -94,13 +95,14 @@ are available in the project repository.
 The reproduction script retrieves the COVID-19 data from the Government of
 Canada Health Infobase.
 
+\section*{Supplementary Materials}
+
+The online supplementary material is provided in \texttt{supplement.pdf} and
+contains detailed mathematical proofs and derivations (Appendix A), auxiliary
+algorithms (Appendix B), and additional experimental results (Appendix C).
+
 \addcontentsline{toc}{chapter}{Bibliography}
 \bibliographystyle{ref/agsm}
 \bibliography{ref/tf_cited}
-
-\appendix
-\input{doc/appendix_A}
-\input{doc/appendix_B}
-\input{doc/appendix_C}
 
 \end{document}
