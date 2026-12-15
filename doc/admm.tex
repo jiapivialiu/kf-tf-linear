@@ -9,7 +9,6 @@ alternating direction method of multipliers (ADMM) algorithm for solving
 \subsection{The general framework of consensus ADMM on paths}
 \label{sec:bg}
 
-
 While there are many direct solvers for specific forms of \cref{eq:general-obj},
 the presence of path structures can be computationally exploited using a
 particular choice of consensus ADMM decomposition. For $k>0$ in this context, we
@@ -127,8 +126,6 @@ variable $\bftheta$, becomes
   \frac{1}{2}\sum_{i=1}^n (y_i - \theta_i)^2 + 
   \frac{\rho}{2}\sum_{i = k+1}^n 
   \Big(\alpha_i - (\Dk_{\bfx}\bftheta)_i + u_i\Big)^2.
-  % \Big(I_n + \rho (\Dk_\bfx)^\top \Dk_\bfx\Big)^{-1}
-  % \Big(\bfy + \rho (\Dk_\bfx)^\top(\bfalpha + \bfu)\Big).
 \end{equation}
 This is easily seen to be an unconstrained quadratic program with the closed
 form solution

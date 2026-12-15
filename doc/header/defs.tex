@@ -1,8 +1,5 @@
 % defs.tex
-% define custom notation, commands, etc.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% full alphabets of different styles 
 % bf series
 \def\bfA{\mathbf{A}}
 \def\bfB{\mathbf{B}}
@@ -12,7 +9,6 @@
 \def\bfF{\mathbf{F}}
 \def\bfG{\mathbf{G}}
 \def\bfH{\mathbf{H}}
-%\def\bfI{\mathbf{I}}
 \def\bfJ{\mathbf{J}}
 \def\bfK{\mathbf{K}}
 \def\bfL{\mathbf{L}}
@@ -45,7 +41,6 @@
 \def\bfl{\mathbf{l}}
 \def\bfm{\mathbf{m}}
 \def\bfn{\mathbf{n}}
-%\def\bfo{\mathbf{o}}
 \def\bfp{\mathbf{p}}
 \def\bfq{\mathbf{q}}
 \def\bfr{\mathbf{r}}
@@ -113,7 +108,6 @@
 \def\calX{\mathcal{X}}
 \def\calY{\mathcal{Y}}
 \def\calZ{\mathcal{Z}}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % quasi-universal probabilistic and mathematical notation
@@ -126,7 +120,7 @@
 %   deterministic quantities: normal font, lowercase
 
 \newcommand{\email}[1]{\href{mailto:#1}{#1}}
-\renewcommand{\hat}{\widehat} % DJM: I find the regular hat hard to see
+\renewcommand{\hat}{\widehat}
 \newcommand{\R}{\texttt{R}}
 \newcommand{\cpp}{\texttt{C++}}
 \def\bftheta{\boldsymbol{\theta}}
@@ -143,7 +137,6 @@
 \newcommand{\snorm}[1]{\lVert #1 \rVert}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert} %adjust height
 
-%\DeclareMathOperator*{\Lambert}{\mathrm{Lambert}_0}
 \DeclareMathOperator*{\diag}{diag}
 \DeclareMathOperator*{\argmin}{argmin}
 \DeclareMathOperator*{\minimize}{minimize}
@@ -204,51 +197,34 @@
 \DeclarePairedDelimiter{\ceilpair}{\lceil}{\rceil}
 \DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
 \newcommand{\argdot}{{\,\vcenter{\hbox{\tiny$\bullet$}}\,}} %generic argument dot
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Notations 
 
 % Define a database of notations
 \newgidx{notation}{Notation}
-% Set this as the default database so we don't have to keep
-% explicitly mentioning it
 \DTLgidxSetDefaultDB{notation}
 
 % Define some terms
 \newterm[description={description for A}]{\gDeltakk}
-
-% Fake a counter called "notation" to be used in the location list
-% Two digits are used to make the substring comparison easier
-% (used in the condition of \printterms)
-%\makeatletter
-%\newcommand*{\twodigits}[1]{\two@digits{\value{#1}}}
-%\newcommand*{\thenotation}{C\twodigits{chapter}.\thepage}
-%\makeatother
 
 % Define a command to print the notation list
 \newcommand{\printnotation}{
     \bgroup
     \edef\locationprefix{}
     \printterms
-     [heading={\section*}, % put the heading in an unnumbered section    
+     [heading={\section*}, 
      condition={\DTLisSubString{\Location}{\locationprefix}},
-     sort={}, % suppress sorting - do it manually    
-     location=first, % only show first location    
-     columns=1 % one column list - change as required   
-     ]%
+     sort={},  
+     location=first,    
+     columns=1  
+     ]
     \egroup
-    % Add a vertical gap so it's not right on top of the next paragraph
     \vskip\baselineskip
-    % Set the after heading flag (remove if not required):
     \csuse{@afterheading}
-    % Something is confusing the rerun warnings, so disable it and 
-    % just remember to use multiple LaTeX runs: 
-    \csdef{@datagidx@dorerun@warn}{}%
+    \csdef{@datagidx@dorerun@warn}{}
 }
 
-% Patch \datagidx@formatlocation so that it strips the location prefix
-% and inserts "p." before the location
 \makeatletter
 \let\orgformatlocation\datagidx@formatlocation
 \renewcommand*{\datagidx@formatlocation}[2]{%
@@ -257,6 +233,4 @@
 }
 \makeatother
 
-% after all terms have been defined, so manually to avoid the
-% redundancy of sorting each time the notation list is display.
 \dtlsort{Sort}{notation}{\dtlwordindexcompare}

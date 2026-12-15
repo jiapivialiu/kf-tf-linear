@@ -114,7 +114,9 @@ quadratic, which is again characterized by~\cref{eq:proof-normal}.
 \label{sec:append-lemma}
 
 \begin{lemma}[Kalman filter forward propagation]
-    For $t=k+1,\cdots,n$, given the distribution of $x_{t-1|t-1}$, the expectation and variance-covariance matrix of states $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
+    For $t=k+1,\cdots,n$, given the distribution of $x_{t-1|t-1}$, the 
+    expectation and variance-covariance matrix of states 
+    $x_{t\vert t-1}$ giving observations $Y_{t-1}$ are respectively 
 
     \begin{equation}
       \begin{split}
@@ -124,15 +126,17 @@ quadratic, which is again characterized by~\cref{eq:proof-normal}.
     \end{equation}
     These equations are called Kalman filter propagation equations. 
     
-    Using the observation equation, the expectation and variance-covariance matrix of states $x_{t\vert t}$ giving observations $Y_t$ are respectively  
+    Using the observation equation, the expectation and 
+    variance-covariance matrix of states $x_{t\vert t}$ 
+    giving observations $Y_t$ are respectively  
     \begin{equation}
       \begin{split}
         \hat{x}_{t\vert t} &= \hat{x}_{t\vert t-1} + \frac{1}{f_t}K_t v_t, \\
         P_{t\vert t} &= \lr{I - \frac{1}{f_t}K_t \bfz^{\top}} P_{t\vert t-1}, 
       \end{split}
     \end{equation}
-    where $K_t = P_{t\vert t-1}\bfz$ is the Kalman gain, $f_t = \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ is a scalar. 
-    % prove using affine transformation property and posterior of multivariate Gaussian distributions. 
+    where $K_t = P_{t\vert t-1}\bfz$ is the Kalman gain, 
+    $f_t = \bfz^{\top} K_t + \sigma_{\varepsilon,w_t}^2$ is a scalar.
 \end{lemma}
 
 
@@ -141,8 +145,8 @@ quadratic, which is again characterized by~\cref{eq:proof-normal}.
     \begin{equation}
       \begin{split}
         \hat{x}_{t\vert n} &= \hat{x}_{t\vert t} - P_{t\vert t} \hat{\lambda}_t, \\
-        \tilde{\lambda}_t &= -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}}           \hat{\lambda}_t, \\
-        \hat{\lambda}_{t-1} &= \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t} % double check if T_{s,        t} or T_{s,t-1}
+        \tilde{\lambda}_t &= -\frac{v_t}{f_t} \bfz + \lr{I - \frac{1}{f_t} K_t \bfz^{\top}} \hat{\lambda}_t, \\
+        \hat{\lambda}_{t-1} &= \lr{T_{s,t}}^{\top} \tilde{\lambda}_{t} 
       \end{split}
     \end{equation}
     with $\hat{\lambda}_n = 0$. 
@@ -218,9 +222,26 @@ quadratic, which is again characterized by~\cref{eq:proof-normal}.
     \end{equation}
     We then need to expand the Kalman gain for smoothed states to rewrite the recursion using the filtered states and the corresponding variance-covariance matrices computed during the forward propagation. 
     
-    For $i=n-1$, $\hat{x}_{n-1\vert n} = \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} K_{n-1, n}^{\dagger} = \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} (C_{n,n-1\vert n-1})^{\top} \bfz = \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} (P_{n-1\vert n-1})^{\top} (T_{s,n})^{\top}\bfz$. Since $i=n-2$, there's a recursion of $K^{\dagger}_{i,j}$, which depends on the covariance matrix between the filtered and smoothed states, so let's find the recursion of the covariance first. 
+    For $i=n-1$,
+    \[
+        \begin{aligned}
+            \hat{x}_{n-1\vert n}
+                &= \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} K_{n-1, n}^{\dagger} \\
+                &= \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} (C_{n,n-1\vert n-1})^{\top} \bfz \\
+                &= \hat{x}_{n-1\vert n-1} + \frac{v_n}{f_n} (P_{n-1\vert n-1})^{\top} (T_{s,n})^{\top}\bfz.
+        \end{aligned}
+    \]
+    Since $i=n-2$, there's a recursion of $K^{\dagger}_{i,j}$, which depends on the covariance matrix between the filtered and smoothed states, so let's find the recursion of the covariance first.
 
-    For $j<t$, $C_{t,i\vert t} = B_t T_{s,t} C_{t-1,i\vert t-1} = B_t T_{s,t} (B_{t-1} T_{s,t-1} \cdots (B_{j+1} T_{s,j+1} C_{j,i\vert j}))$. Let $U_{t,j+1}:=B_t T_{s,t} B_{t-1}T_{s,t-1}\cdots B_{j+1} T_{s,j+1}$, then $C_{t,i\vert t} = U_{t,j+1}C_{j,i\vert j}$ and $U_{t,j} = U_{t,j+1} B_j T_{s,j}$ for $j+1\leq t$. If $j+1>t$, $U_{t,j+1}=I_k$. 
+    For $j<t$,
+    \[
+        \begin{aligned}
+            C_{t,i\vert t}
+                &= B_t T_{s,t} C_{t-1,i\vert t-1} \\
+                &= B_t T_{s,t} (B_{t-1} T_{s,t-1} \cdots (B_{j+1} T_{s,j+1} C_{j,i\vert j})).
+        \end{aligned}
+    \]
+    Let $U_{t,j+1}:=B_t T_{s,t} B_{t-1}T_{s,t-1}\cdots B_{j+1} T_{s,j+1}$, then $C_{t,i\vert t} = U_{t,j+1}C_{j,i\vert j}$ and $U_{t,j} = U_{t,j+1} B_j T_{s,j}$ for $j+1\leq t$. If $j+1>t$, $U_{t,j+1}=I_k$.
     Take $i=j$, $C_{t,i\vert t} = U_{t,i+1}P_{i\vert i}$. For $i=n-1,\cdots,k+1$, given the last smoothed states $\hat{x}_{n\vert n}$, 
     \begin{equation}
         \begin{split}
@@ -369,9 +390,6 @@ $f_t^{-1} = \frac{1}{\kappa} (f^{\infty}_{t})^{-1} - \frac{1}{\kappa^2} (f_t^{\i
             =& -\frac{1}{\kappa} (T_{s,i})^{\top} \bfz \frac{v_i}{f_i^{\infty}} + \frac{1}{\kappa^2}(T_{s,i})^{\top} \bfz \frac{v_i f_i^{\ast}}{(f_i^{\infty})^2} + (B_i T_{s,i})^{\top}\hat{\lambda}_{i+1} \\
             =& (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i}\bfz (K^{\infty}_i)^{\top}} \hat{\lambda}_{i+1} \\
             &+ \frac{1}{\kappa} \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} \bfz + \frac{1}{\kappa} (T_{s,i})^{\top} \lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} \bfz (K_i^{\infty})^{\top} - \frac{1}{f_i^{\infty}}\bfz (K_i^{\ast})^{\top}} \hat{\lambda}_{i+1} + O(\kappa^{-2}).
-            %&+ \frac{1}{\kappa^2}(T_{s,i})^{\top} \bfz \frac{v_i f_i^{\ast}}{(f_i^{\infty})^2} + \frac{1}{\kappa^2} (T_{s,i})^{\top} K_i^{\ast} \bfz^{\top} \frac{f_i^{\ast}}{(f_i^{\infty})^2}\hat{\lambda}_{i+1} . 
-            %=& (T_{s,i})^{\top} \lr{I_k - \frac{1}{f^{\infty}_i} K^{\infty}_i \bfz^{\top}}^{\top} \hat{\lambda}_{i+1} \\
-            %&+ \frac{1}{\kappa} \frac{v_i}{f_i^{\infty}}(T_{s,i})^{\top} \bfz + \frac{1}{\kappa} (T_{s,i})^{\top} \lr{I_k - \frac{1}{f_i^{\infty}} K_i^{\ast} \bfz^{\top} }^{\top} \hat{\lambda}_{i+1} + \frac{1}{\kappa} (T_{s,i})^{\top} \lr{\frac{f_i^{\ast}}{(f_i^{\infty})^2} K_i^{\infty}\bfz^{\top} -I_k}^{\top} \hat{\lambda}_{i+1} 
         \end{split}
     \end{equation}
     Let $\hat{\lambda}_i := \hat{\lambda}_i^{(0)} + \frac{1}{\kappa}\hat{\lambda}_i^{(1)}$, so that 
