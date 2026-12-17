@@ -1,17 +1,20 @@
 \documentclass[12pt,letterpaper]{article}
 \input{doc/header/header}
 \input{doc/header/defs}
-\externaldocument[][nocite]{./supplement}
+
+% Use the document's 12 pt size throughout the abstract.
+\AddToHook{env/abstract/begin}{\let\small\normalsize}
 
 \providecommand{\anonymous}{0}
 \newcommand{\papertitle}{A Stable Algorithm for Smoothness-Regularized Nonparametric Regression}
 \title{\papertitle}
+\date{}
 \ifnum\anonymous=1
 \author{}
-\date{}
 \hypersetup{pdftitle={\papertitle},pdfauthor={}}
 \else
-\author[a,1]{Jiaping Liu}
+\author[a]{Jiaping Liu\thanks{\protect\normalsize To whom correspondence should
+  be addressed. E-mail: \protect\email{jiaping.liu@stat.ubc.ca}}}
 \author[a]{Daniel J.\ McDonald}
 \affil[a]{Department of Statistics, The University of British Columbia, 3182 Earth Sciences Building, 2207 Main Mall, Vancouver, BC V6T 1Z4, Canada}
 \hypersetup{pdftitle={\papertitle},pdfauthor={Jiaping Liu; Daniel J. McDonald}}
@@ -44,12 +47,6 @@ effectiveness of our approach through synthetic and real-world datasets.
 
 \noindent\textit{Keywords:} divided differences; Kalman filter; numerical
 stability; smoothing splines; trend filtering
-
-\ifnum\anonymous=0
-\footnotetext[1]{To whom correspondence should be
-  addressed. E-mail: \email{jiaping.liu@stat.ubc.ca}}
-\fi
-
 
 \input{doc/intro}
 \input{doc/admm}

@@ -266,9 +266,8 @@ Pseudo-code of the entire algorithm for solving the sparse linear system in
 \cref{eq:admm-quadratic}, or equivalently the state-space model in
 \cref{eq:scaled-state-model}, is given in \cref{alg:kf-algo}. 
 Detailed derivations of the forward filter, backward smoothing, and diffuse
-initialization and smoothing are provided in the online supplementary material
-(\cref{sec:append-lemma}), and the auxiliary algorithms are given in
-\cref{sec:linsys-algo}.
+initialization and smoothing are provided in online Appendix~A.2, and the
+auxiliary algorithms are given in online Appendix~B.
 
 \begin{algorithm2e}[tb]
 \DontPrintSemicolon
@@ -283,7 +282,7 @@ initialization and smoothing are provided in the online supplementary material
 \KwOut{$\hat{\theta}_t=\bfe_1^{\top}\hat{\bfvt}_{t|n}$, $t=1,\ldots,n$
   (minimizer of~\cref{eq:general-kf-quadratic}).}
 \BlankLine
-\cref{alg:initial-diffuse}\tcp*{diffuse initialization}
+Algorithm~1 in online Appendix~B\tcp*{diffuse initialization}
 \BlankLine
 \For(\tcp*[f]{Kalman filter}){$t = k+1$ \KwTo $n$}{
   $\widetilde{\bfvt}_{t|t-1} \leftarrow \bfM_{t}\widetilde{\bfvt}_{t-1|t-1}+\bfc_{t}$\;
@@ -305,7 +304,7 @@ $\boldsymbol{\xi}_n\leftarrow \mathbf{0}$\; $t\leftarrow n$\;
   $t\leftarrow t-1$\;
 }
 \BlankLine
-\cref{alg:initial-smooth}\tcp*{diffuse initial-state smoothing}
+Algorithm~2 in online Appendix~B\tcp*{diffuse initial-state smoothing}
 \KwRet{$\{\bfe_1^{\top}\hat{\bfvt}_{t|n}\}_{t=1}^{n}$}
 \end{algorithm2e}
 
@@ -339,8 +338,7 @@ the implied posterior in the identifiable working
 coordinates is Gaussian, so its mean equals its mode and
 therefore coincides with the unique minimizer of
 \cref{eq:general-kf-quadratic}.
-The full proof is given in the online supplementary material
-(\cref{sec:proof}).
+The full proof is given in online Appendix~A.1.
 \end{proof}
 
 \begin{algorithm2e}[tb]

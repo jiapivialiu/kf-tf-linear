@@ -1,0 +1,299 @@
+\begin{thebibliography}{xx}
+
+\harvarditem[Abbott et~al.]{Abbott, Hellewell, Thompson, Sherratt, Gibbs,
+  Bosse, Munday, Meakin, Doughty, Chun et~al.}{2020}{abbott2020estimating}
+Abbott, S., Hellewell, J., Thompson, R.~N., Sherratt, K., Gibbs, H.~P., Bosse,
+  N.~I., Munday, J.~D., Meakin, S., Doughty, E.~L., Chun, J.~Y. et~al.
+  \harvardyearleft 2020\harvardyearright , `{Estimating the Time-Varying
+  Reproduction Number of SARS-CoV-2 Using National and Subnational Case
+  Counts}', {\em Wellcome Open Research} {\bf 5},~112.
+\newline\harvardurl{https://doi.org/10.12688/wellcomeopenres.16006.2}
+
+\harvarditem{Barbero \harvardand\ Sra}{2018}{BarberoSra2018}
+Barbero, {\'A}. \harvardand\ Sra, S.  \harvardyearleft 2018\harvardyearright ,
+  `{Modular Proximal Optimization for Multidimensional Total-Variation
+  Regularization}', {\em Journal of Machine Learning Research} {\bf
+  19}(56),~1--82.
+
+\harvarditem{Bassett \harvardand\ Sharpnack}{2019}{BassettSharpnack2018}
+Bassett, R. \harvardand\ Sharpnack, J.  \harvardyearleft 2019\harvardyearright
+  , `{Fused Density Estimation: Theory and Methods}', {\em Journal of the Royal
+  Statistical Society: Series B (Statistical Methodology)} {\bf
+  81}(5),~839--860.
+
+\harvarditem{Bertsekas \harvardand\ Tsitsiklis}{1989}{bertsekas1989parallel}
+Bertsekas, D.~P. \harvardand\ Tsitsiklis, J.~N.  \harvardyearleft
+  1989\harvardyearright , {\em Parallel and Distributed Computation: Numerical
+  Methods}, Prentice-Hall, Inc.
+
+\harvarditem{Bierman}{1973}{bierman1973fixed}
+Bierman, G.~J.  \harvardyearleft 1973\harvardyearright , `{Fixed Interval
+  Smoothing with Discrete Measurements}', {\em International Journal of
+  Control} {\bf 18}(1),~65--75.
+
+\harvarditem{Bohlmann}{1899}{bohlmann1899ein}
+Bohlmann, G.  \harvardyearleft 1899\harvardyearright , `{Ein
+  Ausgleichungsproblem}', {\em Nachrichten von der Gesellschaft der
+  Wissenschaften zu G{\"o}ttingen, Mathematisch-Physikalische Klasse}
+  pp.~260--271.
+
+\harvarditem[Boyd et~al.]{Boyd, Parikh, Chu, Peleato \harvardand\
+  Eckstein}{2011}{boyd2011distributed}
+Boyd, S., Parikh, N., Chu, E., Peleato, B. \harvardand\ Eckstein, J.
+  \harvardyearleft 2011\harvardyearright , `{Distributed Optimization and
+  Statistical Learning via the Alternating Direction Method of Multipliers}',
+  {\em Foundations and Trends in Machine Learning} {\bf 3}(1),~1--122.
+\newline\harvardurl{https://doi.org/10.1561/2200000016}
+
+\harvarditem{Condat}{2013}{condat2013direct}
+Condat, L.  \harvardyearleft 2013\harvardyearright , `{A Direct Algorithm for
+  1-D Total Variation Denoising}', {\em IEEE Signal Processing Letters} {\bf
+  20}(11),~1054--1057.
+
+\harvarditem[Cori et~al.]{Cori, Ferguson, Fraser \harvardand\
+  Cauchemez}{2013}{cori2013new}
+Cori, A., Ferguson, N.~M., Fraser, C. \harvardand\ Cauchemez, S.
+  \harvardyearleft 2013\harvardyearright , `{A New Framework and Software to
+  Estimate Time-Varying Reproduction Numbers During Epidemics}', {\em American
+  Journal of Epidemiology} {\bf 178}(9),~1505--1512.
+\newline\harvardurl{https://doi.org/10.1093/aje/kwt133}
+
+\harvarditem{Davies \harvardand\ Kovac}{2001}{davies2001local}
+Davies, P.~L. \harvardand\ Kovac, A.  \harvardyearleft 2001\harvardyearright ,
+  `{Local Extremes, Runs, Strings and Multiresolution}', {\em The Annals of
+  Statistics} {\bf 29}(1),~1--65.
+
+\harvarditem{Davis}{2006}{davis2006direct}
+Davis, T.~A.  \harvardyearleft 2006\harvardyearright , {\em Direct Methods for
+  Sparse Linear Systems}, SIAM, Philadelphia, PA.
+\newline\harvardurl{https://doi.org/10.1137/1.9780898718881}
+
+\harvarditem{Davis}{2011}{davis2011spqr}
+Davis, T.~A.  \harvardyearleft 2011\harvardyearright , `{Algorithm 915,
+  SuiteSparseQR: Multifrontal Multithreaded Sparse QR Factorization}', {\em ACM
+  Transactions on Mathematical Software} {\bf 38}(1),~8:1--8:22.
+\newline\harvardurl{https://doi.org/10.1145/2049662.2049670}
+
+\harvarditem{Durbin \harvardand\ Koopman}{2001}{DurbinKoopman2001}
+Durbin, J. \harvardand\ Koopman, S.~J.  \harvardyearleft 2001\harvardyearright
+  , {\em Time Series Analysis by State Space Methods}, Oxford University Press,
+  Oxford.
+
+\harvarditem[Eubank et~al.]{Eubank, Huang \harvardand\
+  Wang}{2003}{eubank2003adaptive}
+Eubank, R.~L., Huang, C. \harvardand\ Wang, S.  \harvardyearleft
+  2003\harvardyearright , `{Adaptive Order Selection for Spline Smoothing}',
+  {\em Journal of Computational and Graphical Statistics} {\bf
+  12}(2),~382--397.
+
+\harvarditem[Fu et~al.]{Fu, Narasimhan \harvardand\ Boyd}{2020}{cvxr2020}
+Fu, A., Narasimhan, B. \harvardand\ Boyd, S.  \harvardyearleft
+  2020\harvardyearright , `{{CVXR}: An R Package for Disciplined Convex
+  Optimization}', {\em Journal of Statistical Software} {\bf 94}(14),~1--34.
+\newline\harvardurl{https://doi.org/10.18637/jss.v094.i14}
+
+\harvarditem{Golub \harvardand\ {Van Loan}}{2013}{golub2013matrix}
+Golub, G.~H. \harvardand\ {Van Loan}, C.~F.  \harvardyearleft
+  2013\harvardyearright , {\em Matrix Computations}, 4 edn, Johns Hopkins
+  University Press, Baltimore, MD.
+
+\harvarditem{Green \harvardand\ Silverman}{1993}{green1993nonparametric}
+Green, P.~J. \harvardand\ Silverman, B.~W.  \harvardyearleft
+  1993\harvardyearright , {\em Nonparametric Regression and Generalized Linear
+  Models: A Roughness Penalty Approach}, Chapman \& Hall/CRC Press.
+
+\harvarditem{Higham}{2002}{higham2002accuracy}
+Higham, N.~J.  \harvardyearleft 2002\harvardyearright , {\em Accuracy and
+  Stability of Numerical Algorithms}, 2 edn, SIAM, Philadelphia, PA.
+\newline\harvardurl{https://doi.org/10.1137/1.9780898718027}
+
+\harvarditem{Hodrick \harvardand\ Prescott}{1981}{HodrickPrescott1981}
+Hodrick, R.~J. \harvardand\ Prescott, E.~C.  \harvardyearleft
+  1981\harvardyearright , {Post-War U.S. Business Cycles: An Empirical
+  Investigation}, Discussion Paper 451, Northwestern University, Center for
+  Mathematical Studies in Economics and Management Science.
+\newblock Revised May 1981.
+\newline\harvardurl{https://ideas.repec.org/p/nwu/cmsems/451.html}
+
+\harvarditem{Hodrick \harvardand\ Prescott}{1997}{hodrick1997postwar}
+Hodrick, R.~J. \harvardand\ Prescott, E.~C.  \harvardyearleft
+  1997\harvardyearright , `{Postwar U.S. Business Cycles: An Empirical
+  Investigation}', {\em Journal of Money, Credit and Banking} {\bf
+  29}(1),~1--16.
+\newline\harvardurl{https://doi.org/10.2307/2953682}
+
+\harvarditem{Johnson}{2013}{johnson2013dynamic}
+Johnson, N.~A.  \harvardyearleft 2013\harvardyearright , `{A Dynamic
+  Programming Algorithm for the Fused Lasso and $\ell_0$-Segmentation}', {\em
+  Journal of Computational and Graphical Statistics} {\bf 22}(2),~246--260.
+
+\harvarditem{Kalman}{1960}{kalman1960new}
+Kalman, R.~E.  \harvardyearleft 1960\harvardyearright , `{A New Approach to
+  Linear Filtering and Prediction Problems}', {\em Journal of Basic
+  Engineering} {\bf 82}(1),~35--45.
+\newline\harvardurl{https://doi.org/10.1115/1.3662552}
+
+\harvarditem{Kalman \harvardand\ Bucy}{1961}{kalman1961new}
+Kalman, R.~E. \harvardand\ Bucy, R.~S.  \harvardyearleft 1961\harvardyearright
+  , `{New Results in Linear Filtering and Prediction Theory}', {\em Journal of
+  Basic Engineering} {\bf 83}(1),~95--108.
+\newline\harvardurl{https://doi.org/10.1115/1.3658902}
+
+\harvarditem{Khodadadi \harvardand\ McDonald}{2019}{KhodadadiMcDonald2019}
+Khodadadi, A. \harvardand\ McDonald, D.~J.  \harvardyearleft
+  2019\harvardyearright , {Algorithms for Estimating Trends in Global
+  Temperature Volatility}, {\em in} P.~V. Hentenryck \harvardand\ Z.-H. Zhou,
+  eds, `Proceedings of the 33rd {AAAI} Conference on Artificial Intelligence
+  (AAAI-19)', Vol.~33, Association for the Advancement of Artificial
+  Intelligence, pp.~614--621.
+
+\harvarditem[Kim et~al.]{Kim, Koh, Boyd \harvardand\
+  Gorinevsky}{2009}{kim2009ell_1}
+Kim, S.-J., Koh, K., Boyd, S. \harvardand\ Gorinevsky, D.  \harvardyearleft
+  2009\harvardyearright , `{$\ell_1$ Trend Filtering}', {\em SIAM Review} {\bf
+  51}(2),~339--360.
+\newline\harvardurl{https://doi.org/10.1137/070690274}
+
+\harvarditem{Kimeldorf \harvardand\ Wahba}{1970}{kimeldorf1970correspondence}
+Kimeldorf, G.~S. \harvardand\ Wahba, G.  \harvardyearleft 1970\harvardyearright
+  , `{A Correspondence Between Bayesian Estimation on Stochastic Processes and
+  Smoothing by Splines}', {\em The Annals of Mathematical Statistics} {\bf
+  41}(2),~495--502.
+\newline\harvardurl{https://doi.org/10.1214/aoms/1177697089}
+
+\harvarditem{Kohn \harvardand\ Ansley}{1987}{kohn1987new}
+Kohn, R. \harvardand\ Ansley, C.~F.  \harvardyearleft 1987\harvardyearright ,
+  `{A New Algorithm for Spline Smoothing Based on Smoothing a Stochastic
+  Process}', {\em SIAM Journal on Scientific and Statistical Computing} {\bf
+  8}(1),~33--48.
+
+\harvarditem{LaZerte \harvardand\ Albers}{2018}{lazerte2018weathercan}
+LaZerte, S.~E. \harvardand\ Albers, S.  \harvardyearleft 2018\harvardyearright
+  , `{weathercan: Download and Format Weather Data from Environment and Climate
+  Change Canada}', {\em Journal of Open Source Software} {\bf 3}(22),~571.
+\newline\harvardurl{https://doi.org/10.21105/joss.00571}
+
+\harvarditem[Liu et~al.]{Liu, Cai, Gustafson \harvardand\
+  McDonald}{2024}{liu2024rtestim}
+Liu, J., Cai, Z., Gustafson, P. \harvardand\ McDonald, D.~J.  \harvardyearleft
+  2024\harvardyearright , `{rtestim: Time-Varying Reproduction Number
+  Estimation with Trend Filtering}', {\em PLOS Computational Biology} {\bf
+  20}(8),~e1012324.
+
+\harvarditem{Martin}{2014}{martin2013modified}
+Martin, W.~R.  \harvardyearleft 2014\harvardyearright , `{Modified
+  Bryson--Frazier Smoother Cross-Covariance}', {\em IEEE Transactions on
+  Automatic Control} {\bf 59}(1),~233--236.
+\newline\harvardurl{https://doi.org/10.1109/TAC.2013.2270074}
+
+\harvarditem{Nedi\'{c} \harvardand\ Ozdaglar}{2009}{nedic2009distributed}
+Nedi\'{c}, A. \harvardand\ Ozdaglar, A.  \harvardyearleft 2009\harvardyearright
+  , `{Distributed Subgradient Methods for Multi-Agent Optimization}', {\em IEEE
+  Transactions on Automatic Control} {\bf 54}(1),~48--61.
+
+\harvarditem{Parag}{2021}{parag2021improved}
+Parag, K.~V.  \harvardyearleft 2021\harvardyearright , `{Improved Estimation of
+  Time-Varying Reproduction Numbers at Low Case Incidence and Between Epidemic
+  Waves}', {\em PLoS Computational Biology} {\bf 17}(9),~e1009347.
+\newline\harvardurl{https://doi.org/10.1371/journal.pcbi.1009347}
+
+\harvarditem{Parikh \harvardand\ Boyd}{2014}{parikh2014proximal}
+Parikh, N. \harvardand\ Boyd, S.  \harvardyearleft 2014\harvardyearright ,
+  `{Proximal Algorithms}', {\em Foundations and Trends in Optimization} {\bf
+  1}(3),~127--239.
+\newline\harvardurl{https://doi.org/10.1561/2400000003}
+
+\harvarditem{Ramdas \harvardand\ Tibshirani}{2016}{ramdas2016fast}
+Ramdas, A. \harvardand\ Tibshirani, R.~J.  \harvardyearleft
+  2016\harvardyearright , `{Fast and Flexible ADMM Algorithms for Trend
+  Filtering}', {\em Journal of Computational and Graphical Statistics} {\bf
+  25}(3),~839--858.
+
+\harvarditem[Rudin et~al.]{Rudin, Osher \harvardand\
+  Fatemi}{1992}{rudin1992nonlinear}
+Rudin, L.~I., Osher, S. \harvardand\ Fatemi, E.  \harvardyearleft
+  1992\harvardyearright , `{Nonlinear Total Variation Based Noise Removal
+  Algorithms}', {\em Physica D: Nonlinear Phenomena} {\bf 60}(1-4),~259--268.
+
+\harvarditem[Sadhanala et~al.]{Sadhanala, Bassett, Sharpnack \harvardand\
+  McDonald}{2024}{sadhanala2024exponential}
+Sadhanala, V., Bassett, R., Sharpnack, J. \harvardand\ McDonald, D.~J.
+  \harvardyearleft 2024\harvardyearright , `{Exponential Family Trend Filtering
+  on Lattices}', {\em Electronic Journal of Statistics} {\bf
+  18}(1),~1749--1814.
+
+\harvarditem{Smola \harvardand\ Kondor}{2003}{smola2003kernels}
+Smola, A.~J. \harvardand\ Kondor, R.  \harvardyearleft 2003\harvardyearright ,
+  {Kernels and Regularization on Graphs}, {\em in} B.~Sch{\"o}lkopf
+  \harvardand\ M.~K. Warmuth, eds, `Learning Theory and Kernel Machines', Vol.
+  2777 of {\em Lecture Notes in Computer Science}, Springer, Berlin,
+  pp.~144--158.
+\newline\harvardurl{https://doi.org/10.1007/978-3-540-45167-9\_12}
+
+\harvarditem[Steidl et~al.]{Steidl, Didas \harvardand\
+  Neumann}{2006}{steidl2006splines}
+Steidl, G., Didas, S. \harvardand\ Neumann, J.  \harvardyearleft
+  2006\harvardyearright , `{Splines in Higher Order TV Regularization}', {\em
+  International Journal of Computer Vision} {\bf 70}(3),~241--255.
+
+\harvarditem{Tibshirani}{2014}{tibshirani2014adaptive}
+Tibshirani, R.~J.  \harvardyearleft 2014\harvardyearright , `{Adaptive
+  Piecewise Polynomial Estimation via Trend Filtering}', {\em The Annals of
+  Statistics} {\bf 42}(1),~285--323.
+\newline\harvardurl{https://doi.org/10.1214/13-AOS1189}
+
+\harvarditem{Tibshirani}{2022}{tibshirani2022divided}
+Tibshirani, R.~J.  \harvardyearleft 2022\harvardyearright , `{Divided
+  Differences, Falling Factorials, and Discrete Splines: Another Look at Trend
+  Filtering and Related Problems}', {\em Foundations and Trends in Machine
+  Learning} {\bf 15}(6),~694--846.
+\newline\harvardurl{https://doi.org/10.1561/2200000099}
+
+\harvarditem[Tibshirani et~al.]{Tibshirani, Saunders, Rosset, Zhu \harvardand\
+  Knight}{2005}{tibshirani2005sparsity}
+Tibshirani, R., Saunders, M., Rosset, S., Zhu, J. \harvardand\ Knight, K.
+  \harvardyearleft 2005\harvardyearright , `{Sparsity and Smoothness via the
+  Fused Lasso}', {\em Journal of the Royal Statistical Society Series B:
+  Statistical Methodology} {\bf 67}(1),~91--108.
+\newline\harvardurl{https://doi.org/10.1111/j.1467-9868.2005.00490.x}
+
+\harvarditem{Wahba}{1978}{wahba1978improper}
+Wahba, G.  \harvardyearleft 1978\harvardyearright , `{Improper Priors, Spline
+  Smoothing and the Problem of Guarding Against Model Errors in Regression}',
+  {\em Journal of the Royal Statistical Society Series B: Statistical
+  Methodology} {\bf 40}(3),~364--372.
+
+\harvarditem{Wahba}{1990}{wahba1990spline}
+Wahba, G.  \harvardyearleft 1990\harvardyearright , {\em Spline Models for
+  Observational Data}, Society for Industrial and Applied Mathematics.
+
+\harvarditem[Wang et~al.]{Wang, Sharpnack, Smola \harvardand\
+  Tibshirani}{2016}{WangSharpnack2016}
+Wang, Y.-X., Sharpnack, J., Smola, A.~J. \harvardand\ Tibshirani, R.~J.
+  \harvardyearleft 2016\harvardyearright , `{Trend Filtering on Graphs}', {\em
+  Journal of Machine Learning Research} {\bf 17}(105),~1--41.
+
+\harvarditem{Wecker \harvardand\ Ansley}{1983}{wecker1983signal}
+Wecker, W.~E. \harvardand\ Ansley, C.~F.  \harvardyearleft
+  1983\harvardyearright , `{The Signal Extraction Approach to Nonlinear
+  Regression and Spline Smoothing}', {\em Journal of the American Statistical
+  Association} {\bf 78}(381),~81--89.
+
+\harvarditem[Weinert et~al.]{Weinert, Byrd \harvardand\
+  Sidhu}{1980}{weinert1980stochastic}
+Weinert, H.~L., Byrd, R.~H. \harvardand\ Sidhu, G.~S.  \harvardyearleft
+  1980\harvardyearright , `{A Stochastic Framework for Recursive Computation of
+  Spline Functions: Part II, Smoothing Splines}', {\em Journal of Optimization
+  Theory and Applications} {\bf 30},~255--268.
+
+\harvarditem{Whittaker}{1922}{whittaker1922new}
+Whittaker, E.~T.  \harvardyearleft 1922\harvardyearright , `{On a New Method of
+  Graduation}', {\em Proceedings of the Edinburgh Mathematical Society} {\bf
+  41},~63--75.
+
+\harvarditem{Yen}{2020}{Yen02042020}
+Yen, T.-J.  \harvardyearleft 2020\harvardyearright , `{Solving Fused Penalty
+  Estimation Problems via Block Splitting Algorithms}', {\em Journal of
+  Computational and Graphical Statistics} {\bf 29}(2),~297--308.
+
+\end{thebibliography}
