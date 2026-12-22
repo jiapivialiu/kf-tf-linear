@@ -177,9 +177,10 @@ in the single variable $\bftheta$, becomes
   + \frac{\rho}{2}\sum_{i = k+1}^n 
   \Big((\Dk_{\bfx}\bftheta)_i - \alpha_i + u_i\Big)^2.
 \end{equation}
-Proximal Newton method can then be applied to solve a second-order approximate 
-method of the non-quadratic loss iteratively to compute the optimizer, which 
-results in a subproblem for which the proposed Kalman filter algorithm is a 
+The proximal Newton method can then be used to solve
+\cref{eq:rtestim-theta-step} iteratively, replacing the non-quadratic loss with
+a second-order approximation at each iteration. This yields a sequence of
+quadratic subproblems for which the proposed Kalman filter algorithm provides a
 competitive solver.
 \end{example}
 
