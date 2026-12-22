@@ -2,7 +2,7 @@
 \label{sec:exp-acc}
 
 This section provides additional experimental details supporting
-\cref{sec:exp}. Beyond relative MAE, we also record MSE, relative MSE, MAE,
+Section~3 of the main paper. Beyond relative MAE, we also record MSE, relative MSE, MAE,
 and the proportion of correct estimation (PCE). Writing
 $\hat{\bftheta}$ for the estimated signal and $\bftheta$ for the truth,
 \begin{equation}
@@ -25,6 +25,10 @@ as relative MAE.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig/prop_success.pdf}
-  \caption{Proportion of correct estimation.}
+  \caption{Proportion of correct estimation (PCE) for the sparse Cholesky,
+  Kalman filter (KF), and sparse QR solvers across problem size (horizontal
+  axis), divided-difference order $k$ (columns), and design dispersion $p$
+  (rows). A coordinate is counted as correct when its absolute estimation error
+  is less than $0.01$.}
   \label{fig:prop-success}
 \end{figure}

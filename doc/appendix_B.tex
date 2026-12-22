@@ -1,13 +1,13 @@
 \section{Details of the algorithms}
 \label{sec:append-algo}
 
-The main KFS algorithm (\cref{alg:kf-algo}) delegates the first $k$
+The KFS algorithm (Algorithm~1 in the main paper) delegates the first $k$
 time steps to a diffuse initialization subroutine and the corresponding
 backward pass to a diffuse smoothing subroutine.
 \Cref{alg:initial-diffuse} details the diffuse forward filter for
 $t=1,\ldots,k$, which decomposes the state covariance into a diffuse
 component $P^{\infty}$ and a proper component $P^{\ast}$
-following \citet[Chap.~5]{DurbinKoopman2001}.
+following \citet[chap.~5]{DurbinKoopman2001}.
 \Cref{alg:initial-smooth} performs the corresponding backward
 smoothing for $t=k,\ldots,1$, propagating a pair of auxiliary vectors
 $\boldsymbol{\xi}^{(0)}$ and $\boldsymbol{\xi}^{(1)}$ that account
@@ -21,7 +21,7 @@ for the two covariance components.
 \label{alg:initial-diffuse}
 \KwIn{$k$; $\widetilde{y}_1,\ldots,\widetilde{y}_k$;
   transition $\bfM_{t-1}$ and noise $\sigma_{\eta,t}^2,\resvart$
-  as in~\cref{eq:scaled-state-model}.}
+  as in Equation~(26) of the main paper.}
 \KwOut{$\hat{\bfvt}_{t|t},\; P_{t|t}^{\infty},\;
   P_{t|t}^{\ast},\; \nu_t,\; f_t^{\infty},\; f_t^{\ast}$
   for $t=1,\ldots,k$.}
@@ -93,9 +93,9 @@ $\boldsymbol{\xi}_{k}^{(1)}\leftarrow\mathbf{0}$\;
 }
 \end{algorithm2e}
 
-For the single-path trend filtering problem in~\cref{eq:tf},
+For the single-path trend filtering problem in Equation~(12) of the main paper,
 the ADMM framework reduces to a three-block iteration:
-a $\bftheta$-step solved by KFS (\cref{alg:kf-algo}),
+a $\bftheta$-step solved by KFS (Algorithm~1 in the main paper),
 an auxiliary-variable step solved by soft-thresholding, and
 a dual-variable update.
 \Cref{alg:admm-tf} gives the standard ADMM version with
@@ -108,7 +108,8 @@ iteration.
 \begin{algorithm2e}[t]
 \DontPrintSemicolon
 \SetAlgoLined
-\caption[ADMM for TF on lines]{ADMM for trend filtering on lines in \cref{eq:tf}.}
+\caption[ADMM for TF on lines]{ADMM for trend filtering on lines in
+  Equation~(12) of the main paper.}
 \label{alg:admm-tf}
 \KwIn{Observed signals $\bfy$, divided difference matrix $\Dkk\in\bbR^{(n-k-1)\times n}$, maximum iterations $M$, tuning parameter $\lambda$, tolerance $\epsilon$.}
 \KwOut{Estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}
@@ -133,7 +134,8 @@ $(\bfz,\resvar,T_{s},Q_{s},\bfa^{0},\bfu^{0},\rho) \leftarrow \mathrm{Initialize
 \begin{algorithm2e}[t]
 \DontPrintSemicolon
 \SetAlgoLined
-\caption[Specialized ADMM for TF on lines]{Specialized ADMM for trend filtering on lines in \cref{eq:tf}.}
+\caption[Specialized ADMM for TF on lines]{Specialized ADMM for trend filtering on
+  lines in Equation~(12) of the main paper.}
 \label{alg:admm-tf-spec}
 \KwIn{Observed signals $\bfy$, divided difference matrix $\Dk\in\bbR^{(n-k)\times n}$, maximum iterations $M$, tuning parameter $\lambda$, tolerance $\epsilon$.}
 \KwOut{Estimates $\hat{\bftheta} = \{\hat{\theta}_t\}_{t=1}^n$.}

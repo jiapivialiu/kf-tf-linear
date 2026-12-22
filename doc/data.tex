@@ -51,12 +51,11 @@ transmission.
 \begin{figure}[tb]
     \centering
     \includegraphics[width=0.9\textwidth]{fig/bc-covid.pdf}
-    \caption[BC Covid-19 $\calR_t$ estimates across regularization levels]{COVID-19 reproduction number estimation in
-    British Columbia, Canada, March 2020--June 2024.
-    Curves correspond to different values of the
-    regularization parameter $\lambda$ (increasing from
-    purple to yellow). The solid black line indicates
-    the critical threshold $R_t=1$.}
+    \caption[BC Covid-19 $\calR_t$ estimates across regularization levels]{Estimated
+    instantaneous COVID-19 reproduction number $\calR_t$ in British Columbia,
+    Canada, March 2020--June 2024. Curves correspond to different values of the
+    regularization parameter $\lambda$, increasing from purple to yellow. The
+    solid black line marks the critical threshold $\calR_t=1$.}
     \label{fig:rt-covid}
 \end{figure}
 
@@ -105,10 +104,11 @@ interpolant.
 \begin{figure}[tb]
     \centering
     \includegraphics[width=0.95\textwidth]{fig/can-temp-grid-kf.png}
-    \caption[Spatial temperature field across Canada (October 1, 2010)]{Spatial temperature distribution across Canada
-    on October 1, 2010. The smooth field is estimated
-    using trend filtering with second-order divided
-    differences along longitude and latitude. Warmer
-    regions are shown in yellow, cooler in blue.}
+    \caption[Spatial temperature field across Canada (October 1, 2010)]{Estimated
+    spatial temperature field across Canada on October 1, 2010. Weather-station
+    observations are assigned to an $80\times36$ latitude--longitude grid and
+    smoothed using trend filtering with second-order divided differences along
+    both dimensions. Yellow denotes warmer temperatures and blue denotes cooler
+    temperatures.}
     \label{fig:temp-grid}
 \end{figure}

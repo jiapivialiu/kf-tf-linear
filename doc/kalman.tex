@@ -150,6 +150,7 @@ each time point $t\geq 1$. Thus, the state-space model in
 will be i.i.d.
 \end{remark}
 
+\newcommand*{\theHexample}{continued.\arabic{example}}
 \setcounter{example}{0} % reset example counter
 \begin{example}[continued]
 The trend filter in
@@ -175,7 +176,7 @@ The optimization in \cref{eq:rtestim-theta-step} is less straightforward due to
 the exponential family loss. However, the standard approach to solving such
 problems is proximal Newton which is equivalent to Fisher scoring, here. Writing
 out the Newton step leads to a weighted least squares approximation
-(up to a constant, see Appendix for details) of the likelihood
+(up to a constant; see the online supplementary material for details) of the likelihood
 $\ell_i(\theta_i) \approx w_i (\theta_i - \widetilde{y}_i)^2,$
 where $w_i = \eta_i \exp(\theta^{-}_i)$ and $\widetilde{y}_i = \theta^{-}_i - 1 + y_i/(\eta_i \exp(\theta^{-}_i))$, with $\theta^{-}_i$ being the current
 iterate. Therefore, for evenly spaced $\bfx$ and $k=3$, the state-space model
@@ -264,9 +265,9 @@ $t\leq k$.
 Pseudo-code of the entire algorithm for solving the sparse linear system in
 \cref{eq:admm-quadratic}, or equivalently the state-space model in
 \cref{eq:scaled-state-model}, is given in \cref{alg:kf-algo}. 
-Detailed derivation of the algorithms of forward filter, backward smoothing, and
-the diffuse and smoothing of initial states are deferred to
-\cref{sec:append-lemma}, and algorithms are deferred to \cref{sec:linsys-algo}. 
+Detailed derivations of the forward filter, backward smoothing, and diffuse
+initialization and smoothing are provided in online Appendix~A.2, and the
+auxiliary algorithms are given in online Appendix~B.
 
 \begin{algorithm2e}[tb]
 \DontPrintSemicolon
@@ -281,7 +282,7 @@ the diffuse and smoothing of initial states are deferred to
 \KwOut{$\hat{\theta}_t=\bfe_1^{\top}\hat{\bfvt}_{t|n}$, $t=1,\ldots,n$
   (minimizer of~\cref{eq:general-kf-quadratic}).}
 \BlankLine
-\cref{alg:initial-diffuse}\tcp*{diffuse initialization}
+Algorithm~1 in online Appendix~B\tcp*{diffuse initialization}
 \BlankLine
 \For(\tcp*[f]{Kalman filter}){$t = k+1$ \KwTo $n$}{
   $\widetilde{\bfvt}_{t|t-1} \leftarrow \bfM_{t}\widetilde{\bfvt}_{t-1|t-1}+\bfc_{t}$\;
@@ -303,7 +304,7 @@ $\boldsymbol{\xi}_n\leftarrow \mathbf{0}$\; $t\leftarrow n$\;
   $t\leftarrow t-1$\;
 }
 \BlankLine
-\cref{alg:initial-smooth}\tcp*{diffuse initial-state smoothing}
+Algorithm~2 in online Appendix~B\tcp*{diffuse initial-state smoothing}
 \KwRet{$\{\bfe_1^{\top}\hat{\bfvt}_{t|n}\}_{t=1}^{n}$}
 \end{algorithm2e}
 
@@ -316,7 +317,7 @@ Finally, we establish the equivalence between the state-space model in
 Under the model in~\cref{eq:scaled-state-model} with diffuse initialization
 $\bfvt_1 \sim N(\mathbf{0},\, \kappa I)$,
 $\kappa \to \infty$,
-as in \citep[Chap.~5]{DurbinKoopman2001}, the stacked posterior
+as in \citep[chap.~5]{DurbinKoopman2001}, the stacked posterior
 expectation
 $\{\bbE(\theta_t \mid \widetilde{y}_{1:n})\}_{t=1}^{n}$
 coincides with the unique minimizer
@@ -328,7 +329,7 @@ convex in $\widetilde{\bftheta}$, so it admits a unique
 minimizer characterized by the normal
 equations in~\cref{eq:general-kf-quadratic-sol}.
 Under the diffuse initialization
-\citep[Chap.~5]{DurbinKoopman2001}, the negative log-posterior
+\citep[chap.~5]{DurbinKoopman2001}, the negative log-posterior
 of $(\bfvt_{1:n}, \widetilde{\bfy})$ induced by the
 LGSSM in \cref{eq:scaled-state-model} matches that strictly
 convex quadratic up to an additive constant independent of
@@ -337,7 +338,7 @@ the implied posterior in the identifiable working
 coordinates is Gaussian, so its mean equals its mode and
 therefore coincides with the unique minimizer of
 \cref{eq:general-kf-quadratic}.
-The full proof is given in \cref{sec:proof}.
+The full proof is given in online Appendix~A.1.
 \end{proof}
 
 \begin{algorithm2e}[tb]
