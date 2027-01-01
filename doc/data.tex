@@ -5,14 +5,17 @@ In this section, we will demonstrate our methodology on applications with
 path-like structured data, revisiting some of the examples from
 \cref{sec:methods}. 
 
-\subsection{Time-varying reproduction number estimation in Covid-19 pandemic}
+\subsection{Time-varying reproduction number estimation in COVID-19 pandemic}
 
 This analysis builds on \cref{ex:rtestim} and retrospectively estimates the
-instantaneous reproduction number from COVID-19 case reports in British
-Columbia, Canada (March 2020--June 2024).
-Given daily incident counts $\bfy = (y_1,\dots,y_n)^{\top}$ and
-total infectiousness $\bfeta$ (the convolution of past counts with the
-serial interval distribution), the estimator solves
+instantaneous COVID-19 reproduction number in British Columbia, Canada, using
+weekly reports from the Government of Canada Health Infobase. To limit the
+influence of unstable case counts early in the outbreak, we exclude the first
+60 calendar days of the reporting series before differencing successive
+cumulative totals. The resulting weekly counts span April 18, 2020, to
+May 25, 2024.
+Given weekly reported case counts $\bfy = (y_1,\dots,y_n)^{\top}$ and
+weighted counts $\bfeta$, the estimator solves
 \begin{equation}\label{eq:rt-ptf}
   \widehat{\calR} = \exp(\htheta)
   \quad\text{where}\quad
@@ -36,7 +39,7 @@ weights and responses, yielding a banded linear system
   = \widetilde{\bfW}\widetilde\bfy + \rho (\Dk_\bfx)^\top\widetilde\bfc,
 \end{equation}
 where $\widetilde{\bfW} = \diag(\eta_i\exp(\theta_i^{-}))$ collects the Newton-step 
-working weights and $\widetilde{\bfy}$ the working responses,
+working weights and $\widetilde{\bfy}$ collects the working responses,
 solvable via \cref{alg:kf-algo}.
 
 \cref{fig:rt-covid} shows the resulting $\calR_t$ estimates
@@ -44,18 +47,17 @@ for several values of the regularization parameter
 $\lambda$: smaller $\lambda$ yields more responsive
 estimates that track short-term fluctuations, while larger
 $\lambda$ produces smoother curves.
-The estimates are consistent with known epidemiological
-events in British Columbia, including the initial outbreak,
-successive waves, and the transition toward endemic
-transmission.
+The estimates are consistent with successive COVID-19 waves in British
+Columbia and the subsequent transition toward endemic transmission.
 \begin{figure}[tb]
     \centering
     \includegraphics[width=0.9\textwidth]{fig/bc-covid.pdf}
-    \caption[BC Covid-19 $\calR_t$ estimates across regularization levels]{Estimated
+    \caption[BC COVID-19 $\calR_t$ estimates across regularization levels]{Estimated
     instantaneous COVID-19 reproduction number $\calR_t$ in British Columbia,
-    Canada, March 2020--June 2024. Curves correspond to different values of the
-    regularization parameter $\lambda$, increasing from purple to yellow. The
-    solid black line marks the critical threshold $\calR_t=1$.}
+    Canada, for reporting weeks ending April 18, 2020, through May 25, 2024.
+    Curves correspond to different values of the regularization parameter
+    $\lambda$, increasing from purple to yellow. The solid black line marks
+    the critical threshold $\calR_t=1$.}
     \label{fig:rt-covid}
 \end{figure}
 

@@ -42,19 +42,13 @@ pdf14 <- function(filename, width, height, ...) {
   )
 }
 
-# load subnational data ----
-#load("data/all_country_data.rda")
-#library(dplyr)
-#all_country_data %>%
-#  filter(origin == "Canada") %>%
-#  select(data_urls) # get url
-url <- "https://health-infobase.canada.ca/src/data/covidLive/covid19.csv"
-data_source <- if (length(args) == 1L) {
-  normalizePath(args[[1]], mustWork = TRUE)
+input_csv <- if (length(args) == 1L) {
+  args[[1]]
 } else {
-  url
+  here::here("data", "health-infobase-covid19.csv")
 }
-can_dat <- read_csv(data_source, show_col_types = FALSE)
+can_dat <- read_csv(normalizePath(input_csv, mustWork = TRUE),
+                    show_col_types = FALSE)
 
 bc_dat <- can_dat %>%
   filter(prname == "British Columbia") %>%
@@ -62,15 +56,21 @@ bc_dat <- can_dat %>%
     date = as.Date(date, format = "%d-%m-%Y"),
     totalcases = suppressWarnings(as.numeric(totalcases))
   ) %>%
-  filter(date <= as.Date("2024-06-30"), !is.na(totalcases))
+  filter(date <= as.Date("2024-06-30"), !is.na(totalcases)) %>%
+  arrange(date)
 
-# Discard the first 60 reports, matching the original analysis.
-bc_dat <- bc_dat %>%
-  arrange(date) %>%
-  slice(-(1:60))
+# Exclude the first 60 calendar days before differencing weekly totals.
+cutoff <- min(bc_dat$date) + 60L
+bc_dat <- filter(bc_dat, date >= cutoff)
+stopifnot(nrow(bc_dat) > 1L, all(diff(as.integer(bc_dat$date)) == 7L))
+
+# Keep the same regularization path as in the analysis-window comparison.
 fit <- estimate_rt(observed_counts = pmax(diff(bc_dat$totalcases), 0),
                    korder = 2L,
-                   x = bc_dat$date[-1])
+                   x = bc_dat$date[-1],
+                   nsol = 50L,
+                   lambdamax = 567836.06598575879,
+                   lambda_min_ratio = 1e-4)
 fig <- plot(fit) +
   scale_x_date(expand = expansion()) +
   scale_color_viridis_c(trans = "log10",
@@ -79,13 +79,13 @@ fig <- plot(fit) +
                                    expression(10^4), expression(10^5),
                                    expression(10^6)),
                         name = expression(lambda)) +
-  labs(y = "Instantaneous Rt", x = "Date") +
+  labs(y = expression("Estimated " * R[t]), x = "Reporting time") +
   theme_bw(base_size = 16, base_family = "sans") +
   theme(
     legend.position = "bottom",
     legend.key.width = grid::unit(.1, "npc"),
     axis.text = element_text(size = 14),
-    axis.title = element_text(size = 16),
+    axis.title = element_text(size = 12.5),
     legend.text = element_text(size = 14),
     legend.title = element_text(size = 15)
   )
