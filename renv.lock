@@ -1260,14 +1260,18 @@
     "tvdenoising": {
       "Package": "tvdenoising",
       "Version": "1.0.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
+      "Source": "GitHub",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteUsername": "glmgen",
+      "RemoteRepo": "tvdenoising",
+      "RemoteRef": "53c007c11bb6ff886a040cadd526f0a115f319cf",
+      "RemoteSha": "53c007c11bb6ff886a040cadd526f0a115f319cf",
       "Requirements": [
         "R",
         "Rcpp",
         "rlang"
-      ],
-      "Hash": "07cb00b2ee522a7db1f52a4c7bc0b052"
+      ]
     },
     "tweenr": {
       "Package": "tweenr",

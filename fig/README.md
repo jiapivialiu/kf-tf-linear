@@ -5,7 +5,7 @@
 | `exp-example.pdf` | Figure 2 | `src/example.R` uses `data/example-curves.rds`. |
 | `accuracy-k.pdf` | Figure 3 | `src/exp/exp-plotting.R` uses `data/results.rds`. |
 | `runtime-k.pdf` | Figure 4 | `src/exp/exp-plotting.R` uses `data/results.rds`. |
-| `bc-covid.pdf` | Figure 5 | `src/data-covid19.R` downloads the Health Infobase COVID-19 CSV. |
+| `bc-covid.pdf` | Figure 5 | `src/data-covid19.R` uses `data/health-infobase-covid19.csv`. |
 | `can-temp-grid-kf.png` | Figure 6 | `src/data-cantemp-grid_kf.R` uses `data/world_temperatures.rda`. |
 | `prop_success.pdf` | Figure 7 | `src/exp/exp-plotting.R` uses `data/results.rds`. |
 
